@@ -17,17 +17,16 @@ namespace Featherguard.EditorTools
         const string Materials = Models + "/Materials";
         const string StumpModel = "Stump";
         const string FireGroup = "Fire";
-        const float SeatInFront = 0.3f;
-        const float HeroScale = 0.55f;
+        const float SeatInFront = 0.6f;
         const float LeafCutoff = 0.45f;
         const string LeafShader = "Featherguard/Toon Leaves";
-        const float LabelGap = 0.12f;
-        const float LabelMaxHeight = 3f;
-        const float NearCamera = 5f;
+        const float LabelGap = 0.25f;
+        const float LabelMaxHeight = 6f;
+        const float NearCamera = 10f;
         const float NearLabelHeight = 0.85f;
-        const float FarClip = 400f;
+        const float FarClip = 800f;
         const float MoonIntensity = 1.4f;
-        const float FogDensity = 0.006f;
+        const float FogDensity = 0.003f;
         const float SkyRotation = 90f;
         const string SkyTexture = Models + "/Textures/Sky_Panorama.png";
         const float Saturation = -12f;
@@ -114,7 +113,6 @@ namespace Featherguard.EditorTools
             serialized.FindProperty("sceneCamera").objectReferenceValue = camera;
             serialized.FindProperty("campfire").objectReferenceValue = campfire;
             serialized.FindProperty("campView").objectReferenceValue = CampView(world);
-            serialized.FindProperty("heroScale").floatValue = HeroScale;
             var seatsProperty = serialized.FindProperty("seats");
             seatsProperty.arraySize = seats.Length;
             for (int i = 0; i < seats.Length; i++)
@@ -175,7 +173,7 @@ namespace Featherguard.EditorTools
             Instance(root, placement.name, Quaternion.Euler(0f, placement.yaw, 0f), placement.scale);
             if (tappable)
             {
-                NightScene.FitCollider(root, placement.place == "Camp" ? 1.6f : 0f);
+                NightScene.FitCollider(root, placement.place == "Camp" ? 3.2f : 0f);
                 PlaceLabel(root, camera);
             }
             return root;
@@ -266,12 +264,12 @@ namespace Featherguard.EditorTools
                 var model = Instance(seat, StumpModel, Quaternion.identity, stump.scale);
                 model.transform.localPosition = Vector3.back * SeatInFront;
                 var collider = seat.gameObject.AddComponent<CapsuleCollider>();
-                collider.center = Vector3.up * 0.8f * HeroScale;
-                collider.height = 1.7f * HeroScale;
-                collider.radius = 0.6f * HeroScale;
+                collider.center = Vector3.up * 0.8f;
+                collider.height = 1.7f;
+                collider.radius = 0.6f;
                 var label = new GameObject("Label").transform;
                 label.SetParent(seat, false);
-                label.localPosition = Vector3.up * 2.1f * HeroScale;
+                label.localPosition = Vector3.up * 2.1f;
                 var component = new SerializedObject(seat.gameObject.AddComponent<CampSeat>());
                 component.FindProperty("index").intValue = i;
                 component.FindProperty("labelAnchor").objectReferenceValue = label;
@@ -283,8 +281,8 @@ namespace Featherguard.EditorTools
         static void Light(Transform parent, LightPlacement placement)
         {
             var color = placement.group == FireGroup ? NightScene.WarmLight : new Color(placement.color[0], placement.color[1], placement.color[2]);
-            float intensity = Mathf.Clamp(placement.energy / 30f, 0.5f, 3f);
-            float range = Mathf.Clamp(4f + placement.energy / 10f, 4f, 12f);
+            float intensity = Mathf.Clamp(placement.energy / 30f, 2f, 12f);
+            float range = Mathf.Clamp(8f + placement.energy / 20f, 8f, 24f);
             float flicker = Flicker.TryGetValue(placement.group, out float value) ? value : 0.1f;
             NightScene.Lamp(parent, placement.name, StrongholdLayout.Point(placement.position) - Vector3.up * 0.2f, color, intensity, range, null, flicker);
         }
@@ -293,8 +291,8 @@ namespace Featherguard.EditorTools
         {
             var view = new GameObject("Camp View").transform;
             view.SetParent(world, false);
-            view.position = campfirePosition + new Vector3(0f, 2.3f, -3.4f);
-            view.rotation = Quaternion.LookRotation(campfirePosition + new Vector3(0f, 0.45f, 0.8f) - view.position);
+            view.position = campfirePosition + new Vector3(0f, 4.6f, -6.8f);
+            view.rotation = Quaternion.LookRotation(campfirePosition + new Vector3(0f, 0.9f, 1.6f) - view.position);
             return view;
         }
 

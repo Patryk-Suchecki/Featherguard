@@ -131,6 +131,7 @@ Inside the `.blend`:
 ### Scale, origin and orientation
 
 - 1 Blender unit = 1 metre, at the size given in the model list; Z is up.
+- The Stronghold's camp render scene is modelled at half size; its conversion doubles every model and the layout, so the game gets the models at real size.
 - The front (the door, the shrine, the side the camera sees) faces −Y, as for characters. The scene turns each model into place.
 - The origin is on the ground at the centre of the footprint, so a model stands on the ground at Y 0 in Unity.
 - Apply rotation and scale before export.
