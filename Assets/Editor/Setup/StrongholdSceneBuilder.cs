@@ -195,7 +195,7 @@ namespace Featherguard.EditorTools
             instance.transform.localPosition = Vector3.zero;
             instance.transform.localRotation = rotation * ImportTurn;
             instance.transform.localScale = Vector3.one * scale;
-            var material = ToonMaterial(name);
+            var material = ToonMaterial(prefab.GetComponentInChildren<Renderer>().sharedMaterial.name);
             foreach (var renderer in instance.GetComponentsInChildren<Renderer>())
                 renderer.sharedMaterial = material;
             return instance;
