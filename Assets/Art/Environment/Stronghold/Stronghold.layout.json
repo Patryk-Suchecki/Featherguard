@@ -238,6 +238,39 @@
       "yaw": -19.33,
       "scale": 1.0,
       "height": 0.921
+    },
+    {
+      "name": "ForgeTrough",
+      "position": [
+        5.4,
+        0.959,
+        33.3
+      ],
+      "yaw": 14.29,
+      "scale": 1.0,
+      "height": 0.404
+    },
+    {
+      "name": "TavernBench",
+      "position": [
+        6.6,
+        -0.345,
+        24.6
+      ],
+      "yaw": 39.0,
+      "scale": 1.0,
+      "height": 0.45
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -10.9,
+        3.82,
+        29.9
+      ],
+      "yaw": -19.0,
+      "scale": 1.0,
+      "height": 0.624
     }
   ],
   "seats": [
