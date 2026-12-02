@@ -169,6 +169,7 @@ The whole Stronghold is on screen at once, so the budget is shared.
 ### Export
 
 - Every object in the `.blend` is exported to its own FBX at its origin, with the shared texture, into `Assets/Art/Environment/<Place>`. Export by hand or with your own script, with these settings: **Selected Objects**, Apply Scalings **FBX All**, Forward **−Z**, Up **Y**, Smoothing **Face**, no animation.
+- The object's one material is named after the shared texture without `_Albedo` (`Forge` for `Forge_Albedo.png`, also on `ForgeRuined` and `ForgeAnvil`); the scene builder finds the texture by that name.
 - Lock and commit exactly as for characters (see [Version control](#version-control)): one `art/` PR per model or kit.
 
 ## Material and potion icons

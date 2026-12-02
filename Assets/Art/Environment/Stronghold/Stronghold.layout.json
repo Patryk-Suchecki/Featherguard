@@ -194,6 +194,50 @@
       "yaw": -0.0,
       "scale": 1.0,
       "height": 4.952
+    },
+    {
+      "name": "ForgeAnvil",
+      "position": [
+        4.131,
+        0.931,
+        33.674
+      ],
+      "yaw": 6.99,
+      "scale": 1.0,
+      "height": 1.45
+    },
+    {
+      "name": "TavernBarrel",
+      "position": [
+        6.46,
+        -0.538,
+        27.566
+      ],
+      "yaw": 13.19,
+      "scale": 1.0,
+      "height": 0.808
+    },
+    {
+      "name": "SacredOakShrine",
+      "position": [
+        -10.292,
+        2.94,
+        30.389
+      ],
+      "yaw": -18.71,
+      "scale": 1.0,
+      "height": 3.081
+    },
+    {
+      "name": "SacredOakCandles",
+      "position": [
+        -10.67,
+        2.979,
+        30.419
+      ],
+      "yaw": -19.33,
+      "scale": 1.0,
+      "height": 0.921
     }
   ],
   "seats": [
