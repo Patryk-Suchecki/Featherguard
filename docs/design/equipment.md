@@ -67,7 +67,7 @@ Equipment is where most of a hero's power comes from, and it should change how a
 
 ## 6. Feedback
 
-- **Forge:** the same screen as the Wise Woman's Hut, with the item's name in its rarity colour.
+- **Forge:** the same screen as the Wise Woman's Hut, with the icon's frame showing the rarity.
 - **Hero details:** the worn weapon and artifact with their bonuses, and a list of fitting items to change them.
 - **Battle info on hold:** a hero's item traits under the statuses.
 
