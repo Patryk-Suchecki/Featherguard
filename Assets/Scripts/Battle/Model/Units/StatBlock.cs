@@ -18,6 +18,7 @@ namespace Featherguard.Battle
             baseValues[StatType.DamageTaken] = 1f;
             baseValues[StatType.Lifesteal] = 0f;
             baseValues[StatType.RageGain] = 1f;
+            baseValues[StatType.HealingTaken] = 1f;
         }
 
         public IReadOnlyList<StatModifier> Modifiers => modifiers;

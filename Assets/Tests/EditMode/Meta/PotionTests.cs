@@ -20,7 +20,7 @@ namespace Featherguard.Tests
         MaterialStorage storage;
         PotionBag bag;
         RecipeBook book;
-        PotionBrewer brewer;
+        Workshop brewer;
 
         static T Named<T>(string name) where T : ScriptableObject
         {
@@ -32,7 +32,7 @@ namespace Featherguard.Tests
         static RecipeDefinition Recipe(string name, PotionDefinition potion, bool known, params (MaterialDefinition Material, int Amount)[] ingredients)
         {
             var recipe = Named<RecipeDefinition>(name);
-            recipe.potion = potion;
+            recipe.product = potion;
             recipe.knownFromStart = known;
             recipe.ingredients = ingredients.Select(i => new Ingredient { material = i.Material, amount = i.Amount }).ToArray();
             return recipe;
@@ -57,7 +57,7 @@ namespace Featherguard.Tests
             storage = meta.CreateStorage(materials);
             bag = meta.CreatePotionBag(config);
             book = meta.CreateRecipeBook(config);
-            brewer = new PotionBrewer(book, storage, bag, config.maxBrew);
+            brewer = new Workshop(book, storage, bag, config.maxBrew);
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace Featherguard.Tests
         {
             storage.Add(flax, 5);
 
-            Assert.IsTrue(brewer.Brew(healingRecipe, 2));
+            Assert.IsTrue(brewer.Craft(healingRecipe, 2));
 
             Assert.AreEqual(1, storage.Count(flax));
             Assert.AreEqual(2, bag.Count(healing));
@@ -76,7 +76,7 @@ namespace Featherguard.Tests
         {
             storage.Add(flax, 3);
 
-            Assert.IsFalse(brewer.Brew(healingRecipe, 2));
+            Assert.IsFalse(brewer.Craft(healingRecipe, 2));
 
             Assert.AreEqual(3, storage.Count(flax));
             Assert.AreEqual(0, bag.Count(healing));
@@ -88,23 +88,23 @@ namespace Featherguard.Tests
             storage.Add(flax, 10);
             storage.Add(amber, 10);
 
-            Assert.AreEqual(0, brewer.MostBrewable(cleansingRecipe));
+            Assert.AreEqual(0, brewer.MostCraftable(cleansingRecipe));
             book.Learn(cleansingRecipe);
 
             Assert.IsTrue(book.Knows(cleansingRecipe));
-            Assert.IsTrue(brewer.Brew(cleansingRecipe, 1));
+            Assert.IsTrue(brewer.Craft(cleansingRecipe, 1));
         }
 
         [Test]
-        public void MostBrewable_IsSetByTheScarcestIngredientAndTheLimit()
+        public void MostCraftable_IsSetByTheScarcestIngredientAndTheLimit()
         {
             book.Learn(cleansingRecipe);
             storage.Add(flax, 7);
             storage.Add(amber, 9);
-            Assert.AreEqual(3, brewer.MostBrewable(cleansingRecipe));
+            Assert.AreEqual(3, brewer.MostCraftable(cleansingRecipe));
 
             storage.Add(flax, 30);
-            Assert.AreEqual(5, brewer.MostBrewable(cleansingRecipe));
+            Assert.AreEqual(5, brewer.MostCraftable(cleansingRecipe));
         }
 
         [Test]

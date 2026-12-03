@@ -16,7 +16,7 @@ namespace Featherguard.Meta
         }
     }
 
-    public sealed class PotionBag
+    public sealed class PotionBag : IItemStore
     {
         readonly IReadOnlyList<PotionDefinition> potions;
         readonly SaveData data;
@@ -34,9 +34,9 @@ namespace Featherguard.Meta
         public IReadOnlyList<PotionStack> Owned =>
             potions.Select(p => new PotionStack(p, Count(p))).Where(s => s.Count > 0).ToList();
 
-        public int Count(PotionDefinition potion) => Entry(potion)?.count ?? 0;
+        public int Count(ItemDefinition potion) => Entry(potion)?.count ?? 0;
 
-        public void Add(PotionDefinition potion, int count)
+        public void Add(ItemDefinition potion, int count)
         {
             if (potion == null || count <= 0) return;
             var entry = Entry(potion);
@@ -61,6 +61,6 @@ namespace Featherguard.Meta
             store.Save(data);
         }
 
-        ItemCount Entry(PotionDefinition potion) => potion == null ? null : data.potions.FirstOrDefault(e => e.id == potion.name);
+        ItemCount Entry(ItemDefinition potion) => potion == null ? null : data.potions.FirstOrDefault(e => e.id == potion.name);
     }
 }

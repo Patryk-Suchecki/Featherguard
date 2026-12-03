@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9f20085c0ff2a4faeb0cdf15455e20, type: 3}
   m_Name: FernFlowerElixir
   m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.RecipeDefinition
-  potion: {fileID: 11400000, guid: 3f03db9565fab4c439b0840721d8ceb6, type: 2}
+  product: {fileID: 11400000, guid: 3f03db9565fab4c439b0840721d8ceb6, type: 2}
   ingredients:
   - material: {fileID: 11400000, guid: 880b065ad132b61498232b3024528bcd, type: 2}
     amount: 1

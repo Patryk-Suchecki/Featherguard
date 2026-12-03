@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9f20085c0ff2a4faeb0cdf15455e20, type: 3}
   m_Name: FireFlask
   m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.RecipeDefinition
-  potion: {fileID: 11400000, guid: c475c8d8b811df746be62ebfa8d2727b, type: 2}
+  product: {fileID: 11400000, guid: c475c8d8b811df746be62ebfa8d2727b, type: 2}
   ingredients:
   - material: {fileID: 11400000, guid: 6c0724753770b254e87175e1a972ca48, type: 2}
     amount: 2

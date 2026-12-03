@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1dd58338e50634b88ef932b1e14d82, type: 3}
+  m_Name: KupalaWreath
+  m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.EquipmentDefinition
+  displayName: Kupala Wreath
+  slot: 1
+  heroClass: 0
+  rarity: 3
+  bonus: 0.2
+  traits:
+  - rid: 9156028128672350226
+  references:
+    version: 2
+    RefIds:
+    - rid: 9156028128672350226
+      type: {class: StartStatusTrait, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        application:
+          status: {fileID: 11400000, guid: 66de9df363ef9354db668eea07e23f95, type: 2}
+          turns: 1
+          potency: 0
+          chance: 1
+          onSelf: 0
+          condition: 0

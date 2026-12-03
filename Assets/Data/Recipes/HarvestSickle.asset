@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d9f20085c0ff2a4faeb0cdf15455e20, type: 3}
+  m_Name: HarvestSickle
+  m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.RecipeDefinition
+  product: {fileID: 11400000, guid: 6b018f71fb3c1d54cae6fa8653bd3a11, type: 2}
+  ingredients:
+  - material: {fileID: 11400000, guid: ce0228d4bcdbeee4d8165c00a5d63173, type: 2}
+    amount: 2
+  - material: {fileID: 11400000, guid: 3435fe40b6b93a741a03576d9c97547c, type: 2}
+    amount: 1
+  knownFromStart: 0

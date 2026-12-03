@@ -25,12 +25,20 @@ namespace Featherguard.Meta
 
         public MaterialStorage CreateStorage(MaterialConfig materials) => new(materials != null ? materials.materials : new MaterialDefinition[0], Data, store);
 
-        public PotionBag CreatePotionBag(PotionConfig potions) => new(Recipes(potions).Select(r => r.potion).Where(p => p != null).ToList(), Data, store);
+        public PotionBag CreatePotionBag(PotionConfig potions) => new(Recipes(potions).Select(r => r.product).OfType<PotionDefinition>().ToList(), Data, store);
 
         public RecipeBook CreateRecipeBook(PotionConfig potions) => new(Recipes(potions), Data, store);
 
+        public RecipeBook CreateRecipeBook(EquipmentConfig equipment) => new(Recipes(equipment), Data, store);
+
+        public Armoury CreateArmoury(EquipmentConfig equipment) => new(Recipes(equipment).Select(r => r.product).OfType<EquipmentDefinition>().ToList(), Data, store);
+
         public PotionLoadout CreateLoadout(PotionConfig potions) => new(CreatePotionBag(potions), potions != null ? potions.battleSlots : 0, Data, store);
 
-        static RecipeDefinition[] Recipes(PotionConfig potions) => potions != null ? potions.recipes.Where(r => r != null).ToArray() : new RecipeDefinition[0];
+        static RecipeDefinition[] Recipes(PotionConfig potions) => Existing(potions != null ? potions.recipes : null);
+
+        static RecipeDefinition[] Recipes(EquipmentConfig equipment) => Existing(equipment != null ? equipment.recipes : null);
+
+        static RecipeDefinition[] Existing(RecipeDefinition[] recipes) => recipes != null ? recipes.Where(r => r != null).ToArray() : new RecipeDefinition[0];
     }
 }

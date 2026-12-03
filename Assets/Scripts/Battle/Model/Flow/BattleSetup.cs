@@ -7,6 +7,7 @@ namespace Featherguard.Battle
         public UnitDefinition Definition;
         public int? Health;
         public IReadOnlyList<StatModifier> Modifiers = System.Array.Empty<StatModifier>();
+        public IReadOnlyList<ItemTrait> Traits = System.Array.Empty<ItemTrait>();
     }
 
     public sealed class BattleSetup

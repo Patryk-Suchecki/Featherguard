@@ -53,7 +53,7 @@ namespace Featherguard.Game
             hud = gameObject.AddComponent<StrongholdHud>();
             hud.Init(sceneCamera, places.Select(p => (p.LabelAnchor, p.DisplayName)), () => hud.ComingSoon("Settings"));
             campHud = gameObject.AddComponent<CampHud>();
-            campHud.Init(sceneCamera, seats.Select(s => s.LabelAnchor).ToList(), LeaveCamp, () => campHud.ShowStorage(SavedGame.Storage(config).Owned), () => campHud.ShowPotions(SavedGame.Potions(config).Owned));
+            campHud.Init(sceneCamera, seats.Select(s => s.LabelAnchor).ToList(), LeaveCamp, () => campHud.ShowStorage(SavedGame.Storage(config), SavedGame.Armoury(config)), () => campHud.ShowPotions(SavedGame.Potions(config).Owned));
             ShowSeats();
             fromPreparation = SavedGame.World(config).Chosen != null;
             if (fromPreparation) EnterCamp(instant: true);
@@ -81,7 +81,7 @@ namespace Featherguard.Game
         {
             var seat = SeatAt(position);
             var hero = seat != null ? roster.AtSeat(seat.Index) : null;
-            if (hero != null) campHud.ShowDetails(hero, roster.InParty(hero));
+            if (hero != null) campHud.ShowDetails(hero, roster.InParty(hero), SavedGame.Armoury(config));
         }
 
         void TapInStronghold(Vector2 position)
@@ -130,7 +130,10 @@ namespace Featherguard.Game
                     EnterCamp();
                     return;
                 case StrongholdPlaceKind.WiseWomansHut:
-                    OpenHut();
+                    OpenWorkshop(WorkshopLook.Hut, SavedGame.Brewery(config));
+                    return;
+                case StrongholdPlaceKind.Forge:
+                    OpenWorkshop(WorkshopLook.Forge, SavedGame.Forge(config));
                     return;
                 case StrongholdPlaceKind.Embark when !roster.IsPartyComplete:
                     hud.Toast($"Pick {HeroRoster.PartySize} heroes at the campfire first");
@@ -146,10 +149,10 @@ namespace Featherguard.Game
             }
         }
 
-        void OpenHut()
+        void OpenWorkshop(WorkshopLook look, Workshop workshop)
         {
             FeedbackHub.Ui(SfxId.Whoosh);
-            HutView.Build(hud.OpenPanel("Hut"), SavedGame.Recipes(config), SavedGame.Potions(config), SavedGame.Storage(config), SavedGame.Brewer(config), hud.ClosePanel);
+            WorkshopView.Build(hud.OpenPanel(look.Title), look, workshop, hud.ClosePanel);
         }
 
         void EnterCamp(bool instant = false)

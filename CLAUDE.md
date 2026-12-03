@@ -26,7 +26,7 @@ Layer rules:
 - References only go down the table: a layer never references one below it in the table or beside it unless listed. Never add a reference to work around this; move the type to the right layer instead.
 - Model code never references Presentation, UI, `MonoBehaviour`, `Transform` or `WaitForSeconds`. Definitions (`UnitDefinition`, `AbilityDefinition`, `StatusDefinition`, ...) hold rules and numbers only; animation, colours, sounds, VFX and delivery live in presentation assets such as `AbilityVisuals`.
 - New gameplay goes into the model plus a new `BattleEvent` if the presenter must show it; the presenter shows it through a handler registered on `BattleEventRouter`, not a new branch in existing code. Reward or economy logic goes into the Meta model (such as `WorldProgress`), not into UI steps.
-- Extend behaviour through the existing strategies (`AbilityEffect`, `AbilityDelivery`, `ImpactEffect`, `IEnemyBrain`) instead of adding switch statements.
+- Extend behaviour through the existing strategies (`AbilityEffect`, `ItemTrait`, `AbilityDelivery`, `ImpactEffect`, `IEnemyBrain`) instead of adding switch statements.
 
 SOLID rules:
 - **One job per class.** A class that decides something (rules, judging, scoring) does not also read input, draw, or play sound; split it so the decision is plain C# with EditMode tests. When a class keeps growing a second concern (a state machine, a cache), move it into its own class.
@@ -38,8 +38,8 @@ SOLID rules:
 ## Data and balance
 
 All tuning lives in ScriptableObjects under `Assets/Data`:
-- Units, UnitVisuals, Abilities, AbilityVisuals, Statuses, StatusVisuals, Encounters, Materials, Potions, Recipes, World/Lands, World/Activities.
-- Single assets, each named after its class: `BattleRules`, `BattlePresentationConfig`, `MetaConfig`, `MaterialConfig`, `PotionConfig`, `GameConfig`, `World/WorldDefinition`.
+- Units, UnitVisuals, Abilities, AbilityVisuals, Statuses, StatusVisuals, Encounters, Materials, Potions, Equipment, Recipes, World/Lands, World/Activities.
+- Single assets, each named after its class: `BattleRules`, `BattlePresentationConfig`, `MetaConfig`, `MaterialConfig`, `PotionConfig`, `EquipmentConfig`, `GameConfig`, `World/WorldDefinition`.
 
 Change balance by editing those assets, not code.
 

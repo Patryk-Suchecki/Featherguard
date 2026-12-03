@@ -1,6 +1,8 @@
+using System;
 using System.Linq;
 using Featherguard.Battle.Presentation;
 using Featherguard.Core;
+using Featherguard.Meta;
 using Featherguard.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -23,10 +25,13 @@ namespace Featherguard.Game
                 new DebugAction("Add materials", AddMaterials(config)),
                 new DebugAction("Wipe storage", () => SavedGame.Storage(config).Clear(), confirm: true, keepOpen: true),
                 new DebugAction("Add potions", AddPotions(config)),
-                new DebugAction("Learn a schematic", LearnSchematics(config)),
-                new DebugAction("Learn all schematics", () => SavedGame.Recipes(config).LearnAll(), confirm: true, keepOpen: true),
+                new DebugAction("Learn a potion schematic", LearnSchematics(() => SavedGame.Recipes(config))),
+                new DebugAction("Learn an item schematic", LearnSchematics(() => SavedGame.ItemRecipes(config))),
+                new DebugAction("Learn all schematics", () => LearnAll(config), confirm: true, keepOpen: true),
                 new DebugAction("Reset schematics", () => SavedGame.Recipes(config).ForgetAll(), confirm: true, keepOpen: true),
                 new DebugAction("Empty potion bag", () => SavedGame.Potions(config).Clear(), confirm: true, keepOpen: true),
+                new DebugAction("Add equipment", AddEquipment(config)),
+                new DebugAction("Empty the armoury", () => SavedGame.Armoury(config).Clear(), confirm: true, keepOpen: true),
                 new DebugAction("Reroll side activities", () => RerollSideActivities(config)),
                 new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true),
             });
@@ -42,11 +47,22 @@ namespace Featherguard.Game
                 .Select(p => new DebugAction(p.displayName, ItemAmounts, amount => SavedGame.Potions(config).Add(p, amount), Ui.Sprite(p.name)))
                 .ToArray();
 
-        static DebugAction[] LearnSchematics(GameConfig config) =>
-            SavedGame.Recipes(config).All
-                .Where(r => !r.knownFromStart && r.potion != null)
-                .Select(r => new DebugAction(r.potion.displayName, () => SavedGame.Recipes(config).Learn(r), available: () => !SavedGame.Recipes(config).Knows(r), keepOpen: true, icon: Ui.Sprite(r.potion.name)))
+        static DebugAction[] AddEquipment(GameConfig config) =>
+            SavedGame.Armoury(config).All
+                .Select(i => new DebugAction(i.displayName, () => SavedGame.Armoury(config).Add(i, 1), keepOpen: true, icon: Ui.Sprite(i.name)))
                 .ToArray();
+
+        static DebugAction[] LearnSchematics(Func<RecipeBook> book) =>
+            book().All
+                .Where(r => !r.knownFromStart && r.product != null)
+                .Select(r => new DebugAction(r.product.displayName, () => book().Learn(r), available: () => !book().Knows(r), keepOpen: true, icon: Ui.Sprite(r.product.name)))
+                .ToArray();
+
+        static void LearnAll(GameConfig config)
+        {
+            SavedGame.Recipes(config).LearnAll();
+            SavedGame.ItemRecipes(config).LearnAll();
+        }
 
         public static void Track(BattleController controller) => battle = controller;
 
