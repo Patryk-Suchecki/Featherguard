@@ -90,7 +90,7 @@ namespace Featherguard.UI
             ItemTile.Create(body, sprite, count, cell + new Vector2(0f, 18f), Tile);
             Ui.Label(Ui.Centered("Name", body, cell + new Vector2(0f, -76f), new Vector2(CellWidth, 30f)), name, 20, TextAnchor.MiddleCenter, color);
             if (note.Length > 0)
-                Ui.Label(Ui.Centered("Note", body, cell + new Vector2(0f, 98f), new Vector2(CellWidth, 24f)), note, 18, TextAnchor.MiddleCenter, MutedColor);
+                Ui.Label(Ui.Centered("Note", body, cell + new Vector2(0f, -98f), new Vector2(CellWidth, 24f)), note, 18, TextAnchor.MiddleCenter, MutedColor);
         }
     }
 }
