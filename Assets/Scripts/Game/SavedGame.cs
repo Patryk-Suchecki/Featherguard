@@ -22,10 +22,17 @@ namespace Featherguard.Game
 
         public static RecipeBook Recipes(GameConfig config) => Meta(config).CreateRecipeBook(config.potions);
 
+        public static RecipeBook ItemRecipes(GameConfig config) => Meta(config).CreateRecipeBook(config.equipment);
+
         public static PotionLoadout Loadout(GameConfig config) => Meta(config).CreateLoadout(config.potions);
 
-        public static PotionBrewer Brewer(GameConfig config) =>
+        public static Armoury Armoury(GameConfig config) => Meta(config).CreateArmoury(config.equipment);
+
+        public static Workshop Brewery(GameConfig config) =>
             new(Recipes(config), Storage(config), Potions(config), config.potions != null ? config.potions.maxBrew : 1);
+
+        public static Workshop Forge(GameConfig config) =>
+            new(ItemRecipes(config), Storage(config), Armoury(config), config.equipment != null ? config.equipment.maxForge : 1);
 
         public static void ResetProgress(GameConfig config)
         {

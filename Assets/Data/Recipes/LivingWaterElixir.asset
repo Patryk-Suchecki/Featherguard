@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9f20085c0ff2a4faeb0cdf15455e20, type: 3}
   m_Name: LivingWaterElixir
   m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.RecipeDefinition
-  potion: {fileID: 11400000, guid: e1a8192d71024bc429e3b90dfeea5e78, type: 2}
+  product: {fileID: 11400000, guid: e1a8192d71024bc429e3b90dfeea5e78, type: 2}
   ingredients:
   - material: {fileID: 11400000, guid: 2e48c5dcbd877c3468ef9a81f18cb8b6, type: 2}
     amount: 1

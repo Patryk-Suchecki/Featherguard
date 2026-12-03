@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Battle;
 using Featherguard.Meta;
-using UnityEditor;
 
 namespace Featherguard.EditorTools
 {
@@ -91,34 +90,12 @@ namespace Featherguard.EditorTools
                 {
                     r.ingredients = row.Recipe.Select(i => new Ingredient { material = material[i.Material], amount = i.Amount }).ToArray();
                     r.knownFromStart = row.Land == null;
-                }, r => r.potion = potion));
+                }, r => r.product = potion));
             }
 
-            var encounters = Enumerable.Range(1, 9).Select(i => AssetDatabase.LoadAssetAtPath<EncounterDefinition>($"{ContentPaths.Encounters}/Battle0{i}.asset")).ToArray();
-            int storyCount = world.storyMissions.Length;
             for (int i = 0; i < rows.Length; i++)
-            {
-                var row = rows[i];
-                if (row.Land == null) continue;
-                var land = world.lands.First(l => l != null && l.name == row.Land);
-                var recipe = recipes[i];
-                var fight = seeder.Seed<ActivityDefinition>($"{ContentPaths.Activities}/Schematic{row.Id}.asset", a =>
-                {
-                    a.displayName = row.Fight;
-                    a.type = ActivityType.SingleFight;
-                    a.threat = System.Math.Min(10, 1 + row.AvailableAfter * 9 / System.Math.Max(1, storyCount - 1));
-                    a.availableAfter = row.AvailableAfter;
-                    a.reward = RewardKind.Schematic;
-                }, a =>
-                {
-                    a.land = land;
-                    a.schematic = recipe;
-                    if (a.encounter == null) a.encounter = encounters[System.Math.Min(row.AvailableAfter / 3, 7)];
-                });
-                if (land.sideActivities.Contains(fight)) continue;
-                land.sideActivities = land.sideActivities.Append(fight).ToArray();
-                EditorUtility.SetDirty(land);
-            }
+                if (rows[i].Land != null)
+                    SchematicFights.Add(seeder, world, recipes[i], rows[i].Land, rows[i].AvailableAfter, rows[i].Fight);
 
             return seeder.Seed<PotionConfig>($"{ContentPaths.Data}/PotionConfig.asset", null, c => c.recipes = recipes.ToArray());
         }

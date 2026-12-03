@@ -12,6 +12,8 @@ namespace Featherguard.Meta
         public List<ItemCount> potions = new();
         public List<string> schematics = new();
         public List<ItemCount> battlePotions = new();
+        public List<ItemCount> equipment = new();
+        public List<HeroGear> gear = new();
     }
 
     [Serializable]
@@ -27,6 +29,22 @@ namespace Featherguard.Meta
     {
         public string id;
         public int count;
+    }
+
+    [Serializable]
+    public class HeroGear
+    {
+        public string hero;
+        public string weapon = "";
+        public string artifact = "";
+
+        public string Item(EquipmentSlot slot) => slot == EquipmentSlot.Weapon ? weapon : artifact;
+
+        public void Set(EquipmentSlot slot, string id)
+        {
+            if (slot == EquipmentSlot.Weapon) weapon = id;
+            else artifact = id;
+        }
     }
 
     [Serializable]
