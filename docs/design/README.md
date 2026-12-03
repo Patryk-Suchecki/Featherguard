@@ -52,7 +52,7 @@ Specified after combat, in this order. Each follows the same structure on a smal
 |---|---|---|---|
 | 1 | Party | Roster, picking 3 heroes, character levels and growth | [`party.md`](party.md) |
 | 2 | World progression | World map, lands, story missions, side activities, unlocks | [`world-progression.md`](world-progression.md), [`side-activities.md`](side-activities.md) |
-| 3 | Equipment and forge | Slots, rarities, sets, recipes, materials | – |
+| 3 | Equipment and forge | Slots, rarities, sets, recipes, materials | [`equipment.md`](equipment.md) |
 | 4 | Economy | Currencies, where they come from, what they are spent on and how fast | – |
 | 5 | Stronghold | Buildings, what they offer, how they grow | – |
 | 6 | Screen flow and UI | How the player moves between all of the above | [`screen-flow.md`](screen-flow.md) |
