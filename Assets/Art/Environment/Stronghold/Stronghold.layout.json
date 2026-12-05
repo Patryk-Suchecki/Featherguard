@@ -194,6 +194,116 @@
       "yaw": -0.0,
       "scale": 1.0,
       "height": 4.952
+    },
+    {
+      "name": "ForgeAnvil",
+      "position": [
+        4.131,
+        0.931,
+        33.674
+      ],
+      "yaw": 6.99,
+      "scale": 1.0,
+      "height": 1.45
+    },
+    {
+      "name": "TavernBarrel",
+      "position": [
+        6.46,
+        -0.538,
+        27.566
+      ],
+      "yaw": 13.19,
+      "scale": 1.0,
+      "height": 0.808
+    },
+    {
+      "name": "SacredOakShrine",
+      "position": [
+        -10.292,
+        2.94,
+        30.389
+      ],
+      "yaw": -18.71,
+      "scale": 1.0,
+      "height": 3.081
+    },
+    {
+      "name": "SacredOakCandles",
+      "position": [
+        -10.67,
+        2.979,
+        30.419
+      ],
+      "yaw": -19.33,
+      "scale": 1.0,
+      "height": 0.921
+    },
+    {
+      "name": "ForgeTrough",
+      "position": [
+        0.31,
+        0.93,
+        30.56
+      ],
+      "yaw": 14.29,
+      "scale": 1.0,
+      "height": 0.404
+    },
+    {
+      "name": "TavernBench",
+      "position": [
+        9.52,
+        -0.33,
+        23.83
+      ],
+      "yaw": 54.0,
+      "scale": 1.0,
+      "height": 0.45
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -10.0,
+        6.83,
+        29.5
+      ],
+      "yaw": 22.4,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -7.5,
+        6.56,
+        33.0
+      ],
+      "yaw": -24.0,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -16.0,
+        5.3,
+        31.0
+      ],
+      "yaw": 0.0,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -18.5,
+        5.0,
+        31.0
+      ],
+      "yaw": 0.0,
+      "scale": 2.5,
+      "height": 1.559
     }
   ],
   "seats": [
