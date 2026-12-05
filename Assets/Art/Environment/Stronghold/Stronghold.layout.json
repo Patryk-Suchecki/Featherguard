@@ -242,9 +242,9 @@
     {
       "name": "ForgeTrough",
       "position": [
-        5.4,
-        0.959,
-        33.3
+        0.31,
+        0.93,
+        30.56
       ],
       "yaw": 14.29,
       "scale": 1.0,
@@ -253,24 +253,57 @@
     {
       "name": "TavernBench",
       "position": [
-        6.6,
-        -0.345,
-        24.6
+        9.52,
+        -0.33,
+        23.83
       ],
-      "yaw": 39.0,
+      "yaw": 54.0,
       "scale": 1.0,
       "height": 0.45
     },
     {
       "name": "SacredOakRibbons",
       "position": [
-        -10.9,
-        3.82,
-        29.9
+        -10.0,
+        6.83,
+        29.5
       ],
-      "yaw": -19.0,
-      "scale": 1.0,
-      "height": 0.624
+      "yaw": 22.4,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -7.5,
+        6.56,
+        33.0
+      ],
+      "yaw": -24.0,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -16.0,
+        5.3,
+        31.0
+      ],
+      "yaw": 0.0,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -18.5,
+        5.0,
+        31.0
+      ],
+      "yaw": 0.0,
+      "scale": 2.5,
+      "height": 1.559
     }
   ],
   "seats": [
