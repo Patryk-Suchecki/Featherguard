@@ -156,7 +156,7 @@ The whole Stronghold is on screen at once, so the budget is shared.
 - Model straight in low poly from the reference images; a high-res sculpt is optional and only worth it for organic shapes (the Sacred Oak's trunk and roots, the dead trees).
 - Chunky, slightly irregular shapes: logs, planks and stones are a little crooked and uneven in size, never perfectly straight or repeated. Silhouette breaks (roof edges, broken planks, chimney stones) are real geometry; small detail goes into the texture.
 - A ruined variant starts as a copy of the intact model: break the roof, walls and props on that copy, so its shape and footprint stay the same. Its burnt and broken areas get their own islands in the shared atlas.
-- Leaf crowns are a few big closed clumps, not single leaves or cards.
+- Leaf crowns are a few big closed clumps, not single leaves or cards. The Sacred Oak is the exception: its crown is a dense mass of big drawn leaves.
 - Texture as for characters: flat colours from the land palette with light baked ambient occlusion, following the texture rules of the style guide.
 - Lights, flames, glows, mist and wisps are not part of the model. Mark where they go with empties named `Light`, `Light.001`, ... (a hearth, a window, a lantern, a candle) and `Label` (where the place's name label sits), placed in the object's hierarchy; the scene builder reads them.
 
