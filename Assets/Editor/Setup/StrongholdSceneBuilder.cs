@@ -19,6 +19,7 @@ namespace Featherguard.EditorTools
         const string FireGroup = "Fire";
         const float SeatInFront = 0.6f;
         const float LeafCutoff = 0.45f;
+        const float OpenOutlineOffset = 2f;
         const string LeafShader = "Featherguard/Toon Leaves";
         const float LabelGap = 0.25f;
         const float LabelMaxHeight = 6f;
@@ -49,6 +50,7 @@ namespace Featherguard.EditorTools
         };
 
         static readonly HashSet<string> LeafCards = new() { "SacredOakCrown" };
+        static readonly HashSet<string> OpenSurfaces = new() { "Shop", "Tavern" };
 
         static readonly Dictionary<string, float> Flicker = new() { [FireGroup] = 0.35f, ["Forge"] = 0.3f };
 
@@ -217,8 +219,15 @@ namespace Featherguard.EditorTools
             material.SetColor("_BaseColor", Color.white);
             material.SetColor("_ShadowColor", ToonShadow);
             if (LeafCards.Contains(name)) Leaves(material, name);
+            else OpenSurface(material, OpenSurfaces.Contains(name));
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        static void OpenSurface(Material material, bool open)
+        {
+            material.SetFloat("_Cull", (float)(open ? CullMode.Off : CullMode.Back));
+            material.SetFloat("_OutlineDepthOffset", open ? OpenOutlineOffset : 0f);
         }
 
         static void Leaves(Material material, string name)
