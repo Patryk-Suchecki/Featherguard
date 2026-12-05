@@ -70,9 +70,10 @@ namespace Featherguard.EditorTools
             EffectParts.FlameQuad(place, flame, Vector3.zero, new Vector2(0.07f, 0.13f) * effect.size);
             var system = EffectParts.Emitter(place, "Glow", EffectParts.Additive($"{materials}/CandleGlow.mat", EffectParts.Dot, GlowTint));
             var main = system.main;
-            main.startLifetime = float.MaxValue;
+            main.duration = 1f;
+            main.startLifetime = 1f;
             main.startSpeed = 0f;
-            main.startSize = 0.45f * effect.size;
+            main.startSize = 0.3f * effect.size;
             main.maxParticles = 1;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
             var emission = system.emission;
