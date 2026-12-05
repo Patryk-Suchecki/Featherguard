@@ -105,6 +105,7 @@ namespace Featherguard.EditorTools
             foreach (var light in layout.lights)
                 Light(lights, light);
             Flame(campfire, lights.Find(layout.lights.First(l => l.group == FireGroup).name));
+            StrongholdEffects.Create(world, layout.effects, Materials);
             var seats = Seats(world, layout.seats, layout.models.First(m => m.name == StumpModel), config.campSeats);
 
             var bootstrap = new GameObject("Game").AddComponent<StrongholdBootstrap>();

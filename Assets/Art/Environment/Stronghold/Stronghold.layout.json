@@ -492,5 +492,247 @@
       ],
       "energy": 52.0
     }
+  ],
+  "effects": [
+    {
+      "name": "Campfire embers",
+      "kind": "Embers",
+      "position": [
+        0.004,
+        -0.25,
+        16.409
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Forge hearth",
+      "kind": "Hearth",
+      "position": [
+        5.081,
+        1.25,
+        34.858
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Forge chimney smoke",
+      "kind": "Smoke",
+      "position": [
+        5.8,
+        5.3,
+        35.4
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Graveyard wisps",
+      "kind": "Wisps",
+      "position": [
+        -12.0,
+        1.6,
+        22.6
+      ],
+      "size": 0.8
+    },
+    {
+      "name": "Lantern post flame",
+      "kind": "Candle",
+      "position": [
+        -5.41,
+        1.85,
+        25.068
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Tavern lantern flame",
+      "kind": "Candle",
+      "position": [
+        7.189,
+        1.3,
+        26.635
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Shop lantern flame",
+      "kind": "Candle",
+      "position": [
+        -4.491,
+        1.4,
+        15.58
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Shrine candle 1",
+      "kind": "Candle",
+      "position": [
+        -12.01,
+        3.219,
+        29.69
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 2",
+      "kind": "Candle",
+      "position": [
+        -11.33,
+        3.379,
+        29.53
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 3",
+      "kind": "Candle",
+      "position": [
+        -11.0,
+        3.239,
+        29.43
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 4",
+      "kind": "Candle",
+      "position": [
+        -10.608,
+        3.7,
+        30.03
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 5",
+      "kind": "Candle",
+      "position": [
+        -10.468,
+        3.9,
+        30.259
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 6",
+      "kind": "Candle",
+      "position": [
+        -10.16,
+        3.623,
+        30.228
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 7",
+      "kind": "Candle",
+      "position": [
+        -10.032,
+        3.808,
+        30.537
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 8",
+      "kind": "Candle",
+      "position": [
+        -9.789,
+        3.654,
+        30.5
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 9",
+      "kind": "Candle",
+      "position": [
+        -9.56,
+        3.179,
+        30.24
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 10",
+      "kind": "Candle",
+      "position": [
+        -9.54,
+        3.319,
+        30.55
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 11",
+      "kind": "Candle",
+      "position": [
+        -9.45,
+        3.459,
+        30.85
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 12",
+      "kind": "Candle",
+      "position": [
+        -9.35,
+        3.259,
+        31.37
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Mist by the road",
+      "kind": "Mist",
+      "position": [
+        0.0,
+        0.35,
+        11.0
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Mist by the shop",
+      "kind": "Mist",
+      "position": [
+        -6.5,
+        0.5,
+        19.5
+      ],
+      "size": 0.8
+    },
+    {
+      "name": "Mist by the tavern",
+      "kind": "Mist",
+      "position": [
+        6.0,
+        0.4,
+        20.5
+      ],
+      "size": 0.8
+    },
+    {
+      "name": "Mist by the forge",
+      "kind": "Mist",
+      "position": [
+        2.5,
+        1.6,
+        27.5
+      ],
+      "size": 0.7
+    },
+    {
+      "name": "Mist over the graves",
+      "kind": "Mist",
+      "position": [
+        -12.0,
+        0.9,
+        22.5
+      ],
+      "size": 0.5
+    }
   ]
 }
