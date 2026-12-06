@@ -19,6 +19,7 @@ namespace Featherguard.Battle
     public sealed class BattleUnit
     {
         readonly StatBlock stats;
+        readonly HashSet<ItemTrait> spent = new();
 
         public UnitDefinition Definition { get; }
         public Team Team => Definition.team;
@@ -31,6 +32,7 @@ namespace Featherguard.Battle
         public int TurnsTaken { get; internal set; }
         public int ActionsLeftThisTurn { get; internal set; }
         public bool Enraged { get; internal set; }
+        public IReadOnlyList<ItemTrait> Traits { get; private set; } = Array.Empty<ItemTrait>();
         public StatusContainer Statuses { get; } = new();
         public IReadOnlyList<ActiveStatus> ActiveStatuses => Statuses.All;
         public bool SkipsTurn => Statuses.Any(s => s.SkipsTurn);
@@ -57,6 +59,15 @@ namespace Featherguard.Battle
             Health = Math.Min(Health, MaxHealth);
             NotifyChanged();
         }
+
+        public void AddTraits(IEnumerable<ItemTrait> traits)
+        {
+            Traits = traits.Where(t => t != null).ToList();
+            foreach (var modifier in Traits.SelectMany(t => t.Modifiers))
+                AddModifier(modifier);
+        }
+
+        public bool Spend(ItemTrait trait) => spent.Add(trait);
 
         public void SetHealth(int value)
         {

@@ -58,10 +58,11 @@ namespace Featherguard.Battle
             for (int i = 0; i < setup.Heroes.Count && i < State.Rules.heroSlotCount; i++)
             {
                 var loadout = setup.Heroes[i];
-                State.Spawn(loadout.Definition, i, loadout.Modifiers, loadout.Health);
+                State.Spawn(loadout.Definition, i, loadout.Modifiers, loadout.Health, traits: loadout.Traits);
             }
             waves.SpawnNext();
             BeginPlayerTurn();
+            State.StartTraits();
             Advance();
             return log.Flush();
         }

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9f20085c0ff2a4faeb0cdf15455e20, type: 3}
   m_Name: FirebirdDraught
   m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.RecipeDefinition
-  potion: {fileID: 11400000, guid: 18bb4184458b3ac46b00637b7a482664, type: 2}
+  product: {fileID: 11400000, guid: 18bb4184458b3ac46b00637b7a482664, type: 2}
   ingredients:
   - material: {fileID: 11400000, guid: dc2f7be208cd2a94fbec9c5c6cf9dd9b, type: 2}
     amount: 1

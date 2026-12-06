@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e5cf3c12e8f5eb46b1fd2ab8e09ab1b, type: 3}
+  m_Name: EquipmentConfig
+  m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.EquipmentConfig
+  recipes:
+  - {fileID: 11400000, guid: ab73becce02d1654d8db906b8039e3db, type: 2}
+  - {fileID: 11400000, guid: 646cd61f838e4d44993097f0ee82bf11, type: 2}
+  - {fileID: 11400000, guid: dd7ac700eac945b419d41723c378b7c7, type: 2}
+  - {fileID: 11400000, guid: 0a158d34831c5bd4599172cd67b3a419, type: 2}
+  - {fileID: 11400000, guid: 44e5f1bc4733b56419999a03a8348112, type: 2}
+  - {fileID: 11400000, guid: 50198801d2de912428ffd177518271be, type: 2}
+  - {fileID: 11400000, guid: 577d58c7d60ef904e82d6ed454cbab3e, type: 2}
+  - {fileID: 11400000, guid: 57b8bc158e7d3cf43b6b7597bb6e6c60, type: 2}
+  - {fileID: 11400000, guid: b4cc2eed8ad36eb4e81877626df1d83a, type: 2}
+  - {fileID: 11400000, guid: f7e1357a4a0691c48944941936dc77dc, type: 2}
+  - {fileID: 11400000, guid: 58a13dd4ad3b0134a99edf3dd694b3b2, type: 2}
+  - {fileID: 11400000, guid: d4c3e60d8e53dd2469906cf571d9bbed, type: 2}
+  - {fileID: 11400000, guid: 31abd522e310d164b8eadb7b9e461997, type: 2}
+  - {fileID: 11400000, guid: eb96a2bc012aa8f4392cfbc44c3669a2, type: 2}
+  - {fileID: 11400000, guid: f86bbb388b54d8442bae5c19ff8c7110, type: 2}
+  - {fileID: 11400000, guid: 8a938efa2ab1da04ab3d01e75691d40b, type: 2}
+  - {fileID: 11400000, guid: f70886d0888f42545924fe20856cd5e3, type: 2}
+  - {fileID: 11400000, guid: 68e8aef0baadfb349bfe1fcd88edf4c6, type: 2}
+  - {fileID: 11400000, guid: 6d60961119276464f9d277f45120dc9c, type: 2}
+  - {fileID: 11400000, guid: 277cb44b45c0108488af866fdb5c0f6d, type: 2}
+  - {fileID: 11400000, guid: 33de14af4f972004fb504b44ef74173a, type: 2}
+  - {fileID: 11400000, guid: 980ec9cc9d29c6c4ba411cbef53fa4d4, type: 2}
+  - {fileID: 11400000, guid: f2b6e243433bc1e4fac2d4d3f50884c2, type: 2}
+  - {fileID: 11400000, guid: b5b1bb0535727944fa88c1ef63b4b836, type: 2}
+  maxForge: 3
