@@ -2,7 +2,7 @@
   "camera": {
     "position": [
       0.0,
-      1.7,
+      3.4,
       0.0
     ],
     "forward": [
@@ -18,127 +18,127 @@
     "fieldOfView": 37.32
   },
   "campfire": [
-    0.002,
-    -0.158,
-    8.204
+    0.004,
+    -0.316,
+    16.409
   ],
   "models": [
     {
       "name": "Forge",
       "position": [
-        1.86,
-        0.438,
-        15.874
+        3.719,
+        0.876,
+        31.749
       ],
       "yaw": 14.29,
       "scale": 1.0,
-      "height": 2.585,
+      "height": 4.293,
       "place": "Forge"
     },
     {
       "name": "WiseWomansHut",
       "position": [
-        -2.123,
-        1.36,
-        17.321
+        -4.247,
+        2.719,
+        34.642
       ],
       "yaw": -14.0,
       "scale": 1.0,
-      "height": 4.012,
+      "height": 5.304,
       "place": "WiseWomansHut"
     },
     {
       "name": "Tavern",
       "position": [
-        4.425,
-        -0.232,
-        12.753
+        8.85,
+        -0.464,
+        25.507
       ],
       "yaw": 54.0,
       "scale": 1.0,
-      "height": 2.257,
+      "height": 4.978,
       "place": "Tavern"
     },
     {
       "name": "Shop",
       "position": [
-        -2.79,
-        -0.093,
-        7.22
+        -5.58,
+        -0.187,
+        14.44
       ],
       "yaw": -70.0,
       "scale": 1.0,
-      "height": 1.314,
+      "height": 2.814,
       "place": "Shop"
     },
     {
       "name": "Signpost",
       "position": [
-        1.322,
-        -0.127,
-        3.024
+        2.644,
+        -0.253,
+        6.047
       ],
       "yaw": 32.62,
       "scale": 1.0,
-      "height": 1.387,
+      "height": 3.027,
       "place": "Embark"
     },
     {
       "name": "Campfire",
       "position": [
-        0.002,
-        -0.158,
-        8.204
+        0.004,
+        -0.316,
+        16.409
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 0.29,
+      "height": 0.896,
       "place": "Camp"
     },
     {
       "name": "SacredOak",
       "position": [
-        -6.393,
-        -0.059,
-        15.326
+        -12.786,
+        -0.119,
+        30.652
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 7.194,
+      "height": 14.506,
       "place": "SacredOak"
     },
     {
       "name": "SacredOakCrown",
       "position": [
-        -6.393,
-        -0.059,
-        15.326
+        -12.786,
+        -0.119,
+        30.652
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 9.613
+      "height": 19.644
     },
     {
       "name": "Stump",
       "position": [
-        1.422,
-        -0.234,
-        9.589
+        2.843,
+        -0.468,
+        19.177
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 0.022
+      "height": 0.512
     },
     {
       "name": "LanternPost",
       "position": [
-        -2.844,
-        0.408,
-        12.533
+        -5.688,
+        0.815,
+        25.066
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 1.32
+      "height": 1.824
     },
     {
       "name": "Graveyard",
@@ -149,7 +149,7 @@
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 1.095
+      "height": 2.191
     },
     {
       "name": "Palisade",
@@ -160,18 +160,18 @@
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 3.492
+      "height": 6.984
     },
     {
       "name": "DeadTree",
       "position": [
-        9.893,
-        -0.236,
-        18.313
+        19.786,
+        -0.471,
+        36.625
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 7.173
+      "height": 14.817
     },
     {
       "name": "Ground",
@@ -182,7 +182,7 @@
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 2.344
+      "height": 4.688
     },
     {
       "name": "GroundDetails",
@@ -193,55 +193,165 @@
       ],
       "yaw": -0.0,
       "scale": 1.0,
-      "height": 2.476
+      "height": 4.952
+    },
+    {
+      "name": "ForgeAnvil",
+      "position": [
+        4.131,
+        0.931,
+        33.674
+      ],
+      "yaw": 6.99,
+      "scale": 1.0,
+      "height": 1.45
+    },
+    {
+      "name": "TavernBarrel",
+      "position": [
+        6.46,
+        -0.538,
+        27.566
+      ],
+      "yaw": 13.19,
+      "scale": 1.0,
+      "height": 0.808
+    },
+    {
+      "name": "SacredOakShrine",
+      "position": [
+        -10.292,
+        2.94,
+        30.389
+      ],
+      "yaw": -18.71,
+      "scale": 1.0,
+      "height": 3.081
+    },
+    {
+      "name": "SacredOakCandles",
+      "position": [
+        -10.67,
+        2.979,
+        30.419
+      ],
+      "yaw": -19.33,
+      "scale": 1.0,
+      "height": 0.921
+    },
+    {
+      "name": "ForgeTrough",
+      "position": [
+        0.31,
+        0.93,
+        30.56
+      ],
+      "yaw": 14.29,
+      "scale": 1.0,
+      "height": 0.404
+    },
+    {
+      "name": "TavernBench",
+      "position": [
+        9.52,
+        -0.33,
+        23.83
+      ],
+      "yaw": 54.0,
+      "scale": 1.0,
+      "height": 0.45
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -10.0,
+        6.83,
+        29.5
+      ],
+      "yaw": 22.4,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -7.5,
+        6.56,
+        33.0
+      ],
+      "yaw": -24.0,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -16.0,
+        5.3,
+        31.0
+      ],
+      "yaw": 0.0,
+      "scale": 2.5,
+      "height": 1.559
+    },
+    {
+      "name": "SacredOakRibbons",
+      "position": [
+        -18.5,
+        5.0,
+        31.0
+      ],
+      "yaw": 0.0,
+      "scale": 2.5,
+      "height": 1.559
     }
   ],
   "seats": [
     {
       "position": [
-        -1.27,
-        -0.075,
-        9.503
+        -2.54,
+        -0.151,
+        19.007
       ],
       "yaw": 135.6
     },
     {
       "position": [
-        -0.768,
-        -0.068,
-        10.328
+        -1.536,
+        -0.136,
+        20.657
       ],
       "yaw": 160.07
     },
     {
       "position": [
-        -0.162,
-        -0.065,
-        10.655
+        -0.324,
+        -0.131,
+        21.31
       ],
       "yaw": 176.17
     },
     {
       "position": [
-        0.468,
-        -0.104,
-        10.506
+        0.936,
+        -0.207,
+        21.013
       ],
       "yaw": -168.56
     },
     {
       "position": [
-        1.019,
-        -0.201,
-        10.193
+        2.038,
+        -0.402,
+        20.386
       ],
       "yaw": -152.92
     },
     {
       "position": [
-        1.422,
-        -0.234,
-        9.589
+        2.843,
+        -0.468,
+        19.177
       ],
       "yaw": -134.28
     }
@@ -251,136 +361,378 @@
       "name": "Shrine candle light",
       "group": "Oak",
       "position": [
-        -4.385,
-        1.993,
-        14.459
+        -8.771,
+        3.987,
+        28.917
       ],
       "color": [
         1.0,
         0.5,
         0.16
       ],
-      "energy": 27.2
+      "energy": 108.7
     },
     {
       "name": "Campfire VFX light",
       "group": "Fire",
       "position": [
-        0.002,
-        0.481,
-        8.204
+        0.004,
+        0.961,
+        16.409
       ],
       "color": [
         1.0,
         0.29,
         0.055
       ],
-      "energy": 74.4
+      "energy": 297.4
     },
     {
       "name": "Lantern warm glow",
       "group": "Lantern",
       "position": [
-        -2.705,
-        0.961,
-        12.534
+        -5.41,
+        1.921,
+        25.068
       ],
       "color": [
         1.0,
         0.57,
         0.24
       ],
-      "energy": 18.0
+      "energy": 72.0
     },
     {
       "name": "Chata | swiatlo_latarni",
       "group": "Hut",
       "position": [
-        -0.625,
-        2.539,
-        17.241
+        -1.25,
+        5.078,
+        34.482
       ],
       "color": [
         0.45,
         1.0,
         0.35
       ],
-      "energy": 9.0
+      "energy": 36.0
     },
     {
       "name": "Chata | swiatlo_okna",
       "group": "Hut",
       "position": [
-        -2.689,
-        2.187,
-        16.862
+        -5.378,
+        4.374,
+        33.725
       ],
       "color": [
         1.0,
         0.65,
         0.3
       ],
-      "energy": 6.0
+      "energy": 24.0
     },
     {
       "name": "Kuznia | palenisko.001",
       "group": "Forge",
       "position": [
-        2.54,
-        0.972,
-        17.429
+        5.081,
+        1.943,
+        34.858
       ],
       "color": [
         1.0,
         0.5,
         0.18
       ],
-      "energy": 140.0
+      "energy": 560.0
     },
     {
       "name": "Karczma | swiatlo_latarni",
       "group": "Tavern",
       "position": [
-        3.594,
-        0.683,
-        13.318
+        7.189,
+        1.365,
+        26.635
       ],
       "color": [
         1.0,
         0.62,
         0.28
       ],
-      "energy": 14.0
+      "energy": 56.0
     },
     {
       "name": "Karczma | swiatlo_okna_1",
       "group": "Tavern",
       "position": [
-        4.604,
-        0.478,
-        12.0
+        9.208,
+        0.957,
+        24.0
       ],
       "color": [
         1.0,
         0.6,
         0.28
       ],
-      "energy": 8.0
+      "energy": 32.0
     },
     {
       "name": "V3 | ciepla latarnia straganu",
       "group": "Shop",
       "position": [
-        -2.246,
-        0.734,
-        7.79
+        -4.491,
+        1.468,
+        15.58
       ],
       "color": [
         1.0,
         0.6,
         0.26
       ],
-      "energy": 13.0
+      "energy": 52.0
+    }
+  ],
+  "effects": [
+    {
+      "name": "Campfire embers",
+      "kind": "Embers",
+      "position": [
+        0.004,
+        -0.25,
+        16.409
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Forge hearth",
+      "kind": "Hearth",
+      "position": [
+        5.08,
+        1.48,
+        35.4
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Forge chimney smoke",
+      "kind": "Smoke",
+      "position": [
+        5.8,
+        5.3,
+        35.4
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Graveyard wisps",
+      "kind": "Wisps",
+      "position": [
+        -12.0,
+        1.6,
+        22.6
+      ],
+      "size": 0.8
+    },
+    {
+      "name": "Lantern post flame",
+      "kind": "Candle",
+      "position": [
+        -5.41,
+        1.85,
+        25.068
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Tavern lantern flame",
+      "kind": "Candle",
+      "position": [
+        7.189,
+        1.3,
+        26.635
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Shop lantern flame",
+      "kind": "Candle",
+      "position": [
+        -4.491,
+        1.4,
+        15.58
+      ],
+      "size": 1.3
+    },
+    {
+      "name": "Shrine candle 1",
+      "kind": "Candle",
+      "position": [
+        -12.01,
+        3.219,
+        29.69
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 2",
+      "kind": "Candle",
+      "position": [
+        -11.354,
+        3.379,
+        29.512
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 3",
+      "kind": "Candle",
+      "position": [
+        -11.0,
+        3.239,
+        29.43
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 4",
+      "kind": "Candle",
+      "position": [
+        -10.608,
+        3.7,
+        30.03
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 5",
+      "kind": "Candle",
+      "position": [
+        -10.468,
+        3.9,
+        30.259
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 6",
+      "kind": "Candle",
+      "position": [
+        -10.16,
+        3.623,
+        30.228
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 7",
+      "kind": "Candle",
+      "position": [
+        -10.032,
+        3.808,
+        30.537
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 8",
+      "kind": "Candle",
+      "position": [
+        -9.789,
+        3.654,
+        30.5
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 9",
+      "kind": "Candle",
+      "position": [
+        -9.56,
+        3.179,
+        30.24
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 10",
+      "kind": "Candle",
+      "position": [
+        -9.54,
+        3.319,
+        30.55
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 11",
+      "kind": "Candle",
+      "position": [
+        -9.456,
+        3.459,
+        30.894
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Shrine candle 12",
+      "kind": "Candle",
+      "position": [
+        -9.334,
+        3.259,
+        31.389
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Mist by the road",
+      "kind": "Mist",
+      "position": [
+        0.0,
+        0.35,
+        11.0
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Mist by the shop",
+      "kind": "Mist",
+      "position": [
+        -6.5,
+        0.5,
+        19.5
+      ],
+      "size": 0.8
+    },
+    {
+      "name": "Mist by the tavern",
+      "kind": "Mist",
+      "position": [
+        6.0,
+        0.4,
+        20.5
+      ],
+      "size": 0.8
+    },
+    {
+      "name": "Mist by the forge",
+      "kind": "Mist",
+      "position": [
+        2.5,
+        1.6,
+        27.5
+      ],
+      "size": 0.7
+    },
+    {
+      "name": "Mist over the graves",
+      "kind": "Mist",
+      "position": [
+        -12.0,
+        0.9,
+        22.5
+      ],
+      "size": 0.5
     }
   ]
 }

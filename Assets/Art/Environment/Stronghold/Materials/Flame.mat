@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Core: 0.62
-    - _Forward: 0.07
+    - _Forward: 0.14
     - _Middle: 0.3
     - _Outline: 0.08
     - _Speed: 2.2

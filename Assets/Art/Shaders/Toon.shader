@@ -13,6 +13,10 @@ Shader "Featherguard/Toon"
         [Header(Outline)]
         _OutlineColor("Outline Color", Color) = (0.07, 0.05, 0.06, 1)
         _OutlineWidth("Outline Width (% of screen height)", Range(0, 2)) = 0.35
+
+        [Header(Open Surfaces)]
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
+        _OutlineDepthOffset("Outline Depth Offset", Range(0, 4)) = 0
     }
 
     SubShader
@@ -40,7 +44,7 @@ Shader "Featherguard/Toon"
         {
             Name "ToonForward"
             Tags { "LightMode" = "UniversalForward" }
-            Cull Back
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -103,10 +107,10 @@ Shader "Featherguard/Toon"
                 return light;
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            half4 Frag(Varyings input, bool frontFace : SV_IsFrontFace) : SV_Target
             {
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
-                half3 normal = normalize(input.normalWS);
+                half3 normal = normalize(input.normalWS) * (frontFace ? 1.0h : -1.0h);
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half halfLambert = dot(normal, light.direction) * 0.5h + 0.5h;
                 half lit = saturate(halfLambert * light.shadowAttenuation + _LightThreshold);
@@ -123,6 +127,7 @@ Shader "Featherguard/Toon"
             Name "Outline"
             Tags { "LightMode" = "SRPDefaultUnlit" }
             Cull Front
+            Offset [_OutlineDepthOffset], [_OutlineDepthOffset]
 
             HLSLPROGRAM
             #pragma vertex Vert

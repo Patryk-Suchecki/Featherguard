@@ -19,7 +19,6 @@ namespace Featherguard.Game
         [SerializeField] Transform campfire;
         [SerializeField] Transform campView;
         [SerializeField] CampSeat[] seats;
-        [SerializeField, Min(0.1f)] float heroScale = 1f;
 
         StrongholdHud hud;
         CampHud campHud;
@@ -198,7 +197,6 @@ namespace Featherguard.Game
                 if (hero == null) continue;
                 var model = UnitModels.Place(visuals.Of(hero), seat.transform, campfire.position - seat.transform.position);
                 if (model == null) continue;
-                model.transform.localScale *= heroScale;
                 seat.Hero = model;
             }
         }
