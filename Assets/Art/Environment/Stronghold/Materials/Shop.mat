@@ -31,9 +31,10 @@ Material:
     m_Floats:
     - _AlphaClip: 0
     - _Bands: 3
-    - _Cull: 2
+    - _Cull: 0
     - _Cutoff: 0.5
     - _LightThreshold: 0
+    - _OutlineDepthOffset: 2
     - _OutlineWidth: 0.35
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}

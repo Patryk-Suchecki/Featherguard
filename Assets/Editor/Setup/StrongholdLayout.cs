@@ -12,6 +12,7 @@ namespace Featherguard.EditorTools
         public ModelPlacement[] models;
         public SeatPlacement[] seats;
         public LightPlacement[] lights;
+        public EffectPlacement[] effects;
 
         public static StrongholdLayout Load(string path) =>
             File.Exists(path) ? JsonUtility.FromJson<StrongholdLayout>(File.ReadAllText(path)) : null;
@@ -54,5 +55,14 @@ namespace Featherguard.EditorTools
         public float[] position;
         public float[] color;
         public float energy;
+    }
+
+    [Serializable]
+    public sealed class EffectPlacement
+    {
+        public string name;
+        public string kind;
+        public float[] position;
+        public float size = 1f;
     }
 }

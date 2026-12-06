@@ -34,6 +34,7 @@ Material:
     - _Cull: 2
     - _Cutoff: 0.5
     - _LightThreshold: 0
+    - _OutlineDepthOffset: 0
     - _OutlineWidth: 0.35
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
