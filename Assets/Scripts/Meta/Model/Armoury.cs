@@ -62,14 +62,15 @@ namespace Featherguard.Meta
 
         public void Unequip(UnitDefinition hero, EquipmentSlot slot) => Set(hero, slot, "");
 
-        public HeroLoadout Loadout(UnitDefinition hero)
+        public HeroLoadout Dress(HeroLoadout loadout)
         {
-            var worn = Slots.Select(slot => Worn(hero, slot)).Where(i => i != null).ToList();
+            var worn = Slots.Select(slot => Worn(loadout.Definition, slot)).Where(i => i != null).ToList();
             return new HeroLoadout
             {
-                Definition = hero,
-                Modifiers = worn.Select(i => i.Bonus).ToList(),
-                Traits = worn.SelectMany(i => i.Traits).ToList(),
+                Definition = loadout.Definition,
+                Health = loadout.Health,
+                Modifiers = loadout.Modifiers.Concat(worn.Select(i => i.Bonus)).ToList(),
+                Traits = loadout.Traits.Concat(worn.SelectMany(i => i.Traits)).ToList(),
             };
         }
 
