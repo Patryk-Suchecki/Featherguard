@@ -50,6 +50,8 @@ namespace Featherguard.Battle
         [Tooltip("PerfectTiming: only applied when the action's attack timing is Perfect.")]
         public StatusCondition condition;
 
+        public StatusApplication Longer(int extra) => new() { status = status, turns = turns + extra, potency = potency, chance = chance, onSelf = onSelf, condition = condition };
+
         public string Summary
         {
             get

@@ -27,9 +27,9 @@ namespace Featherguard.Tests
             healing = Named<PotionDefinition>("HealingDraught");
             flask = Named<PotionDefinition>("FireFlask");
             var healingRecipe = Named<RecipeDefinition>("HealingDraught");
-            healingRecipe.potion = healing;
+            healingRecipe.product = healing;
             var flaskRecipe = Named<RecipeDefinition>("FireFlask");
-            flaskRecipe.potion = flask;
+            flaskRecipe.product = flask;
             config = ScriptableObject.CreateInstance<PotionConfig>();
             config.recipes = new[] { healingRecipe, flaskRecipe };
             config.battleSlots = 3;

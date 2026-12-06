@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9f20085c0ff2a4faeb0cdf15455e20, type: 3}
   m_Name: StormDraught
   m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.RecipeDefinition
-  potion: {fileID: 11400000, guid: e1ddfad1ae5f2e14c9a6b7205c29b96a, type: 2}
+  product: {fileID: 11400000, guid: e1ddfad1ae5f2e14c9a6b7205c29b96a, type: 2}
   ingredients:
   - material: {fileID: 11400000, guid: 333ad62fd7815484b8fa5669f4e93504, type: 2}
     amount: 1

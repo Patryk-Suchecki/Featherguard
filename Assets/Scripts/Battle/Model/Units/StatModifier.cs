@@ -2,7 +2,7 @@ using System;
 
 namespace Featherguard.Battle
 {
-    public enum StatType { Damage, CritChance, CritDamage, MaxHealth, Healing, DamageTaken, Lifesteal, RageGain, CritChanceTaken }
+    public enum StatType { Damage, CritChance, CritDamage, MaxHealth, Healing, DamageTaken, Lifesteal, RageGain, CritChanceTaken, HealingTaken }
 
     [Serializable]
     public class StatModifier
@@ -21,5 +21,28 @@ namespace Featherguard.Battle
         }
 
         public StatModifier Clone() => new(stat, add, multiply);
+
+        public string Summary
+        {
+            get
+            {
+                double value = Math.Round((add != 0f ? add : multiply) * 100f);
+                return $"{(value < 0 ? "−" : "+")}{Math.Abs(value)}% {Name}";
+            }
+        }
+
+        string Name => stat switch
+        {
+            StatType.CritChance => "crit chance",
+            StatType.CritDamage => "crit damage",
+            StatType.MaxHealth => "max health",
+            StatType.Healing => "healing",
+            StatType.DamageTaken => "damage taken",
+            StatType.Lifesteal => "lifesteal",
+            StatType.RageGain => "Rage gain",
+            StatType.CritChanceTaken => "crit chance taken",
+            StatType.HealingTaken => "healing received",
+            _ => "damage",
+        };
     }
 }

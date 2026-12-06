@@ -53,8 +53,8 @@ namespace Featherguard.Game
         string Reward(ThreatRating rating)
         {
             if (activity.reward == RewardKind.None) return "No reward";
-            if (activity.reward == RewardKind.Schematic && activity.schematic != null && activity.schematic.potion != null)
-                return $"Schematic learned: {activity.schematic.potion.displayName}";
+            if (activity.reward == RewardKind.Schematic && activity.schematic != null && activity.schematic.product != null)
+                return $"Schematic learned: {activity.schematic.product.displayName}";
             string daring = world.IsDaring(rating) ? " (Daring +50%)" : "";
             return activity.reward == RewardKind.Gold
                 ? $"+{ActivityBattle.Gold(activity, world.DaringMultiplier(rating))} gold{daring}"

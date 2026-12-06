@@ -15,8 +15,6 @@ namespace Featherguard.UI
         static readonly Color RestingColor = new(0.78f, 0.76f, 0.72f);
         static readonly Color EmptyColor = new(0.55f, 0.56f, 0.6f);
         static readonly Color ButtonColor = new(0.1f, 0.1f, 0.13f, 0.92f);
-        static readonly Color PanelColor = new(0.09f, 0.08f, 0.1f, 1f);
-        static readonly Color SoonColor = new(0.6f, 0.6f, 0.62f);
 
         readonly List<(Transform Anchor, Text Name, Text State)> seats = new();
         Camera sceneCamera;
@@ -95,7 +93,7 @@ namespace Featherguard.UI
             partyCount.color = inParty == partySize ? Color.white : PartyColor;
         }
 
-        public void ShowDetails(UnitDefinition hero, bool inParty)
+        public void ShowDetails(UnitDefinition hero, bool inParty, Armoury armoury)
         {
             CloseDetails();
             details = Overlay.Create(root, "Hero", 0.6f);
@@ -103,20 +101,7 @@ namespace Featherguard.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(CloseDetails);
 
-            var panel = Ui.Centered("Panel", details.Content, Vector2.zero, new Vector2(1100f, 660f));
-            Ui.Panel(panel, PanelColor, true);
-            Ui.Label(Ui.Rect("Name", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -36f), new Vector2(700f, 70f)),
-                hero.displayName, 60, TextAnchor.MiddleLeft, PartyColor);
-            Ui.Label(Ui.Rect("Party", panel, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -48f), new Vector2(360f, 44f)),
-                inParty ? "In party" : "Resting", 32, TextAnchor.MiddleRight, inParty ? PartyColor : RestingColor);
-            Line(panel, 0, "Level", "coming soon", SoonColor);
-            Line(panel, 1, "Attack", hero.attack != null ? hero.attack.displayName : "–", Color.white);
-            Line(panel, 2, "Support", hero.support != null ? hero.support.displayName : "–", Color.white);
-            Line(panel, 3, "Rage", hero.special != null ? hero.special.displayName : "–", Color.white);
-            Line(panel, 4, "Weapon", "coming soon", SoonColor);
-            Line(panel, 5, "Artifact", "coming soon", SoonColor);
-            Ui.Label(Ui.Rect("Close", panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(900f, 36f)),
-                "Tap outside to close", 26, TextAnchor.MiddleCenter, SoonColor);
+            HeroDetailsView.Build(details.Content, hero, inParty, armoury);
         }
 
         public void CloseDetails()
@@ -125,14 +110,14 @@ namespace Featherguard.UI
             details = null;
         }
 
-        public void ShowStorage(IReadOnlyList<MaterialStack> owned)
+        public void ShowStorage(MaterialStorage materials, Armoury armoury)
         {
             CloseStorage();
             storage = Overlay.Create(root, "Storage", 0.75f);
             var close = storage.Dim.gameObject.AddComponent<Button>();
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(CloseStorage);
-            StorageView.Build(storage.Content, owned, CloseStorage);
+            StorageView.Build(storage.Content, materials, armoury, CloseStorage);
         }
 
         public void CloseStorage()
@@ -168,15 +153,6 @@ namespace Featherguard.UI
                 label.gameObject.SetActive(screen.z > 0f);
                 label.anchoredPosition = new Vector2(screen.x, screen.y) / scale;
             }
-        }
-
-        static void Line(RectTransform panel, int row, string title, string value, Color valueColor)
-        {
-            float y = -150f - row * 64f;
-            Ui.Label(Ui.Rect(title, panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, y), new Vector2(300f, 48f)),
-                title, 34, TextAnchor.MiddleLeft, RestingColor);
-            Ui.Label(Ui.Rect($"{title} Value", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(360f, y), new Vector2(690f, 48f)),
-                value, 34, TextAnchor.MiddleLeft, valueColor);
         }
 
         static void Button(RectTransform parent, string label, Vector2 anchor, Vector2 position, Action onClick)

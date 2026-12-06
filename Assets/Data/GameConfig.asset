@@ -23,6 +23,7 @@ MonoBehaviour:
   meta: {fileID: 11400000, guid: 37228b4d9e980d24baf325b02f23db28, type: 2}
   materials: {fileID: 11400000, guid: 9c702d17526b32549812a250aba73c99, type: 2}
   potions: {fileID: 11400000, guid: ab8e6b919b179b54ea6b7b87779b8790, type: 2}
+  equipment: {fileID: 11400000, guid: 0d1ec6ee27d720048b24e8d43cdf959d, type: 2}
   presentation: {fileID: 11400000, guid: 0aea73a07171c0344910f9e9aebc697a, type: 2}
   flashMaterial: {fileID: 2100000, guid: 53263670464c0b045a2e5dd9d2494455, type: 2}
   particleMaterial: {fileID: 2100000, guid: 7155c27b5f4b3e24bb5b6babf50b956a, type: 2}

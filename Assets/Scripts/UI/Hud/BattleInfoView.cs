@@ -44,6 +44,8 @@ namespace Featherguard.UI
             Line($"Health {unit.Health} / {unit.MaxHealth}", 30, Color.white);
             if (unit.ActiveStatuses.Count > 0)
                 Line("Statuses: " + string.Join(", ", unit.ActiveStatuses.Select(StatusText)), 28, TextColor);
+            if (unit.Traits.Count > 0)
+                Line("Equipment: " + string.Join("; ", unit.Traits.Select(t => t.Summary)), 28, TextColor);
             var definition = unit.Definition;
             Ability("Attack", definition.attack);
             Ability("Skill", definition.support);

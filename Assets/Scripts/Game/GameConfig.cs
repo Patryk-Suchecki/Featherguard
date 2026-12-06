@@ -23,6 +23,8 @@ namespace Featherguard.Game
         public MaterialConfig materials;
         [Tooltip("Every potion recipe, brewing and how many potions go into a battle.")]
         public PotionConfig potions;
+        [Tooltip("Every weapon and artifact recipe of the Forge.")]
+        public EquipmentConfig equipment;
 
         [Header("Presentation")]
         public BattlePresentationConfig presentation;
