@@ -106,10 +106,26 @@ namespace Featherguard.Tests
             armoury.Equip(warrior, sabre);
             armoury.Equip(warrior, amulet);
 
-            var loadout = new MetaProgression(ScriptableObject.CreateInstance<MetaConfig>(), store).CreateArmoury(config).Loadout(warrior);
+            var loadout = new MetaProgression(ScriptableObject.CreateInstance<MetaConfig>(), store).CreateArmoury(config).Dress(new HeroLoadout { Definition = warrior });
 
             CollectionAssert.AreEqual(new[] { StatType.Damage, StatType.MaxHealth }, loadout.Modifiers.Select(m => m.stat));
             Assert.AreEqual(1, loadout.Traits.Count);
+        }
+
+        [Test]
+        public void Equipment_AddsToTheLoadoutAndKeepsWhatWasThere()
+        {
+            armoury.Add(sabre, 1);
+            armoury.Equip(warrior, sabre);
+            var earlier = new StatModifier(StatType.CritChance, add: 0.1f);
+            var trait = new OverflowShieldTrait();
+
+            var loadout = armoury.Dress(new HeroLoadout { Definition = warrior, Health = 40, Modifiers = new[] { earlier }, Traits = new ItemTrait[] { trait } });
+
+            Assert.AreEqual(40, loadout.Health);
+            Assert.AreEqual(new[] { earlier, sabre.Bonus }.Select(m => m.stat), loadout.Modifiers.Select(m => m.stat));
+            Assert.AreSame(trait, loadout.Traits[0]);
+            Assert.AreEqual(2, loadout.Traits.Count);
         }
 
         [Test]
@@ -121,7 +137,7 @@ namespace Featherguard.Tests
             armoury.Clear();
 
             Assert.IsNull(armoury.Worn(warrior, EquipmentSlot.Weapon));
-            Assert.AreEqual(0, armoury.Loadout(warrior).Modifiers.Count);
+            Assert.AreEqual(0, armoury.Dress(new HeroLoadout { Definition = warrior }).Modifiers.Count);
         }
     }
 }

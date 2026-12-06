@@ -106,7 +106,10 @@ namespace Featherguard.Tests
             var model = Model(0.5f, Hero(Unit(Team.Heroes), null, new StripStatusTrait { status = shield }), Hero(Unit(Team.Heroes)));
             model.State.GrantShield(Team.Enemies, model.Enemies[0], shield, 3, 50);
 
-            Attack(model);
+            var events = model.Act(model.Heroes[0], model.Heroes[0].Definition.attack, model.Enemies[0]);
+
+            var outcomes = events.OfType<ActionPerformed>().SelectMany(a => a.Impacts).SelectMany(i => i.Outcomes);
+            Assert.IsTrue(outcomes.OfType<Cleansed>().Any(e => e.Unit == model.Enemies[0]));
 
             Assert.IsFalse(model.Enemies[0].Statuses.Has(shield));
             Assert.AreEqual(100, model.Enemies[0].Health);
