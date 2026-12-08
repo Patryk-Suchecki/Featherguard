@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Core;
@@ -15,7 +16,11 @@ namespace Featherguard.Game
         [SerializeField] Camera sceneCamera;
         [SerializeField] WorldMapLand[] lands;
 
+        const float TapDistance = 100f;
+
         WorldProgress world;
+        IScreenGestures gestures;
+        WorldMapHud hud;
         bool leaving;
 
         void Start()
@@ -31,7 +36,35 @@ namespace Featherguard.Game
 
             foreach (var land in lands)
                 land.SetOpen(world.IsOpen(land.Land));
-            gameObject.AddComponent<WorldMapHud>().Init(sceneCamera, lands.Select(DescribeLand).ToList(), world.StoryWon, world.StoryCount, Back);
+            gestures = new PointerGestures(0f);
+            hud = gameObject.AddComponent<WorldMapHud>();
+            hud.Init(sceneCamera, lands.Select(DescribeLand).ToList(), StartingLand(), world.StoryWon, world.StoryCount, Back);
+        }
+
+        void Update()
+        {
+            if (leaving || hud == null) return;
+            var gesture = gestures.Read(holds: false);
+            if (gesture.Kind != GestureKind.Tap) return;
+            if (!Physics.Raycast(sceneCamera.ScreenPointToRay(gesture.Position), out var hit, TapDistance)) return;
+            int land = Array.IndexOf(lands, hit.collider.GetComponentInParent<WorldMapLand>());
+            if (land < 0) return;
+            if (world.IsOpen(lands[land].Land))
+            {
+                FeedbackHub.Ui(SfxId.Click);
+                hud.Select(land);
+            }
+            else
+            {
+                FeedbackHub.Ui(SfxId.Tick);
+                hud.Refuse(land);
+            }
+        }
+
+        int StartingLand()
+        {
+            int story = world.NextStory != null ? Array.FindIndex(lands, l => l.Land == world.NextStory.land) : -1;
+            return story >= 0 ? story : Array.FindIndex(lands, l => world.IsOpen(l.Land));
         }
 
         MapLand DescribeLand(WorldMapLand land)
