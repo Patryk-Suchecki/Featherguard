@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Game;
@@ -18,9 +17,6 @@ namespace Featherguard.EditorTools
         const string StumpModel = "Stump";
         const string FireGroup = "Fire";
         const float SeatInFront = 0.6f;
-        const float LeafCutoff = 0.45f;
-        const float OpenOutlineOffset = 2f;
-        const string LeafShader = "Featherguard/Toon Leaves";
         const float LabelGap = 0.25f;
         const float LabelMaxHeight = 6f;
         const float NearCamera = 10f;
@@ -34,9 +30,7 @@ namespace Featherguard.EditorTools
 
         static readonly Color Horizon = new(0.34f, 0.39f, 0.49f);
         static readonly Color Moonlight = new(0.72f, 0.74f, 0.86f);
-        static readonly Color ToonShadow = new(0.38f, 0.38f, 0.48f);
         static readonly Color ColorFilter = new(1f, 0.97f, 0.94f);
-        static readonly Quaternion ImportTurn = Quaternion.Euler(90f, 0f, 0f);
 
         static readonly Dictionary<string, (StrongholdPlaceKind Kind, string Name)> Places = new()
         {
@@ -49,8 +43,9 @@ namespace Featherguard.EditorTools
             ["Embark"] = (StrongholdPlaceKind.Embark, "Signpost"),
         };
 
-        static readonly HashSet<string> LeafCards = new() { "SacredOakCrown" };
-        static readonly HashSet<string> OpenSurfaces = new() { "Shop", "Tavern" };
+        static readonly EnvironmentModels Environment = new(Models,
+            new Dictionary<string, string> { ["SacredOakCrown"] = Models + "/Textures/SacredOakCrown_Albedo.png" },
+            new HashSet<string> { "Shop", "Tavern" });
 
         static readonly Dictionary<string, float> Flicker = new() { [FireGroup] = 0.35f, ["Forge"] = 0.3f };
 
@@ -74,7 +69,7 @@ namespace Featherguard.EditorTools
 
         void Create(GameConfig config)
         {
-            var layout = StrongholdLayout.Load(LayoutPath);
+            var layout = SceneLayout.Load<StrongholdLayout>(LayoutPath);
             if (layout == null)
             {
                 Debug.LogError($"Featherguard: {LayoutPath} is missing. Export it from the camp scene in Blender.");
@@ -84,7 +79,7 @@ namespace Featherguard.EditorTools
             string configPath = AssetDatabase.GetAssetPath(config);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             config = AssetDatabase.LoadAssetAtPath<GameConfig>(configPath);
-            campfirePosition = StrongholdLayout.Point(layout.campfire);
+            campfirePosition = SceneLayout.Point(layout.campfire);
             NightScene.PostFX(ContentPaths.StrongholdPostProfile);
             WarmPostFX();
             var moon = NightScene.ConfigureLighting();
@@ -107,7 +102,7 @@ namespace Featherguard.EditorTools
             foreach (var light in layout.lights)
                 Light(lights, light);
             Flame(campfire, lights.Find(layout.lights.First(l => l.group == FireGroup).name));
-            StrongholdEffects.Create(world, layout.effects, Materials);
+            SceneEffects.Create(world, layout.effects, Materials);
             var seats = Seats(world, layout.seats, layout.models.First(m => m.name == StumpModel), config.campSeats);
 
             var bootstrap = new GameObject("Game").AddComponent<StrongholdBootstrap>();
@@ -130,10 +125,10 @@ namespace Featherguard.EditorTools
 
         static Camera Camera(CameraPlacement placement)
         {
-            var position = StrongholdLayout.Point(placement.position);
-            var forward = StrongholdLayout.Point(placement.forward);
+            var position = SceneLayout.Point(placement.position);
+            var forward = SceneLayout.Point(placement.forward);
             var camera = NightScene.CreateCamera(position, position + forward, placement.fieldOfView);
-            camera.transform.rotation = Quaternion.LookRotation(forward, StrongholdLayout.Point(placement.up));
+            camera.transform.rotation = Quaternion.LookRotation(forward, SceneLayout.Point(placement.up));
             camera.farClipPlane = FarClip;
             camera.clearFlags = CameraClearFlags.Skybox;
             return camera;
@@ -172,8 +167,8 @@ namespace Featherguard.EditorTools
             bool tappable = placement.place != null && Places.ContainsKey(placement.place);
             var root = tappable
                 ? Place(world, placement, Places[placement.place].Kind, Places[placement.place].Name)
-                : Group(world, placement.name, StrongholdLayout.Point(placement.position));
-            Instance(root, placement.name, Quaternion.Euler(0f, placement.yaw, 0f), placement.scale);
+                : Group(world, placement.name, SceneLayout.Point(placement.position));
+            Environment.Instance(root, placement.name, Quaternion.Euler(0f, placement.yaw, 0f), placement.scale);
             if (tappable)
             {
                 NightScene.FitCollider(root, placement.place == "Camp" ? 3.2f : 0f);
@@ -188,58 +183,6 @@ namespace Featherguard.EditorTools
             group.SetParent(parent, false);
             group.position = position;
             return group;
-        }
-
-        static GameObject Instance(Transform parent, string name, Quaternion rotation, float scale)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/{name}.fbx");
-            if (prefab == null) throw new InvalidOperationException($"Featherguard: {Models}/{name}.fbx is missing.");
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-            instance.transform.localPosition = Vector3.zero;
-            instance.transform.localRotation = rotation * ImportTurn;
-            instance.transform.localScale = Vector3.one * scale;
-            var material = ToonMaterial(prefab.GetComponentInChildren<Renderer>().sharedMaterial.name);
-            foreach (var renderer in instance.GetComponentsInChildren<Renderer>())
-                renderer.sharedMaterial = material;
-            return instance;
-        }
-
-        static Material ToonMaterial(string name)
-        {
-            string path = $"{Materials}/{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                Seeder.EnsureFolder(Materials);
-                material = new Material(Shader.Find("Featherguard/Toon"));
-                AssetDatabase.CreateAsset(material, path);
-            }
-            material.shader = Shader.Find("Featherguard/Toon");
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Models}/Textures/{name}_Albedo.png"));
-            material.SetColor("_BaseColor", Color.white);
-            material.SetColor("_ShadowColor", ToonShadow);
-            if (LeafCards.Contains(name)) Leaves(material, name);
-            else OpenSurface(material, OpenSurfaces.Contains(name));
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        static void OpenSurface(Material material, bool open)
-        {
-            material.SetFloat("_Cull", (float)(open ? CullMode.Off : CullMode.Back));
-            material.SetFloat("_OutlineDepthOffset", open ? OpenOutlineOffset : 0f);
-        }
-
-        static void Leaves(Material material, string name)
-        {
-            var importer = (TextureImporter)AssetImporter.GetAtPath($"{Models}/Textures/{name}_Albedo.png");
-            if (!importer.alphaIsTransparency)
-            {
-                importer.alphaIsTransparency = true;
-                importer.SaveAndReimport();
-            }
-            material.shader = Shader.Find(LeafShader);
-            material.SetFloat("_Cutoff", LeafCutoff);
         }
 
         static void WarmPostFX()
@@ -270,8 +213,8 @@ namespace Featherguard.EditorTools
                 var rotation = Quaternion.Euler(0f, placement.yaw, 0f);
                 var seat = new GameObject($"Seat {i + 1}").transform;
                 seat.SetParent(party, false);
-                seat.SetPositionAndRotation(StrongholdLayout.Point(placement.position) + rotation * Vector3.forward * SeatInFront, rotation);
-                var model = Instance(seat, StumpModel, Quaternion.identity, stump.scale);
+                seat.SetPositionAndRotation(SceneLayout.Point(placement.position) + rotation * Vector3.forward * SeatInFront, rotation);
+                var model = Environment.Instance(seat, StumpModel, Quaternion.identity, stump.scale);
                 model.transform.localPosition = Vector3.back * SeatInFront;
                 var collider = seat.gameObject.AddComponent<CapsuleCollider>();
                 collider.center = Vector3.up * 0.8f;
@@ -294,7 +237,7 @@ namespace Featherguard.EditorTools
             float intensity = Mathf.Clamp(placement.energy / 30f, 2f, 12f);
             float range = Mathf.Clamp(8f + placement.energy / 20f, 8f, 24f);
             float flicker = Flicker.TryGetValue(placement.group, out float value) ? value : 0.1f;
-            NightScene.Lamp(parent, placement.name, StrongholdLayout.Point(placement.position) - Vector3.up * 0.2f, color, intensity, range, null, flicker);
+            NightScene.Lamp(parent, placement.name, SceneLayout.Point(placement.position) - Vector3.up * 0.2f, color, intensity, range, null, flicker);
         }
 
         Transform CampView(Transform world)
@@ -320,7 +263,7 @@ namespace Featherguard.EditorTools
 
         static Transform Place(Transform world, ModelPlacement placement, StrongholdPlaceKind kind, string displayName)
         {
-            var root = Group(world, displayName, StrongholdLayout.Point(placement.position));
+            var root = Group(world, displayName, SceneLayout.Point(placement.position));
             var label = new GameObject("Label").transform;
             label.SetParent(root, false);
             var place = new SerializedObject(root.gameObject.AddComponent<StrongholdPlace>());
