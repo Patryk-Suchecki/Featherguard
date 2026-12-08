@@ -149,6 +149,8 @@ The map's landmarks are small models placed on the terrain (#150); their sheet i
 
 The round bases on the sheet are not modelled: every piece stands straight on the map terrain.
 
+The map has one fixed camera, high above the valley and looking down at about 60°, so the whole valley fits a landscape phone and nothing pans; the horizon and the sky are never in the frame. At 1920 × 1080 every land keeps free ground for its name label (420 × 84 px) and, under it, a row of up to three activity buttons (110 px each, 20 px apart): no landmark stands under them and they never reach a neighbouring land. The corners stay free for the interface: Back top left, the story counter top centre, the reward legend bottom right, and a 90 px strip along the bottom edge for the phone's safe area.
+
 ### Battle preparation
 
 A muddy road through an empty field at night before a fight: the heroes' side on the left lit by a lantern on a post with a blank signpost, the enemies' side further along the road on the right in a cold violet glow from the ground, a wisp between them, dead trees, graves and ground mist. The warm lantern against the cold enemy side is the only colour contrast. Concept: `Art/Concepts/Preparation.png`.

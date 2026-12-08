@@ -172,6 +172,27 @@ The whole Stronghold is on screen at once, so the budget is shared.
 - The object's one material is named after the shared texture without `_Albedo` (`Forge` for `Forge_Albedo.png`, also on `ForgeRuined` and `ForgeAnvil`); the scene builder finds the texture by that name.
 - Lock and commit exactly as for characters (see [Version control](#version-control)): one `art/` PR per model or kit.
 
+### World map
+
+The world map (`Assets/Art/Environment/WorldMap`) is one Blender scene of the whole valley, converted to models and `WorldMap.layout.json` the way the Stronghold is. Only the differences are here.
+
+- **Scale:** 1 Blender unit = 1 metre for the terrain and the layout, about 260 × 180 m. The landmarks are modelled at real size and enlarged by their instance scale in the layout (×0.85 to ×3), because the map is a model seen from far above and real-size objects vanish in the frame. The scene builder shrinks the whole map evenly when it places it, so the scene's light, shadow and fog distances stay those of the other scenes.
+- **Models:** one FBX per landmark (`Map<Name>`: `MapStronghold`, `MapStrongholdCrown`, `MapKalinovBridge`, `MapRyeStooks`, `MapRyePatchA`–`C`, `MapScarecrow`, `MapRoadsideCross`, `MapLanternPost`, `MapReeds`, `MapJetty`, `MapBaldMountainPeak`, `MapRockA`–`D`, `MapDeadForest`, `MapDeadForestSparse`, `MapNavGraves`, `MapNavGravesB`) and one per terrain piece (`Terrain<Land>` for each land, `TerrainStronghold`, `TerrainRiver`, `TerrainEdge`). A land's terrain piece is also its tap area. Neighbouring terrain pieces share their border vertices, so there are no gaps.
+- **Budget:** the whole map, every instance counted, stays under 80,000 triangles; the terrain under 30,000.
+- **Atlases:** one 1024 × 1024 albedo per land (`RyeFields`, `Marshes`, `BaldMountain`, `OldForest`, `Nav`) for its terrain and landmarks, and `Stronghold` for the Stronghold, the bridge, the river and the edge. The material is named after the atlas. `MapStrongholdCrown` uses the material `SacredOakLeaves` and the Stronghold's `SacredOakCrown_Albedo.png`; it has no texture of its own. Variants of one landmark share their UVs.
+- **Empties** in the scene, written to the layout in Unity coordinates:
+
+| Empty | Layout entry | What it marks |
+|---|---|---|
+| `MapCamera` | `camera` | The one fixed camera |
+| `<Land>Label`, `<Land>Activities` | `lands` | The centre of the land's name label and the top centre of its row of activity buttons |
+| `StrongholdLabel` | `stronghold` | The Stronghold's name label |
+| `<Land>Mist` | `effects`, kind `LockedMist` | The box the mist over a locked land fills |
+| `LightCampfire`, `LightRyeLantern` | `lights` | The two warm lights |
+| `EffectCampfire`, `EffectRyeLantern`, `EffectDragonFire`, `EffectForestGlow`, `EffectMarshWisps`, `EffectNavGhost`, `EffectGroundMist.001`… | `effects`, kinds `Campfire`, `Lantern`, `DragonFire`, `ForestGlow`, `MarshWisps`, `NavGhost`, `GroundMist` | Where each effect sits; an effect's `extent` is the size of its empty |
+
+- Each entry of `models` is one instance: `name` (the FBX), `position`, `yaw` and `scale`.
+
 ## Material and potion icons
 
 The material icons, the potion icons and the rarity frames are vector art drawn by Illustrator scripts, so each set stays consistent and can be redrawn at once.
