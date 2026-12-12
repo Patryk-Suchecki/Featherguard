@@ -1,10 +1,10 @@
+using System;
 using System.Collections;
 using Featherguard.Battle;
 using Featherguard.Core;
 using Featherguard.Meta;
 using Featherguard.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Featherguard.Game
 {
@@ -47,7 +47,7 @@ namespace Featherguard.Game
             world.Win(activity);
             yield return new WaitForSeconds(afterVictory);
             string progress = !story ? null : world.IsStoryComplete ? "The story is complete" : $"Story missions {world.StoryWon} / {world.StoryCount}";
-            ActivityResultScreen.ShowVictory(hud, activity.displayName, reward, progress, drops, () => Load(GameScenes.WorldMap));
+            ActivityResultScreen.ShowVictory(hud, activity.displayName, reward, progress, drops, ReturnToMap);
         }
 
         string Reward(ThreatRating rating)
@@ -64,15 +64,17 @@ namespace Featherguard.Game
         public void Abandon()
         {
             world.ClearChoice();
-            Load(GameScenes.WorldMap);
+            ReturnToMap();
         }
 
-        static void Retry() => Load(GameScenes.Preparation);
+        void ReturnToMap() => Leave(() => SceneTravel.Load(GameScenes.WorldMap, activity.land));
 
-        static void Load(string scene)
+        static void Retry() => Leave(() => SceneTravel.Load(GameScenes.Preparation));
+
+        static void Leave(Action covered)
         {
-            GameClock.Paused = false;
-            SceneManager.LoadScene(scene);
+            GameClock.Paused = true;
+            FogCurtain.Create(covering: false).Cover(SceneTravel.CoverTime, covered);
         }
     }
 }

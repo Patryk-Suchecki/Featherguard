@@ -71,6 +71,8 @@ namespace Featherguard.UI
                 "", 40, TextAnchor.MiddleCenter, StoryColor);
         }
 
+        public void SetVisible(bool visible) => root.GetComponent<Canvas>().enabled = visible;
+
         public void SetPotions(string text) => potions.text = string.IsNullOrEmpty(text) ? "Potions: none" : $"Potions: {text}";
 
         public RectTransform OpenPicker()
