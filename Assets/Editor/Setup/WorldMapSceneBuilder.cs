@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Game;
 using Featherguard.Meta;
 using UnityEditor;
@@ -8,11 +10,28 @@ namespace Featherguard.EditorTools
 {
     public sealed class WorldMapSceneBuilder
     {
-        static readonly Vector3[] LandSpots = { new(-11f, 0f, -1f), new(11f, 0f, -1f), new(-11f, 0f, 8f), new(11f, 0f, 8f), new(0f, 0f, 16.5f) };
-        static readonly Vector3 StrongholdSpot = new(0f, 0f, 3.5f);
-        static readonly Vector3 AreaSize = new(8.5f, 0.02f, 7f);
+        const string Models = ContentPaths.Environment + "/WorldMap";
+        const string LayoutPath = Models + "/WorldMap.layout.json";
+        const string LockedMistKind = "LockedMist";
+        const string TerrainPrefix = "Terrain";
+        const float MapScale = 0.1f;
+        const float OutlineWidth = 0.1f;
+        const float MoonIntensity = 3.2f;
+        const float MoonShadow = 0.6f;
+        const float FogDensity = 0.006f;
+        const float ReferenceHeight = 1080f;
+        const float LabelHalfHeight = 42f;
+        const float MistParticleSize = 3.6f;
+        const float MistParticlesPerSquareUnit = 3f;
+        const float MistLift = 0.35f;
 
-        NightPalette palette;
+        static readonly Color MistTint = new(0.46f, 0.5f, 0.6f, 1f);
+
+        static readonly EnvironmentModels Environment = new(Models,
+            new Dictionary<string, string> { ["SacredOakLeaves"] = ContentPaths.Environment + "/Stronghold/Textures/SacredOakCrown_Albedo.png" },
+            new HashSet<string>(), OutlineWidth);
+
+        readonly Dictionary<string, Transform> terrains = new();
 
         [MenuItem("Featherguard/Rebuild World Map Scene")]
         public static void Run()
@@ -35,27 +54,35 @@ namespace Featherguard.EditorTools
 
         void Create(GameConfig config)
         {
+            var layout = SceneLayout.Load<WorldMapLayout>(LayoutPath);
+            if (layout == null)
+            {
+                Debug.LogError($"Featherguard: {LayoutPath} is missing. Export it from the world map scene in Blender.");
+                return;
+            }
+
             string configPath = AssetDatabase.GetAssetPath(config);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             config = AssetDatabase.LoadAssetAtPath<GameConfig>(configPath);
-            palette = new NightPalette();
             NightScene.PostFX(ContentPaths.WorldMapPostProfile);
-            NightScene.ConfigureLighting().intensity = 4f;
-            var camera = NightScene.CreateCamera(new Vector3(0f, 30f, -5f), new Vector3(0f, 0f, 6.5f), 45f);
+            var moon = NightScene.ConfigureLighting();
+            moon.intensity = MoonIntensity;
+            moon.shadowStrength = MoonShadow;
+            RenderSettings.fogDensity = FogDensity;
+            var camera = Camera(layout.camera);
 
             var map = new GameObject("Map").transform;
-            NightScene.Ground(map, palette.Ground);
-            River(map);
-            Stronghold(map);
-            var lands = config.world.lands;
-            var built = new[]
-            {
-                Land(map, lands[0], LandSpots[0], palette.Rye, RyeFields),
-                Land(map, lands[1], LandSpots[1], palette.Bog, Marshes),
-                Land(map, lands[2], LandSpots[2], palette.StoneDark, BaldMountain),
-                Land(map, lands[3], LandSpots[3], palette.Withered, OldForest),
-                Land(map, lands[4], LandSpots[4], palette.Ash, Nav),
-            };
+            foreach (var model in layout.models)
+                Model(map, model);
+            var lights = Group(map, "Lights", Vector3.zero);
+            foreach (var light in layout.lights)
+                Light(lights, light);
+            SceneEffects.Create(map, layout.effects.Where(e => e.kind != LockedMistKind).Select(Scaled), Environment.Materials);
+            var mists = Group(map, "Locked Mist", Vector3.zero);
+            var built = config.world.lands
+                .Select(definition => Land(definition, layout, mists, camera))
+                .ToArray();
+
             var bootstrap = new GameObject("Game").AddComponent<WorldMapBootstrap>();
             var serialized = new SerializedObject(bootstrap);
             serialized.FindProperty("config").objectReferenceValue = config;
@@ -68,101 +95,107 @@ namespace Featherguard.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        WorldMapLand Land(Transform map, LandDefinition definition, Vector3 position, Material ground, System.Action<Transform> props)
+        static Vector3 Point(float[] values) => SceneLayout.Point(values) * MapScale;
+
+        static Camera Camera(CameraPlacement placement)
         {
-            var root = new GameObject(definition.displayName).transform;
-            root.SetParent(map, false);
-            root.position = position;
-            NightScene.Decoration(PrimitiveType.Cylinder, "Area", root, new Vector3(0f, 0.02f, 0f), AreaSize, ground);
-            props(root);
-            NightScene.Lamp(root, "Land Light", new Vector3(0f, 3.5f, -0.5f), new Color(0.75f, 0.8f, 1f), 12f, 10f, null, 0f);
+            var position = Point(placement.position);
+            var forward = SceneLayout.Point(placement.forward);
+            var camera = NightScene.CreateCamera(position, position + forward, placement.fieldOfView);
+            camera.transform.rotation = Quaternion.LookRotation(forward, SceneLayout.Point(placement.up));
+            return camera;
+        }
 
-            var cover = NightScene.Decoration(PrimitiveType.Sphere, "Locked Mist", root, new Vector3(0f, 0f, 0f), new Vector3(9.2f, 3.5f, 7.8f), palette.Mist);
+        void Model(Transform map, ModelPlacement placement)
+        {
+            var root = Group(map, placement.name, Point(placement.position));
+            bool terrain = placement.name.StartsWith(TerrainPrefix);
+            var instance = Environment.Instance(root, placement.name, Quaternion.Euler(0f, placement.yaw, 0f), placement.scale * MapScale, !terrain);
+            if (terrain) terrains[placement.name] = instance.transform;
+        }
 
-            var label = Anchor(root, "Label", new Vector3(0f, 0.5f, 3.4f));
-            var buttons = Anchor(root, "Activities", new Vector3(0f, 0.5f, 0.2f));
+        static Transform Group(Transform parent, string name, Vector3 position)
+        {
+            var group = new GameObject(name).transform;
+            group.SetParent(parent, false);
+            group.position = position;
+            return group;
+        }
+
+        static void Light(Transform parent, LightPlacement placement)
+        {
+            var color = new Color(placement.color[0], placement.color[1], placement.color[2]);
+            float intensity = Mathf.Clamp(placement.energy / 200f, 2.5f, 5f);
+            float range = Mathf.Clamp(placement.energy / 280f, 1.5f, 3.5f);
+            NightScene.Lamp(parent, placement.name, Point(placement.position) - Vector3.up * 0.2f, color, intensity, range, null, 0.3f);
+        }
+
+        static EffectPlacement Scaled(EffectPlacement effect) => new()
+        {
+            name = effect.name,
+            kind = effect.kind,
+            land = effect.land,
+            size = effect.size,
+            position = effect.position.Select(v => v * MapScale).ToArray(),
+            extent = effect.extent.Select(v => v * MapScale).ToArray(),
+        };
+
+        WorldMapLand Land(LandDefinition definition, WorldMapLayout layout, Transform mists, Camera camera)
+        {
+            var placement = layout.lands.First(l => l.land == definition.name);
+            var terrain = terrains[placement.terrain];
+            var root = terrain.parent;
+            var mesh = terrain.GetComponentInChildren<MeshFilter>();
+            mesh.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh.sharedMesh;
+
+            var label = Group(root, "Label", Point(placement.label) + camera.transform.up * LabelHalfHeight * UnitsPerPixel(camera, Point(placement.label)));
+            var activities = Group(root, "Activities", Point(placement.activities));
+            var mist = layout.effects.First(e => e.kind == LockedMistKind && e.land == placement.land);
+            var cover = LockedMist(mists, mist.name, mesh);
+
             var land = new SerializedObject(root.gameObject.AddComponent<WorldMapLand>());
             land.FindProperty("land").objectReferenceValue = definition;
-            land.FindProperty("activitiesAnchor").objectReferenceValue = buttons;
+            land.FindProperty("activitiesAnchor").objectReferenceValue = activities;
             land.FindProperty("labelAnchor").objectReferenceValue = label;
             land.FindProperty("lockedCover").objectReferenceValue = cover;
             land.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<WorldMapLand>();
         }
 
-        static Transform Anchor(Transform root, string name, Vector3 position)
+        static float UnitsPerPixel(Camera camera, Vector3 point)
         {
-            var anchor = new GameObject(name).transform;
-            anchor.SetParent(root, false);
-            anchor.localPosition = position;
-            return anchor;
+            float depth = Vector3.Dot(point - camera.transform.position, camera.transform.forward);
+            return 2f * depth * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad) / ReferenceHeight;
         }
 
-        void RyeFields(Transform land)
+        static GameObject LockedMist(Transform parent, string name, MeshFilter terrain)
         {
-            for (int i = 0; i < 28; i++)
-            {
-                var spot = new Vector3((i % 7 - 3) * 0.75f, 0.35f, (i / 7 - 1.5f) * 0.9f);
-                NightScene.Decoration(PrimitiveType.Cylinder, "Rye", land, spot, new Vector3(0.08f, 0.35f + i % 3 * 0.06f, 0.08f), palette.Straw);
-            }
-            NightScene.Decoration(PrimitiveType.Cube, "Scarecrow", land, new Vector3(2.6f, 0.9f, 1.4f), new Vector3(0.1f, 1.8f, 0.1f), palette.WoodDark);
-            NightScene.Decoration(PrimitiveType.Cube, "Scarecrow Arms", land, new Vector3(2.6f, 1.4f, 1.4f), new Vector3(1.1f, 0.1f, 0.1f), palette.WoodDark);
-            NightScene.Lamp(land, "Lantern", new Vector3(-2.8f, 1.2f, 1.6f), NightScene.WarmLight, 8f, 8f, palette.Lantern, 0.15f, scale: Vector3.one * 0.25f);
-        }
+            var place = Group(parent, name, terrain.transform.position + Vector3.up * MistLift);
+            place.rotation = terrain.transform.rotation;
+            place.localScale = terrain.transform.lossyScale;
+            var bounds = terrain.GetComponent<Renderer>().bounds;
+            int count = Mathf.CeilToInt(bounds.size.x * bounds.size.z * MistParticlesPerSquareUnit);
 
-        void Marshes(Transform land)
-        {
-            NightScene.Decoration(PrimitiveType.Cylinder, "Bog Water", land, new Vector3(0.5f, 0.05f, 0.3f), new Vector3(4.2f, 0.02f, 3.2f), palette.Water);
-            for (int i = 0; i < 10; i++)
-                NightScene.Decoration(PrimitiveType.Cylinder, "Reed", land, new Vector3(-2.6f + i * 0.55f, 0.45f, i % 2 == 0 ? 1.9f : -1.8f), new Vector3(0.05f, 0.45f, 0.05f), palette.Withered);
-            NightScene.Lamp(land, "Wisp", new Vector3(0.8f, 1.4f, 0.4f), NightScene.SpiritLight, 8f, 9f, palette.Spirit, 0.5f, scale: Vector3.one * 0.22f);
-        }
-
-        void BaldMountain(Transform land)
-        {
-            NightScene.Decoration(PrimitiveType.Cube, "Peak", land, new Vector3(0f, 1.6f, 1.2f), new Vector3(2.6f, 2.6f, 2.6f), palette.StoneDark, new Vector3(45f, 0f, 45f));
-            NightScene.Decoration(PrimitiveType.Cube, "Peak", land, new Vector3(-2.2f, 1f, 0.6f), new Vector3(1.6f, 1.6f, 1.6f), palette.Stone, new Vector3(45f, 20f, 45f));
-            NightScene.Lamp(land, "Dragon Fire", new Vector3(0f, 3.4f, 1.2f), new Color(1f, 0.35f, 0.1f), 10f, 9f, palette.Ember, 0.4f, scale: Vector3.one * 0.3f);
-        }
-
-        void OldForest(Transform land)
-        {
-            for (int i = 0; i < 9; i++)
-                NightScene.DeadTree(land, land.position + new Vector3((i % 3 - 1) * 2.2f + (i / 3 - 1) * 0.4f, 0f, (i / 3 - 1) * 1.6f + 0.6f), i * 41f, 1.1f + i % 3 * 0.2f, palette.Bark);
-            NightScene.Lamp(land, "Witch Light", new Vector3(0f, 1.3f, -0.4f), new Color(0.45f, 1f, 0.4f), 8f, 8f, palette.WitchGlow, 0.3f, scale: Vector3.one * 0.22f);
-        }
-
-        void Nav(Transform land)
-        {
-            for (int i = 0; i < 7; i++)
-            {
-                var spot = new Vector3((i - 3) * 0.95f, 0.4f, (i % 2) * 0.9f);
-                NightScene.Decoration(PrimitiveType.Cube, "Grave", land, spot, new Vector3(0.45f, 0.8f, 0.12f), palette.Ash, new Vector3(0f, 0f, (i % 3 - 1) * 8f));
-            }
-            NightScene.Lamp(land, "Spirit", new Vector3(0f, 1.6f, 0.8f), NightScene.SpiritLight, 10f, 10f, palette.Spirit, 0.5f, scale: Vector3.one * 0.3f);
-        }
-
-        void River(Transform map)
-        {
-            NightScene.Decoration(PrimitiveType.Cube, "Smorodina River", map, new Vector3(0f, 0.03f, 12.6f), new Vector3(60f, 0.02f, 1.6f), palette.Water);
-            NightScene.Decoration(PrimitiveType.Cube, "Kalinov Bridge", map, new Vector3(0f, 0.12f, 12.6f), new Vector3(1.4f, 0.12f, 2.4f), palette.Wood);
-        }
-
-        void Stronghold(Transform map)
-        {
-            var stronghold = new GameObject("Stronghold").transform;
-            stronghold.SetParent(map, false);
-            stronghold.localPosition = StrongholdSpot;
-            foreach (var land in LandSpots)
-            {
-                var road = land - StrongholdSpot;
-                NightScene.Decoration(PrimitiveType.Cube, "Road", map, StrongholdSpot + road * 0.5f + Vector3.up * 0.02f,
-                    new Vector3(0.5f, 0.02f, road.magnitude), palette.Road, new Vector3(0f, Mathf.Atan2(road.x, road.z) * Mathf.Rad2Deg, 0f));
-            }
-            NightScene.Decoration(PrimitiveType.Cylinder, "Palisade", stronghold, new Vector3(0f, 0.4f, 0f), new Vector3(3.2f, 0.4f, 3.2f), palette.WoodDark);
-            NightScene.Decoration(PrimitiveType.Cube, "Hall", stronghold, new Vector3(0f, 1f, 0f), new Vector3(1.4f, 1.2f, 1f), palette.Wood);
-            NightScene.Decoration(PrimitiveType.Cube, "Roof", stronghold, new Vector3(0f, 1.8f, 0f), new Vector3(1.1f, 1.1f, 1.1f), palette.RoofDark, new Vector3(0f, 0f, 45f));
-            NightScene.Lamp(stronghold, "Hearth", new Vector3(0f, 1.2f, -1f), NightScene.WarmLight, 10f, 7f, palette.Flame, 0.2f, scale: Vector3.one * 0.3f);
+            var system = EffectParts.Emitter(place, "Mist", EffectParts.Blended($"{Environment.Materials}/LockedMist.mat", EffectParts.Dot, MistTint));
+            var main = system.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(30f, 40f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(MistParticleSize * 0.7f, MistParticleSize);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.maxParticles = count;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            var emission = system.emission;
+            emission.rateOverTime = count / 30f;
+            var shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Mesh;
+            shape.meshShapeType = ParticleSystemMeshShapeType.Triangle;
+            shape.mesh = terrain.sharedMesh;
+            var noise = system.noise;
+            noise.enabled = true;
+            noise.strength = 0.15f;
+            noise.frequency = 0.1f;
+            EffectParts.Fade(system, 0.15f, 0.85f);
+            return place.gameObject;
         }
     }
 }

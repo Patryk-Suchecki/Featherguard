@@ -138,16 +138,20 @@ The land of the dead in grey twilight; ash, bone and fog. Concept and theme: [`l
 
 One continuous valley seen from high above at night, like a painted landscape model: the Stronghold on a low hill in the centre, the Rye Fields front left, the Marshes front right, Bald Mountain back left, the Old Forest back right, and Nav beyond the Smorodina and the Kalinov Bridge at the back. The regions flow into each other through natural edges (fields thinning into wet grass, slopes rising into rock), never as separate tiles. Locked lands lie under thick mist. Each region uses its land's palette, darkened for night; the campfire and the Rye Fields lantern are the only warm lights. Concept: `Art/Concepts/WorldMap.png`.
 
+Every road from the Stronghold ends in an oval arena that stands for the land's battlefield. All arenas share one size and one trodden ground, tinted by the land; the land's landmarks frame the arena and leave its front open to the camera.
+
 The map's landmarks are small models placed on the terrain (#150); their sheet is `Art/Concepts/WorldMap/MapLandmarks.png`, with each piece in a three-quarter view (top row) and a front view (bottom row):
 - the Stronghold: the oak, its palisade ring and the campfire;
 - the Rye Fields: three stooks, a scarecrow, a roadside cross and a lantern post;
 - the Marshes: a pool with reeds and a jetty;
 - Bald Mountain: the peak and its rocks; the dragon fire on top is an effect;
-- the Old Forest: one merged clump of dead trees; the green glow is an effect;
+- the Old Forest: clumps of dying trees and bare snags round a glade; the green glow is an effect;
 - the Kalinov Bridge: the bridge only, since the river is part of the terrain;
-- Nav: a few graves and roofed crosses; the ghost light is an effect.
+- Nav: two plots of graves in straight rows, with roofed posts, stone slabs and cairns; the ghost light is an effect.
 
 The round bases on the sheet are not modelled: every piece stands straight on the map terrain.
+
+The map has one fixed camera, high above the valley and looking down at about 60°, so the whole valley fits a landscape phone and nothing pans; the horizon and the sky are never in the frame. At 1920 × 1080 every land keeps free ground for its name label (420 × 84 px) and, under it, a row of up to three activity buttons (110 px each, 20 px apart): no landmark stands under them and they never reach a neighbouring land. The corners stay free for the interface: Back top left, the story counter top centre, the reward legend bottom right, and a 90 px strip along the bottom edge for the phone's safe area.
 
 ### Battle preparation
 
