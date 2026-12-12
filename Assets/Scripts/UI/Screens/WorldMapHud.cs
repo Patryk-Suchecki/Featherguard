@@ -71,6 +71,8 @@ namespace Featherguard.UI
             LateUpdate();
         }
 
+        public void SetVisible(bool visible) => canvas.enabled = visible;
+
         public void Select(int land)
         {
             Show(land);
