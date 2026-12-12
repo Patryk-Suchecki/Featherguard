@@ -58,7 +58,7 @@ namespace Featherguard.Battle
         public StatusDefinition status;
 
         public override string Summary => $"attacks strip the target's {status.displayName}";
-        public override void OnAttackHit(BattleState state, BattleUnit owner, BattleUnit target) => target.Statuses.RemoveWhere(s => s == status);
+        public override void OnAttackHit(BattleState state, BattleUnit owner, BattleUnit target) => state.RemoveStatus(target, status);
     }
 
     [Serializable]

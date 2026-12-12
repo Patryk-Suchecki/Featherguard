@@ -10,6 +10,7 @@ namespace Featherguard.EditorTools
     {
         const string ArtRoot = "Assets/Art/";
         const string CharacterRoot = "Assets/Art/Characters/";
+        const string MapTerrainRoot = "Assets/Art/Environment/WorldMap/Terrain";
 
         [Serializable]
         class ClipMeta
@@ -47,6 +48,7 @@ namespace Featherguard.EditorTools
             importer.addCollider = false;
             importer.animationType = character ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
             importer.importAnimation = character;
+            if (assetPath.StartsWith(MapTerrainRoot)) importer.isReadable = true;
         }
 
         void OnPreprocessAnimation()

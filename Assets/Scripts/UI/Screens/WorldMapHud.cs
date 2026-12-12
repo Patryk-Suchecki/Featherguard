@@ -31,6 +31,9 @@ namespace Featherguard.UI
         const float ButtonSize = 92f;
         const float ButtonGap = 16f;
         const float Border = 7f;
+        const float PopTime = 0.2f;
+        const float PopFrom = 0.75f;
+        const float RefuseFrom = 1.15f;
 
         static readonly Color TextColor = new(0.9f, 0.86f, 0.78f);
         static readonly Color LockedColor = new(0.55f, 0.56f, 0.6f);
@@ -41,10 +44,12 @@ namespace Featherguard.UI
         static readonly RewardKind[] LegendOrder = { RewardKind.Exp, RewardKind.Gold, RewardKind.Materials, RewardKind.Loot, RewardKind.Schematic, RewardKind.Unlock };
 
         readonly List<(Transform Anchor, RectTransform Rect)> pinned = new();
+        readonly List<RectTransform> labels = new();
+        readonly List<RectTransform> rows = new();
         Camera sceneCamera;
         Canvas canvas;
 
-        public void Init(Camera camera, IReadOnlyList<MapLand> lands, int storyWon, int storyCount, Action onBack)
+        public void Init(Camera camera, IReadOnlyList<MapLand> lands, int selected, int storyWon, int storyCount, Action onBack)
         {
             sceneCamera = camera;
             var root = ScreenCanvas.Create("WorldMapHUD");
@@ -53,9 +58,10 @@ namespace Featherguard.UI
             var layer = Ui.Stretch("Lands", root);
             foreach (var land in lands)
             {
-                LandLabel(layer, land);
-                if (land.Open) ActivityRow(layer, land);
+                labels.Add(LandLabel(layer, land));
+                rows.Add(land.Open ? ActivityRow(layer, land) : null);
             }
+            Show(selected);
 
             var safe = SafeArea.Create(root);
             Button(safe, "Back", new Vector2(0f, 1f), new Vector2(24f, -24f), onBack);
@@ -63,6 +69,22 @@ namespace Featherguard.UI
                 storyWon >= storyCount ? "The story is complete" : $"Story missions {storyWon} / {storyCount}", 34, TextAnchor.MiddleCenter, StoryColor);
             Legend(safe);
             LateUpdate();
+        }
+
+        public void SetVisible(bool visible) => canvas.enabled = visible;
+
+        public void Select(int land)
+        {
+            Show(land);
+            if (rows[land] != null) StartCoroutine(Tweens.Pop(rows[land], PopTime, PopFrom));
+        }
+
+        public void Refuse(int land) => StartCoroutine(Tweens.Pop(labels[land], PopTime, RefuseFrom));
+
+        void Show(int land)
+        {
+            for (int i = 0; i < rows.Count; i++)
+                if (rows[i] != null) rows[i].gameObject.SetActive(i == land);
         }
 
         void LateUpdate()
@@ -78,23 +100,26 @@ namespace Featherguard.UI
             }
         }
 
-        void LandLabel(RectTransform layer, MapLand land)
+        RectTransform LandLabel(RectTransform layer, MapLand land)
         {
-            var label = Pin(layer, land.LabelAnchor, new Vector2(420f, 84f));
+            var label = Ui.Stretch("Label", Pin(layer, land.LabelAnchor, new Vector2(420f, 84f)));
             var color = land.Open ? TextColor : LockedColor;
             Ui.Label(Ui.Rect("Name", label, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(420f, 48f)),
                 land.Name.ToUpperInvariant(), 38, TextAnchor.MiddleCenter, color);
             Ui.Label(Ui.Rect("State", label, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(420f, 34f)),
                 land.Open ? $"Story {land.StoryWon} / {land.StoryTotal}" : "Locked", 26, TextAnchor.MiddleCenter, land.Open ? StoryColor : LockedColor);
+            return label;
         }
 
-        void ActivityRow(RectTransform layer, MapLand land)
+        RectTransform ActivityRow(RectTransform layer, MapLand land)
         {
             int count = land.Activities.Count;
-            var row = Pin(layer, land.ActivitiesAnchor, new Vector2(Mathf.Max(1, count) * (ButtonSize + ButtonGap), ButtonSize + 34f));
+            var row = Ui.Stretch("Activities", Pin(layer, land.ActivitiesAnchor, new Vector2(Mathf.Max(1, count) * (ButtonSize + ButtonGap), ButtonSize + 34f)));
+            row.pivot = new Vector2(0.5f, 1f);
             float first = -(count - 1) * (ButtonSize + ButtonGap) / 2f;
             for (int i = 0; i < count; i++)
                 ActivityButton(row, land.Activities[i], first + i * (ButtonSize + ButtonGap));
+            return row;
         }
 
         static void ActivityButton(RectTransform row, MapActivity activity, float x)

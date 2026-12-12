@@ -33,6 +33,7 @@ namespace Featherguard.Game
                 new DebugAction("Add equipment", AddEquipment(config)),
                 new DebugAction("Empty the armoury", () => SavedGame.Armoury(config).Clear(), confirm: true, keepOpen: true),
                 new DebugAction("Reroll side activities", () => RerollSideActivities(config)),
+                new DebugAction("Open all lands", () => OpenAllLands(config), confirm: true),
                 new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true),
             });
         }
@@ -77,6 +78,12 @@ namespace Featherguard.Game
         static void RerollSideActivities(GameConfig config)
         {
             SavedGame.World(config).Reroll();
+            if (SceneManager.GetActiveScene().name == GameScenes.WorldMap) Load(GameScenes.WorldMap);
+        }
+
+        static void OpenAllLands(GameConfig config)
+        {
+            SavedGame.World(config).OpenAllLands();
             if (SceneManager.GetActiveScene().name == GameScenes.WorldMap) Load(GameScenes.WorldMap);
         }
 
