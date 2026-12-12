@@ -107,6 +107,18 @@ namespace Featherguard.Tests
         }
 
         [Test]
+        public void OpeningAllLands_WinsTheStoryOnlyUntilTheLastLandOpens()
+        {
+            var progress = Create();
+
+            progress.OpenAllLands();
+
+            Assert.IsTrue(world.lands.All(progress.IsOpen));
+            Assert.AreSame(story[4], progress.NextStory);
+            Assert.IsNull(progress.Chosen);
+        }
+
+        [Test]
         public void ALandWithTheStoryMission_CountsItAsOneOfItsPlaces()
         {
             var progress = Create(0.99f);
