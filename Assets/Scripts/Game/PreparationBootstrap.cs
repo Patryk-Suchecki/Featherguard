@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Featherguard.Battle.Presentation;
 using Featherguard.Core;
@@ -16,9 +17,14 @@ namespace Featherguard.Game
         [SerializeField] Transform[] heroSpots;
         [SerializeField] Transform[] enemySpots;
 
+        static readonly Vector3 Behind = new(-1.5f, 1.2f, -4f);
+        static readonly Vector3 DownTheRoad = new(2.5f, -0.8f, 4f);
+
         WorldProgress world;
         HeroRoster roster;
         PreparationHud hud;
+        CameraFlight flight;
+        Pose view;
         bool leaving;
 
         void Start()
@@ -56,6 +62,21 @@ namespace Featherguard.Game
                 PartyComplete = roster.IsPartyComplete,
                 Potions = PotionText(),
             }, Back, ChangeParty, OpenPotions, Fight);
+
+            view = new Pose(sceneCamera.transform.position, sceneCamera.transform.rotation);
+            flight = gameObject.AddComponent<CameraFlight>();
+            flight.Init(sceneCamera.transform, SceneTravel.FlightTime);
+            if (SceneTravel.Arrive()) ArriveOnTheRoad();
+        }
+
+        Pose Aside(Vector3 offset) => new(view.position + offset, view.rotation);
+
+        void ArriveOnTheRoad()
+        {
+            hud.SetVisible(false);
+            flight.Jump(Aside(Behind));
+            FogCurtain.Create(covering: true).Clear(SceneTravel.ClearTime);
+            flight.Fly(view, () => hud.SetVisible(true));
         }
 
         void PlaceUnits(ActivityDefinition activity)
@@ -73,14 +94,17 @@ namespace Featherguard.Game
         void Back()
         {
             if (leaving) return;
+            var land = world.Chosen.land;
             world.ClearChoice();
-            Leave(GameScenes.WorldMap, SfxId.Whoosh);
+            Depart(Behind, SfxId.Whoosh, () => SceneTravel.Load(GameScenes.WorldMap, land));
         }
 
         void ChangeParty()
         {
             if (leaving) return;
-            Leave(GameScenes.Stronghold, SfxId.Whoosh);
+            leaving = true;
+            FeedbackHub.Ui(SfxId.Whoosh);
+            SceneManager.LoadScene(GameScenes.Stronghold);
         }
 
         void OpenPotions()
@@ -101,14 +125,16 @@ namespace Featherguard.Game
                 hud.Toast($"Pick {HeroRoster.PartySize} heroes in the Camp first");
                 return;
             }
-            Leave(GameScenes.Battle, SfxId.Rage);
+            Depart(DownTheRoad, SfxId.Rage, () => SceneTravel.Load(GameScenes.Battle));
         }
 
-        void Leave(string scene, SfxId sound)
+        void Depart(Vector3 offset, SfxId sound, Action arrived)
         {
             leaving = true;
             FeedbackHub.Ui(sound);
-            SceneManager.LoadScene(scene);
+            hud.SetVisible(false);
+            FogCurtain.Create(covering: false).Cover(SceneTravel.CoverTime);
+            flight.Fly(Aside(offset), arrived);
         }
     }
 }
