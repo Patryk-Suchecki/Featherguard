@@ -71,6 +71,14 @@ namespace Featherguard.Meta
             Reroll();
         }
 
+        public void OpenAllLands()
+        {
+            while (NextStory != null && world.lands.Any(land => !IsOpen(land)))
+                data.world.storyWon++;
+            Chosen = null;
+            Reroll();
+        }
+
         public bool Choose(ActivityDefinition activity)
         {
             if (activity == null || !ActivitiesIn(activity.land).Contains(activity)) return false;
