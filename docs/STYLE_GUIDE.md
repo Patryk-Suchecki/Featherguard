@@ -208,7 +208,7 @@ The ground, roads, mist, fire and wisps are not models: the scene and its effect
 | Shadow tint | `#6B759E` |
 | Warm neutral light (menus, portraits) | `#F5E4C8` |
 
-The battle scene still uses the bright prototype lighting and sky; matching it to the land palettes is part of the Rye Fields backdrop work.
+Each land's battle backdrop brings its own sky, key light, fog and colour grading in its palette (the Rye Fields so far). Battles in a land without a backdrop still use the bright prototype arena and its lighting.
 
 ## Effects (VFX)
 

@@ -7,6 +7,7 @@ namespace Featherguard.EditorTools
     public static class EffectParts
     {
         const string ParticleShader = "Universal Render Pipeline/Particles/Unlit";
+        public const string HazeShader = "Featherguard/Ground Haze";
         const string FlameShader = "Featherguard/Toon Flame";
         const string DotSource = ContentPaths.Materials + "/Particle.mat";
 
@@ -70,11 +71,13 @@ namespace Featherguard.EditorTools
             return material;
         }
 
-        public static void FlameQuad(Transform root, Material material, Vector3 position, Vector2 size)
+        public static void FlameQuad(Transform root, Material material, Vector3 position, Vector2 size) => Quad(root, "Flame", material, position, size);
+
+        static void Quad(Transform root, string name, Material material, Vector3 position, Vector2 size)
         {
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.DestroyImmediate(quad.GetComponent<Collider>());
-            quad.name = "Flame";
+            quad.name = name;
             quad.transform.SetParent(root, false);
             quad.transform.localPosition = position + Vector3.up * size.y * 0.5f;
             quad.transform.localScale = new Vector3(size.x, size.y, 1f);
@@ -82,6 +85,16 @@ namespace Featherguard.EditorTools
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+        }
+
+        public static void HazeQuad(Transform root, Material material, Vector2 size) => Quad(root, "Haze", material, Vector3.zero, size);
+
+        public static Material Asset(string path, Shader shader)
+        {
+            var material = Load(path, shader);
+            material.shader = shader;
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         static Material Particles(string path, Texture texture, Color tint, BlendMode destination)
