@@ -13,6 +13,9 @@ namespace Featherguard.Game
     {
         const float HoldTime = 0.45f;
         const float FlightTime = 0.7f;
+        const float DepartRise = 22f;
+        const float DepartBack = 16f;
+        const float DepartLookAhead = 30f;
 
         [SerializeField] GameConfig config;
         [SerializeField] Camera sceneCamera;
@@ -56,6 +59,36 @@ namespace Featherguard.Game
             ShowSeats();
             fromPreparation = SavedGame.World(config).Chosen != null;
             if (fromPreparation) EnterCamp(instant: true);
+            else if (MapTravel.Arrive()) ArriveFromMap();
+        }
+
+        Pose Departure()
+        {
+            var forward = overview.rotation * Vector3.forward;
+            var flat = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
+            var position = overview.position + Vector3.up * DepartRise - flat * DepartBack;
+            return new Pose(position, Quaternion.LookRotation(overview.position + flat * DepartLookAhead - position));
+        }
+
+        void ArriveFromMap()
+        {
+            hud.SetOverviewVisible(false);
+            flight.Jump(Departure());
+            FogCurtain.Create(covering: true).Clear(MapTravel.ClearTime);
+            flight.Fly(overview, () => hud.SetOverviewVisible(true));
+        }
+
+        void EmbarkToMap()
+        {
+            leaving = true;
+            FeedbackHub.Ui(SfxId.Rage);
+            hud.SetOverviewVisible(false);
+            FogCurtain.Create(covering: false).Cover(MapTravel.CoverTime);
+            flight.Fly(Departure(), () =>
+            {
+                MapTravel.Begin();
+                SceneManager.LoadScene(GameScenes.WorldMap);
+            });
         }
 
         void Update()
@@ -138,9 +171,7 @@ namespace Featherguard.Game
                     hud.Toast($"Pick {HeroRoster.PartySize} heroes at the campfire first");
                     return;
                 case StrongholdPlaceKind.Embark:
-                    leaving = true;
-                    FeedbackHub.Ui(SfxId.Rage);
-                    SceneManager.LoadScene(GameScenes.WorldMap);
+                    EmbarkToMap();
                     return;
                 default:
                     hud.ComingSoon(place.DisplayName);

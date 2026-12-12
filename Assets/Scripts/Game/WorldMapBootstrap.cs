@@ -17,10 +17,13 @@ namespace Featherguard.Game
         [SerializeField] WorldMapLand[] lands;
 
         const float TapDistance = 100f;
+        const float CloseUp = 0.3f;
 
         WorldProgress world;
         IScreenGestures gestures;
         WorldMapHud hud;
+        CameraFlight flight;
+        Pose overview;
         bool leaving;
 
         void Start()
@@ -39,11 +42,31 @@ namespace Featherguard.Game
             gestures = new PointerGestures(0f);
             hud = gameObject.AddComponent<WorldMapHud>();
             hud.Init(sceneCamera, lands.Select(DescribeLand).ToList(), StartingLand(), world.StoryWon, world.StoryCount, Back);
+
+            overview = new Pose(sceneCamera.transform.position, sceneCamera.transform.rotation);
+            flight = gameObject.AddComponent<CameraFlight>();
+            flight.Init(sceneCamera.transform, MapTravel.FlightTime);
+            if (MapTravel.Arrive()) ArriveFromStronghold();
+        }
+
+        Pose OverStronghold()
+        {
+            var forward = overview.rotation * Vector3.forward;
+            var focus = overview.position - forward * (overview.position.y / forward.y);
+            return new Pose(Vector3.Lerp(focus, overview.position, CloseUp), overview.rotation);
+        }
+
+        void ArriveFromStronghold()
+        {
+            hud.SetVisible(false);
+            flight.Jump(OverStronghold());
+            FogCurtain.Create(covering: true).Clear(MapTravel.ClearTime);
+            flight.Fly(overview, () => hud.SetVisible(true));
         }
 
         void Update()
         {
-            if (leaving || hud == null) return;
+            if (leaving || hud == null || flight.Flying) return;
             var gesture = gestures.Read(holds: false);
             if (gesture.Kind != GestureKind.Tap) return;
             if (!Physics.Raycast(sceneCamera.ScreenPointToRay(gesture.Position), out var hit, TapDistance)) return;
@@ -105,7 +128,13 @@ namespace Featherguard.Game
             if (leaving) return;
             leaving = true;
             FeedbackHub.Ui(SfxId.Whoosh);
-            SceneManager.LoadScene(GameScenes.Stronghold);
+            hud.SetVisible(false);
+            FogCurtain.Create(covering: false).Cover(MapTravel.CoverTime);
+            flight.Fly(OverStronghold(), () =>
+            {
+                MapTravel.Begin();
+                SceneManager.LoadScene(GameScenes.Stronghold);
+            });
         }
     }
 }
