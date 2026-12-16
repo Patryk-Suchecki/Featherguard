@@ -98,7 +98,7 @@ namespace Featherguard.EditorTools
                             new RingGesture { closeTime = 0.7f },
                         },
                     }, alwaysTimed: true,
-                    effects: new[] { Status("Thorns", 1, 20), Status("Taunt", onSelf: true), Status("Shield", potency: 25, perfect: true) });
+                    effects: new[] { Status("Thorns", 2, 20), Status("Thorns", 3, 20, perfect: true) });
 
                 Add("HealerAttack", "Amber Spark", AbilityTarget.Enemy, Magic, "Attack", amber, SfxId.Magic, SfxId.Hit,
                     gesture: new ChargeGesture { fillTime = 1.1f, zone = 0.8f },
@@ -151,6 +151,26 @@ namespace Featherguard.EditorTools
                 Add("AssassinSpecial", "Red Harvest", AbilityTarget.AllEnemies, Instant, "Attack", blood, SfxId.Slash, SfxId.Smash, heavy: true,
                     gesture: new SeriesGesture { count = 4, interval = 0.28f, approach = 0.7f }, alwaysTimed: true,
                     effects: new AbilityEffect[] { new CritOnStatusEffect { power = 45, status = statuses["Bleed"] }, Status("Bleed", 3, 6, perfect: true) });
+
+                var steel = new Color(0.6f, 0.68f, 0.8f);
+
+                Add("ShielderAttack", "Shield Bash", AbilityTarget.Enemy, Melee, "Attack", steel, SfxId.Slash, SfxId.Smash,
+                    gesture: new ChargeGesture { fillTime = 0.9f, zone = 0.8f },
+                    effects: new AbilityEffect[] { new ShieldBashEffect { power = 12, shieldShare = 0.5f }, Status("Shield", potency: 10, onSelf: true, perfect: true) });
+                Add("ShielderSupport", "Guard", AbilityTarget.Ally, Instant, "Cast", steel, SfxId.None, SfxId.Shield,
+                    gesture: new TraceGesture { shape = GestureShape.Shield, size = 280f, timeLimit = 2f, tolerance = 55f }, alwaysTimed: true,
+                    effects: new[] { Status("Shield", potency: 30), Status("Shield", potency: 15, onSelf: true, perfect: true) });
+                Add("ShielderSpecial", "Iron Wall", AbilityTarget.AllAllies, Instant, "Cast", steel, SfxId.Shield, SfxId.Shield, heavy: true,
+                    gesture: new SequenceGesture
+                    {
+                        windowScale = 0.85f,
+                        steps = new TimingGesture[]
+                        {
+                            new TraceGesture { shape = GestureShape.Shield, size = 260f, timeLimit = 2f, tolerance = 50f },
+                            new ChargeGesture { fillTime = 0.9f, zone = 0.8f },
+                        },
+                    }, alwaysTimed: true,
+                    effects: new[] { Status("IronWall", 1, 35), Status("IronWall", 2, 35, perfect: true) });
             }
 
             Add("GruntAttack", "Club", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Hit, effects: Damage(15));

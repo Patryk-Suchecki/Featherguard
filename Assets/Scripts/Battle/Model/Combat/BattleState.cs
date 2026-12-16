@@ -81,6 +81,7 @@ namespace Featherguard.Battle
             }
             float multiplier = actor.Stat(StatType.Damage) * timing.DamageMultiplier(Rules);
             var roll = DamageCalculator.Roll(power, multiplier, sureCrit ? 1f : actor.Stat(StatType.CritChance) + target.Stat(StatType.CritChanceTaken), actor.Stat(StatType.CritDamage), Rules.damageVariance, Random);
+            var shattering = target.Statuses.Shattering;
             var outcome = target.TakeDamage(roll.Amount);
             int dealt = outcome.Dealt;
             Log.Emit(new Damaged { Source = actor, Target = target, Ability = ability, Amount = dealt, Absorbed = outcome.Absorbed, Critical = roll.Critical });
@@ -95,7 +96,10 @@ namespace Featherguard.Battle
                 if (stolen > 0) Log.Emit(new Healed { Target = actor, Amount = stolen });
             }
             if (actor != target && actor.Team != target.Team)
+            {
                 Retaliate(target, actor);
+                Shatter(target, actor, shattering);
+            }
             AskTraits(actor, target, ability);
             KillIfDead(target);
             return dealt;
@@ -195,6 +199,15 @@ namespace Featherguard.Battle
                 attacker.Statuses.Apply(application, true, holder.Team);
                 Log.Emit(new StatusApplied { Target = attacker, Status = application.status });
             }
+            KillIfDead(attacker);
+        }
+
+        void Shatter(BattleUnit holder, BattleUnit attacker, IEnumerable<StatusDefinition> before)
+        {
+            int power = before.Where(s => !holder.Statuses.Has(s)).Sum(s => s.ShatterDamage);
+            if (power <= 0 || !attacker.IsAlive) return;
+            var outcome = attacker.TakeDamage(power);
+            Log.Emit(new Damaged { Source = holder, Target = attacker, Amount = outcome.Dealt, Absorbed = outcome.Absorbed });
             KillIfDead(attacker);
         }
 

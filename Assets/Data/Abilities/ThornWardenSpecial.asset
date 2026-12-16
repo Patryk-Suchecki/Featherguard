@@ -16,40 +16,29 @@ MonoBehaviour:
   target: 3
   hits: 1
   effects:
-  - rid: 2988852411375026238
-  - rid: 2988852411375026239
-  - rid: 2988852411375026240
+  - rid: 9156028425673900051
+  - rid: 9156028425673900052
   alwaysTimed: 1
   references:
     version: 2
     RefIds:
-    - rid: 2988852411375026238
+    - rid: 9156028425673900051
       type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
       data:
         application:
           status: {fileID: 11400000, guid: f3b94a66168cc694b9056ec5f32cf69b, type: 2}
-          turns: 1
+          turns: 2
           potency: 20
           chance: 1
           onSelf: 0
           condition: 0
-    - rid: 2988852411375026239
+    - rid: 9156028425673900052
       type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
       data:
         application:
-          status: {fileID: 11400000, guid: 45bed00f2f72ae340bc483bee4306c12, type: 2}
-          turns: 1
-          potency: 0
-          chance: 1
-          onSelf: 1
-          condition: 0
-    - rid: 2988852411375026240
-      type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
-      data:
-        application:
-          status: {fileID: 11400000, guid: 18cac823a50c7f646be33497964a8a92, type: 2}
-          turns: 1
-          potency: 25
+          status: {fileID: 11400000, guid: f3b94a66168cc694b9056ec5f32cf69b, type: 2}
+          turns: 3
+          potency: 20
           chance: 1
           onSelf: 0
           condition: 1
