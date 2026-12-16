@@ -14,7 +14,7 @@ namespace Featherguard.Game
         [Tooltip("Heroes who have joined, in the order of their seats at the campfire.")]
         public UnitDefinition[] heroes;
         [Tooltip("Fixed seats at the campfire; seats without a hero stay empty until one joins.")]
-        [Min(3)] public int campSeats = 6;
+        [Min(3)] public int campSeats = 12;
         [Tooltip("Lands, story order and side activities of the world map.")]
         public WorldDefinition world;
         public BattleRules rules;
