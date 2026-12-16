@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ThornWardenSupport
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.AbilityDefinition
   displayName: Thorn Guard
-  target: 3
+  target: 2
   hits: 1
   effects:
   - rid: 2988852411375026210

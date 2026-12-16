@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AssassinSupport
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.AbilityDefinition
   displayName: Shadow
-  target: 3
+  target: 2
   hits: 1
   effects:
   - rid: 9156028423090995223

@@ -85,7 +85,7 @@ namespace Featherguard.EditorTools
                 Add("ThornWardenAttack", "Thorn Lash", AbilityTarget.Enemy, Melee, "Attack", thorn, SfxId.Slash, SfxId.Hit,
                     gesture: new RingGesture { closeTime = 0.8f },
                     effects: new[] { Damage(16), Status("Taunt", onSelf: true), Status("Weaken", perfect: true) });
-                Add("ThornWardenSupport", "Thorn Guard", AbilityTarget.AllAllies, Instant, "Cast", thorn, SfxId.None, SfxId.Shield,
+                Add("ThornWardenSupport", "Thorn Guard", AbilityTarget.Ally, Instant, "Cast", thorn, SfxId.None, SfxId.Shield,
                     gesture: new TraceGesture { shape = GestureShape.Thorns, size = 300f, timeLimit = 2.2f, tolerance = 55f }, alwaysTimed: true,
                     effects: new[] { Status("Thorns", 2, 8), Status("Shield", potency: 20, perfect: true) });
                 Add("ThornWardenSpecial", "Bramble Wall", AbilityTarget.AllAllies, Instant, "Cast", thorn, SfxId.None, SfxId.Shield, heavy: true,
@@ -103,7 +103,7 @@ namespace Featherguard.EditorTools
                 Add("HealerAttack", "Amber Spark", AbilityTarget.Enemy, Magic, "Attack", amber, SfxId.Magic, SfxId.Hit,
                     gesture: new ChargeGesture { fillTime = 1.1f, zone = 0.8f },
                     effects: new[] { Damage(14), Status("Mark", perfect: true) });
-                Add("HealerSupport", "Oak Blessing", AbilityTarget.AllAllies, Instant, "Cast", leaf, SfxId.None, SfxId.Heal,
+                Add("HealerSupport", "Oak Blessing", AbilityTarget.Ally, Instant, "Cast", leaf, SfxId.None, SfxId.Heal,
                     gesture: new GuideGesture { shape = GestureShape.Wave, size = 320f, travelTime = 1.5f, tolerance = 70f }, alwaysTimed: true,
                     effects: new AbilityEffect[] { new HealEffect { power = 40, overflowShield = statuses["Shield"] }, new PerfectTimingEffect { effect = new CleanseEffect() } });
                 Add("HealerSpecial", "Grace of the Oak", AbilityTarget.AllAllies, Instant, "Cast", leaf, SfxId.None, SfxId.Heal, heavy: true,
@@ -113,7 +113,7 @@ namespace Featherguard.EditorTools
                 Add("ThundercallerAttack", "Chain Lightning", AbilityTarget.Enemy, Magic, "Attack", storm, SfxId.Magic, SfxId.Hit,
                     gesture: new SeriesGesture { count = 3, interval = 0.32f, approach = 0.75f },
                     effects: new[] { new ChainDamageEffect { power = 22, falloff = 0.6f }, Status("Stun", chance: 0.5f, perfect: true) });
-                Add("ThundercallerSupport", "Spark Ward", AbilityTarget.AllAllies, Instant, "Cast", storm, SfxId.None, SfxId.Shield,
+                Add("ThundercallerSupport", "Spark Ward", AbilityTarget.Ally, Instant, "Cast", storm, SfxId.None, SfxId.Shield,
                     gesture: new SpinGesture { turns = 2, timeLimit = 2f }, alwaysTimed: true,
                     effects: new[] { Status("Sparks", 2, 8), Status("Empower", perfect: true) });
                 Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, Magic, "Attack", storm, SfxId.Magic, SfxId.Smash, heavy: true,
@@ -126,7 +126,7 @@ namespace Featherguard.EditorTools
                 Add("BerserkerAttack", "Reckless Axe", AbilityTarget.Enemy, Melee, "Attack", blood, SfxId.Slash, SfxId.Hit,
                     gesture: new SlashGesture { angle = 315f, closeTime = 0.85f, tolerance = 40f },
                     effects: new AbilityEffect[] { new RampingDamageEffect { power = 26, maxBonus = 1f }, Status("Bleed", 2, 5, perfect: true) });
-                Add("BerserkerSupport", "Blood Oath", AbilityTarget.AllAllies, Instant, "Cast", blood, SfxId.Rage, SfxId.Buff,
+                Add("BerserkerSupport", "Blood Oath", AbilityTarget.Ally, Instant, "Cast", blood, SfxId.Rage, SfxId.Buff,
                     gesture: new ChargeGesture { fillTime = 1f, zone = 0.8f }, alwaysTimed: true,
                     effects: new AbilityEffect[] { new HealthCostEffect { fraction = 0.15f }, Status("Oath", 2), Status("Oath", 3, perfect: true) });
                 Add("BerserkerSpecial", "Blood Feast", AbilityTarget.Enemy, Melee, "Attack", blood, SfxId.Slash, SfxId.Smash, heavy: true,
@@ -145,7 +145,7 @@ namespace Featherguard.EditorTools
                 Add("AssassinAttack", "Bleeding Edge", AbilityTarget.Enemy, Melee, "Attack", blood, SfxId.Slash, SfxId.Hit,
                     gesture: new SlashGesture { angle = 180f, closeTime = 0.7f, tolerance = 35f },
                     effects: new[] { Damage(14), Status("Bleed", 3, 6), Status("Mark", perfect: true) });
-                Add("AssassinSupport", "Shadow", AbilityTarget.AllAllies, Instant, "Cast", shadow, SfxId.Whoosh, SfxId.Buff,
+                Add("AssassinSupport", "Shadow", AbilityTarget.Ally, Instant, "Cast", shadow, SfxId.Whoosh, SfxId.Buff,
                     gesture: new GuideGesture { shape = GestureShape.Arc, size = 300f, travelTime = 1.3f, tolerance = 65f }, alwaysTimed: true,
                     effects: new[] { Status("Shadow", 1, 20), Status("Empower", perfect: true) });
                 Add("AssassinSpecial", "Red Harvest", AbilityTarget.AllEnemies, Instant, "Attack", blood, SfxId.Slash, SfxId.Smash, heavy: true,

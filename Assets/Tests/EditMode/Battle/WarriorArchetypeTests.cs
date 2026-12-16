@@ -71,28 +71,28 @@ namespace Featherguard.Tests
             var state = State();
             var berserker = Spawn(state, Team.Heroes, 100, health);
 
-            Act(state, berserker, Ability(AbilityTarget.AllAllies, new HealthCostEffect { fraction = 0.15f }), null);
+            Act(state, berserker, Ability(AbilityTarget.Ally, new HealthCostEffect { fraction = 0.15f }), berserker);
 
             Assert.AreEqual(expected, berserker.Health);
             Assert.IsTrue(berserker.IsAlive);
         }
 
         [Test]
-        public void BloodOath_CostsOnlyTheBerserkerAndEmpowersEveryAlly()
+        public void BloodOath_OnAnAlly_CostsTheBerserkerAndEmpowersOnlyThatAlly()
         {
             var state = State();
             var oath = Status(new ModifyStats { modifiers = new[] { new StatModifier(StatType.Damage, multiply: 0.5f) } });
             var berserker = Spawn(state, Team.Heroes);
             var ally = Spawn(state, Team.Heroes);
-            var bloodOath = Ability(AbilityTarget.AllAllies,
+            var bloodOath = Ability(AbilityTarget.Ally,
                 new HealthCostEffect { fraction = 0.15f },
                 new ApplyStatusEffect { application = new StatusApplication { status = oath, turns = 2 } });
 
-            Act(state, berserker, bloodOath, null);
+            Act(state, berserker, bloodOath, ally);
 
             Assert.AreEqual(85, berserker.Health);
             Assert.AreEqual(100, ally.Health);
-            Assert.AreEqual(1.5f, berserker.Stat(StatType.Damage), 0.001f);
+            Assert.AreEqual(1f, berserker.Stat(StatType.Damage), 0.001f);
             Assert.AreEqual(1.5f, ally.Stat(StatType.Damage), 0.001f);
         }
 
