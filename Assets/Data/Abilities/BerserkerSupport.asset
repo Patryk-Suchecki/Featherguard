@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BerserkerSupport
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.AbilityDefinition
   displayName: Blood Oath
-  target: 4
+  target: 3
   hits: 1
   effects:
   - rid: 9156028423090995214

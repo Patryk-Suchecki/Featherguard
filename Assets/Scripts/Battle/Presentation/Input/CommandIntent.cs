@@ -18,12 +18,6 @@ namespace Featherguard.Battle.Presentation
                 ability = droppedOn.Team == hero.Team ? definition.support : definition.attack;
             if (ability == null) return false;
 
-            if (ability.TargetsSelf)
-            {
-                target = hero;
-                return tap || droppedOn == hero;
-            }
-
             if (ability.TargetsAll)
                 return tap || droppedOn != null && OnSide(ability, hero, droppedOn);
 

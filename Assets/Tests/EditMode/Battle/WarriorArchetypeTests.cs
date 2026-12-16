@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Battle;
-using Featherguard.Battle.Presentation;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -72,41 +71,29 @@ namespace Featherguard.Tests
             var state = State();
             var berserker = Spawn(state, Team.Heroes, 100, health);
 
-            Act(state, berserker, Ability(AbilityTarget.Self, new HealthCostEffect { fraction = 0.15f }), berserker);
+            Act(state, berserker, Ability(AbilityTarget.AllAllies, new HealthCostEffect { fraction = 0.15f }), null);
 
             Assert.AreEqual(expected, berserker.Health);
             Assert.IsTrue(berserker.IsAlive);
         }
 
         [Test]
-        public void SelfAbility_AlwaysLandsOnTheActor()
+        public void BloodOath_CostsOnlyTheBerserkerAndEmpowersEveryAlly()
         {
             var state = State();
             var oath = Status(new ModifyStats { modifiers = new[] { new StatModifier(StatType.Damage, multiply: 0.5f) } });
             var berserker = Spawn(state, Team.Heroes);
             var ally = Spawn(state, Team.Heroes);
+            var bloodOath = Ability(AbilityTarget.AllAllies,
+                new HealthCostEffect { fraction = 0.15f },
+                new ApplyStatusEffect { application = new StatusApplication { status = oath, turns = 2 } });
 
-            Act(state, berserker, Ability(AbilityTarget.Self, new ApplyStatusEffect { application = new StatusApplication { status = oath, turns = 2 } }), ally);
+            Act(state, berserker, bloodOath, null);
 
-            Assert.IsTrue(berserker.Statuses.Has(oath));
-            Assert.IsFalse(ally.Statuses.Has(oath));
+            Assert.AreEqual(85, berserker.Health);
+            Assert.AreEqual(100, ally.Health);
             Assert.AreEqual(1.5f, berserker.Stat(StatType.Damage), 0.001f);
-        }
-
-        [Test]
-        public void SelfAbility_IsUsedByTappingTheHero()
-        {
-            var state = State();
-            var self = Ability(AbilityTarget.Self);
-            var definition = Unit(Team.Heroes);
-            definition.support = self;
-            var hero = state.Spawn(definition, 0, Enumerable.Empty<StatModifier>(), null);
-            var ally = Spawn(state, Team.Heroes);
-
-            Assert.IsTrue(CommandIntent.TryResolve(hero, null, false, false, out var ability, out var target));
-            Assert.AreEqual(self, ability);
-            Assert.AreEqual(hero, target);
-            Assert.IsFalse(CommandIntent.TryResolve(hero, ally, true, false, out _, out _));
+            Assert.AreEqual(1.5f, ally.Stat(StatType.Damage), 0.001f);
         }
 
         [Test]

@@ -10,7 +10,7 @@ namespace Featherguard.Battle
 
         public void Execute(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen, ActionTiming timing = default)
         {
-            var targets = Targeting.Resolve(ability, actor, chosen, state.AlliesOf(actor), state.OpponentsOf(actor));
+            var targets = Targeting.Resolve(ability, chosen, state.AlliesOf(actor), state.OpponentsOf(actor));
             if (targets.Count == 0) return;
             if (!ability.IsDamaging && !ability.alwaysTimed) timing = ActionTiming.None;
 

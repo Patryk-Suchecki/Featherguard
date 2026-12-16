@@ -80,14 +80,14 @@ namespace Featherguard.Battle
         public bool CanUse(BattleUnit hero, AbilityDefinition ability, BattleUnit target)
         {
             if (!CanCommand(hero) || ability == null || !AbilitiesOf(hero).Contains(ability)) return false;
-            return ability.TargetsAll || Targeting.IsValid(ability, hero, target, State.AlliesOf(hero), State.OpponentsOf(hero));
+            return ability.TargetsAll || Targeting.IsValid(ability, target, State.AlliesOf(hero), State.OpponentsOf(hero));
         }
 
         public bool IsBlockedByTaunt(BattleUnit hero, AbilityDefinition ability, BattleUnit target) =>
             CanCommand(hero) && ability != null && AbilitiesOf(hero).Contains(ability) && Targeting.IsBlockedByTaunt(ability, target, State.OpponentsOf(hero));
 
         public IEnumerable<BattleUnit> Candidates(BattleUnit hero, AbilityDefinition ability) =>
-            Targeting.Candidates(ability, hero, State.AlliesOf(hero), State.OpponentsOf(hero));
+            Targeting.Candidates(ability, State.AlliesOf(hero), State.OpponentsOf(hero));
 
         public bool IsTimed(BattleUnit hero, AbilityDefinition ability) =>
             hero != null && ability != null && (ability.alwaysTimed || ability.IsDamaging && ability != hero.Definition.special);

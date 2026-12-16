@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HealerSupport
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.AbilityDefinition
   displayName: Oak Blessing
-  target: 2
+  target: 3
   hits: 1
   effects:
   - rid: 2988852411375026227

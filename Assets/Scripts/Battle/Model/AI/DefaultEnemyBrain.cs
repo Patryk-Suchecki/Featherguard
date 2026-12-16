@@ -21,7 +21,7 @@ namespace Featherguard.Battle
             {
                 var special = definition.special;
                 if (special.TargetsAll) return new EnemyDecision(special, null);
-                var candidates = Targeting.Candidates(special, enemy, allies, opponents).ToList();
+                var candidates = Targeting.Candidates(special, allies, opponents).ToList();
                 if (candidates.Count > 0) return new EnemyDecision(special, special.TargetsEnemies ? ChooseVictim(enemy, special, candidates, opponents) : WeightedRandom.PickUniform(candidates, random));
             }
 
@@ -41,7 +41,7 @@ namespace Featherguard.Battle
             }
 
             var attack = definition.attack;
-            var targets = Targeting.Candidates(attack, enemy, allies, opponents).ToList();
+            var targets = Targeting.Candidates(attack, allies, opponents).ToList();
             if (targets.Count == 0) return new EnemyDecision(attack, null);
             return new EnemyDecision(attack, ChooseVictim(enemy, attack, targets, opponents));
         }
