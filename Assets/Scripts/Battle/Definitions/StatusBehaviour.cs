@@ -16,6 +16,7 @@ namespace Featherguard.Battle
         public virtual bool ConsumedOnAttack => false;
         public virtual bool ConsumedByCriticalHit => false;
         public virtual bool Retaliates => false;
+        public virtual bool Evades => false;
         public virtual IEnumerable<StatusApplication> RetaliationStatuses => Array.Empty<StatusApplication>();
         public virtual bool Blocks(StatusDefinition status) => false;
     }
@@ -40,6 +41,12 @@ namespace Featherguard.Battle
         public override bool Retaliates => true;
         public override IEnumerable<StatusApplication> RetaliationStatuses =>
             onAttacker != null && onAttacker.status != null ? new[] { onAttacker } : Array.Empty<StatusApplication>();
+    }
+
+    [Serializable]
+    public sealed class Evade : StatusBehaviour
+    {
+        public override bool Evades => true;
     }
 
     [Serializable]

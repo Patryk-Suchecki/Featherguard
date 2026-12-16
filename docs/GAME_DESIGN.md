@@ -11,7 +11,7 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
 ## Battle
 
 - **Turns:** every battle starts with the player's turn, then the enemy turn, and so on.
-  - On the player's turn every living, non-stunned hero acts once, in any order. Units stand on a ring coloured by their class: Warrior yellow, Defender blue, Mage purple, Support green, enemies red (`BattlePresentationConfig`). Enemies always have theirs; a hero shows its ring only while it can still act this turn and loses it as soon as its action is chosen. Drag a hero onto an enemy to attack it, or onto an ally to use the support ability on that ally; tapping a hero uses its support on itself (or on the party, for a party support). While dragging, a dotted arrow follows the finger; only the valid target under the finger is highlighted, with a white ring, and the arrow turns red over an enemy and green over an ally. Dropping anywhere else does nothing.
+  - On the player's turn every living, non-stunned hero acts once, in any order. Units stand on a ring coloured by their class: Warrior yellow, Defender blue, Mage purple, Support green, enemies red (`BattlePresentationConfig`). Enemies always have theirs; a hero shows its ring only while it can still act this turn and loses it as soon as its action is chosen. Drag a hero onto an enemy to attack it, or onto an ally to use the support ability on that ally; tapping a hero uses its support on itself (or on the party, for a party support); a support that only works on the hero itself (Blood Oath) is used by tapping only. While dragging, a dotted arrow follows the finger; only the valid target under the finger is highlighted, with a white ring, and the arrow turns red over an enemy and green over an ally. Dropping anywhere else does nothing.
   - The Rage button arms Rage once the meter is full; the next hero dragged onto a target, or tapped when its Rage hits every enemy or ally, uses its Rage action.
   - There are no hero cards: each hero has a health and status bar above its head, like the enemies.
   - When the **Rage** meter is full, the selected hero can use its special instead.
@@ -21,7 +21,7 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
   - it starts every battle at 0;
   - it fills by 0.45 per point of damage a hero deals (× that hero's RageGain) and by 0.25 per point of damage the enemies deal to the party;
   - a hero special consumes the whole meter. Enemy specials do not use the meter.
-- **Damage:** power × attacker's Damage stat × timing × random 90–110%, then crit (15% base chance plus the target's CritChanceTaken, ×1.5 base damage), then × the target's DamageTaken stat, rounded once. A Shield soaks what it can; the rest is taken from health. Lifesteal heals the attacker by that share of the damage that reached health. Rage only counts damage that reached health.
+- **Damage:** power × attacker's Damage stat × timing × random 90–110%, then crit (5% base chance plus the hero's own extra chance, `UnitDefinition.extraCritChance`, and the target's CritChanceTaken, ×1.5 base damage; some abilities always crit), then × the target's DamageTaken stat, rounded once. A Shield soaks what it can; the rest is taken from health. Lifesteal heals the attacker by that share of the damage that reached health. Rage only counts damage that reached health.
 - **Healing:** power × the healer's Healing stat. No randomness and no crits; it cannot exceed max HP or revive a fallen unit.
 - **Statuses:**
   - a status is a list of behaviours (`StatusBehaviour`): stat modifiers, damage over time, skip turn, force targeting, absorb damage, act last, consumed on attack, consumed by a critical hit;
@@ -50,21 +50,25 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
 
 | Hero | HP | Attack | Support | Special (full rage) |
 |---|---|---|---|---|
-| Warrior | 140 | Sword Cut – melee, 30 dmg; perfect: Bleed (5/turn, 3 turns) | War Shout – Empower on the party for 2 turns; perfect: 3 turns | Hero's Blow – melee, 85 dmg, heavy; perfect: Stun |
+| Fighter | 140 | Sword Cut – melee, 30 dmg; perfect: Bleed (5/turn, 3 turns) | War Shout – Empower on the party for 2 turns; perfect: 3 turns | Hero's Blow – melee, 85 dmg, heavy; perfect: Stun |
 | Thorn Warden | 165 | Thorn Lash – melee, 16 dmg + Taunt on self; perfect: Weaken | Thorn Guard – Thorns (8) on an ally for 2 turns; perfect: Shield (20) | Bramble Wall – Thorns (20) on the party + Taunt on self; perfect: party Shield (25) |
 | Healer | 110 | Amber Spark – magic bolt, 14 dmg; perfect: Mark | Oak Blessing – heal 40, overflow becomes Shield; perfect: cleanse | Grace of the Oak – heal 45 and cleanse the party; perfect: party Shield (25) |
 | Thundercaller of Perun | 100 | Chain Lightning – 22 dmg, jumps to every other enemy at 60% each jump; perfect: 50% Stun | Spark Ward – Sparks (8) on an ally for 2 turns; perfect: Empower | Perun's Storm – all enemies, 50 dmg; perfect: Stun all |
+| Berserker | 125 | Reckless Axe – melee, 26 dmg, up to +100% as his health falls (the bonus grows with the share of health lost); perfect: Bleed (5/turn, 2 turns) | Blood Oath – on himself: costs 15% of max health (never the last point), Blood Oath (+50% damage) for 2 turns; perfect: 3 turns | Blood Feast – melee, 75 dmg, heals him for half the damage dealt, heavy; perfect: Weaken |
+| Assassin | 95 | Bleeding Edge – melee, 14 dmg + Bleed (6/turn, 3 turns); perfect: Mark. Crit chance 10% (base 5% + 5%) | Shadow – on an ally for 1 turn: the next enemy hit on it misses and she counters for 20; perfect: Empower | Red Harvest – a sure crit for 45 on every Bleeding enemy, the others are untouched; perfect: Bleed (6/turn, 3 turns) on all |
 
-Every hero has a class (`UnitDefinition.heroClass`): the Warrior is a Warrior, the Thorn Warden a Defender, the Healer a Support and the Thundercaller a Mage.
+Every hero has a class (`UnitDefinition.heroClass`): the Fighter, the Berserker and the Assassin are Warriors (the three Warrior archetypes), the Thorn Warden a Defender, the Healer a Support and the Thundercaller a Mage. The Fighter is the former Warrior; its asset id stays `Warrior` so saves keep it.
 
-The four heroes come from the new roster and are the only heroes at the campfire. Until their own art is made they use the bird prototype's Knight, Owl and Archer models, portraits and animators as placeholders; the prototype heroes themselves (Robin, Jay and the Owl) are gone. Each hero action has its own gesture:
+The six heroes come from the new roster and are the only heroes at the campfire. Until their own art is made they use the bird prototype's Knight, Owl and Archer models (the Berserker a Knight, the Assassin an Archer), portraits and animators as placeholders; the prototype heroes themselves (Robin, Jay and the Owl) are gone. Each hero action has its own gesture:
 
 | Hero | Attack | Support | Rage |
 |---|---|---|---|
-| Warrior | Slash to the right | Series of 2 rings | 3 Slashes: right, up-left, down |
+| Fighter | Slash to the right | Series of 2 rings | 3 Slashes: right, up-left, down |
 | Thorn Warden | Ring | Trace a thorn line | Trace a shield, then a Ring |
 | Healer | Charge: hold, release in the gold | Guide the light along a wave | Draw a circle from memory |
 | Thundercaller | Series of 3 rings | Spin twice | Draw a lightning sign from memory |
+| Berserker | Slash down-right | Charge: hold, release in the gold | Slashes down-right and up-right, then a Ring |
+| Assassin | Slash to the left, fast | Guide the shadow along an arc | Series of 4 quick rings |
 
 ### Enemies
 

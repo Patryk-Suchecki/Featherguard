@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08598dafcf7395468855c9b59db31d1, type: 3}
+  m_Name: Assassin
+  m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.UnitDefinition
+  displayName: Assassin
+  team: 0
+  heroClass: 1
+  maxHealth: 95
+  extraCritChance: 0.05
+  attack: {fileID: 11400000, guid: ba0485dba6c85fb4ab64ea6eb9e4a5d7, type: 2}
+  support: {fileID: 11400000, guid: 094da09c54493fd419a61e8e2c1adc65, type: 2}
+  special: {fileID: 11400000, guid: 2faddfb1bdcdb554e9626dd6189cdd2b, type: 2}
+  ai:
+    actionsPerTurn: 1
+    specialEvery: 0
+    supportChance: 0.45
+    healThreshold: 0.6
+    healChance: 0.75
+    woundedWeight: 2
+    finishWeight: 3
+  boss:
+    enrageAt: 0
+    enrageDamageBonus: 0.4
+    enrageSummons: []

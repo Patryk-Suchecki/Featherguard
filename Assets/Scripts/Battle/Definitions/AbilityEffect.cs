@@ -134,4 +134,70 @@ namespace Featherguard.Battle
 
         public override void Apply(in EffectContext context) => context.State.Cleanse(context.Target);
     }
+
+    [Serializable]
+    public sealed class RampingDamageEffect : AbilityEffect
+    {
+        [Min(0)] public int power = 20;
+        [Tooltip("Extra damage at the edge of death; at full health there is none (1 = +100%).")]
+        [Min(0f)] public float maxBonus = 1f;
+
+        public override bool Damages => true;
+        public override int ExpectedDamage => power;
+        public override string Summary => $"{power} damage, up to +{Math.Round(maxBonus * 100f)}% as his health falls";
+
+        public override void Apply(in EffectContext context)
+        {
+            float bonus = 1f + (1f - context.Actor.HealthFraction) * maxBonus;
+            context.State.DealDamage(context.Actor, context.Target, (int)Math.Round(power * bonus), context.Ability, context.Timing);
+        }
+    }
+
+    [Serializable]
+    public sealed class HealthCostEffect : AbilityEffect
+    {
+        [Tooltip("Part of max health it costs; it never takes the last point.")]
+        [Range(0f, 1f)] public float fraction = 0.15f;
+
+        public override bool AppliesPerTarget => false;
+        public override string Summary => $"costs {Math.Round(fraction * 100f)}% of max health";
+
+        public override void Apply(in EffectContext context) => context.State.PayHealth(context.Actor, (int)Math.Round(context.Actor.MaxHealth * fraction));
+    }
+
+    [Serializable]
+    public sealed class DrainEffect : AbilityEffect
+    {
+        [Min(0)] public int power = 60;
+        [Tooltip("Part of the damage dealt that heals the attacker.")]
+        [Range(0f, 1f)] public float heal = 0.5f;
+
+        public override bool Damages => true;
+        public override int ExpectedDamage => power;
+        public override string Summary => $"{power} damage; heals for {Math.Round(heal * 100f)}% of it";
+
+        public override void Apply(in EffectContext context)
+        {
+            int dealt = context.State.DealDamage(context.Actor, context.Target, power, context.Ability, context.Timing);
+            context.State.Restore(context.Actor, (int)Math.Round(dealt * heal));
+        }
+    }
+
+    [Serializable]
+    public sealed class CritOnStatusEffect : AbilityEffect
+    {
+        [Min(0)] public int power = 40;
+        [Tooltip("Only targets with this status are hit, always as a critical hit.")]
+        public StatusDefinition status;
+
+        public override bool Damages => true;
+        public override int ExpectedDamage => power;
+        public override string Summary => $"a sure crit for {power} on targets with {(status != null ? status.displayName : "a status")}";
+
+        public override void Apply(in EffectContext context)
+        {
+            if (context.Target.Statuses.Has(status))
+                context.State.DealDamage(context.Actor, context.Target, power, context.Ability, context.Timing, true);
+        }
+    }
 }

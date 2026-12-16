@@ -33,7 +33,7 @@ namespace Featherguard.Battle
         [Min(0f)] public float goodWindow = 0.15f;
 
         [Header("Damage")]
-        [Range(0f, 1f)] public float baseCritChance = 0.15f;
+        [Range(0f, 1f)] public float baseCritChance = 0.05f;
         [Min(1f)] public float baseCritDamage = 1.5f;
         [Range(0f, 0.5f)] public float damageVariance = 0.1f;
 

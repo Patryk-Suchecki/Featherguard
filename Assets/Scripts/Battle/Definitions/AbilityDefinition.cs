@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Featherguard.Battle
 {
-    public enum AbilityTarget { Enemy, AllEnemies, Ally, AllAllies }
+    public enum AbilityTarget { Enemy, AllEnemies, Ally, AllAllies, Self }
 
     [CreateAssetMenu(menuName = "Featherguard/Ability")]
     public class AbilityDefinition : ScriptableObject
@@ -19,6 +19,7 @@ namespace Featherguard.Battle
 
         public bool TargetsEnemies => target is AbilityTarget.Enemy or AbilityTarget.AllEnemies;
         public bool TargetsAll => target is AbilityTarget.AllEnemies or AbilityTarget.AllAllies;
+        public bool TargetsSelf => target == AbilityTarget.Self;
         public bool IsDamaging => effects.Any(e => e.Damages);
         public bool Heals => effects.Any(e => e.Heals);
         public bool HasDirectImpact => effects.Any(e => e.Damages || e.Heals);
@@ -30,6 +31,7 @@ namespace Featherguard.Battle
             AbilityTarget.Enemy => "One enemy",
             AbilityTarget.AllEnemies => "Every enemy",
             AbilityTarget.Ally => "One ally",
+            AbilityTarget.Self => "Self",
             _ => "Every ally",
         };
 
