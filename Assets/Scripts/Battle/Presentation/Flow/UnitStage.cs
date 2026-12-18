@@ -8,10 +8,12 @@ namespace Featherguard.Battle.Presentation
 {
     public sealed class UnitStage
     {
+        static readonly Color DustColor = new(0.78f, 0.68f, 0.5f, 0.75f);
+
         readonly BattlePresentationConfig config;
         readonly UnitViewFactory factory;
         readonly IUnitListView view;
-        readonly ISoundPlayer sounds;
+        readonly ICombatFeedback feedback;
         readonly MonoBehaviour host;
         readonly Dictionary<BattleUnit, UnitView> views = new();
 
@@ -19,12 +21,12 @@ namespace Featherguard.Battle.Presentation
 
         public event Action<UnitView> UnitDefeated;
 
-        public UnitStage(BattlePresentationConfig config, UnitViewFactory factory, IUnitListView view, ISoundPlayer sounds, MonoBehaviour host)
+        public UnitStage(BattlePresentationConfig config, UnitViewFactory factory, IUnitListView view, ICombatFeedback feedback, MonoBehaviour host)
         {
             this.config = config;
             this.factory = factory;
             this.view = view;
-            this.sounds = sounds;
+            this.feedback = feedback;
             this.host = host;
         }
 
@@ -41,15 +43,24 @@ namespace Featherguard.Battle.Presentation
         IEnumerator Spawn(UnitSpawned e)
         {
             var home = config.SlotPosition(e.Unit.Team, e.Unit.Slot);
-            bool hero = e.Unit.Team == Team.Heroes;
-            var unitView = factory.Create(e.Unit, e.State, hero ? home : home + Vector3.right * config.spawnOffset);
+            var unitView = factory.Create(e.Unit, e.State, home + Vector3.up * config.spawnHeight);
             unitView.HomePosition = home;
             views[e.Unit] = unitView;
             view.UnitAdded(unitView);
-            if (hero) yield break;
-            sounds.Play(SfxId.Whoosh, 0.5f);
-            host.StartCoroutine(UnitMotion.HopTo(unitView.transform, home, 0.55f, 1.1f));
+            host.StartCoroutine(DropIn(unitView));
             yield return BattleEventRouter.Wait(e.Summoned ? config.summonInterval : config.spawnInterval);
+        }
+
+        IEnumerator DropIn(UnitView unit)
+        {
+            unit.Ring.ShowBase(false);
+            feedback.Play(SfxId.Whoosh, 0.5f);
+            yield return UnitMotion.DropTo(unit.transform, unit.HomePosition, config.dropTime);
+            unit.Ring.ShowBase(true);
+            feedback.Play(SfxId.Smash, 0.4f);
+            feedback.Dust(unit.HomePosition, DustColor, unit.Radius * 1.3f);
+            feedback.Shake(0.05f, 0.15f);
+            yield return UnitMotion.Squash(unit.transform);
         }
 
         void Remove(UnitRemoved e)
@@ -67,7 +78,7 @@ namespace Featherguard.Battle.Presentation
             if (unit == null) return;
             unit.Animator.Play("Death", 0.04f);
             unit.Ring.Hide();
-            sounds.Play(SfxId.Death);
+            feedback.Play(SfxId.Death);
             UnitDefeated?.Invoke(unit);
         }
     }
