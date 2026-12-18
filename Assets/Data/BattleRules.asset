@@ -28,4 +28,4 @@ MonoBehaviour:
   baseCritDamage: 1.5
   damageVariance: 0.1
   heroSlotCount: 3
-  enemySlotCount: 3
+  enemySlotCount: 5

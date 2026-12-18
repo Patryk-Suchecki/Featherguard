@@ -1,11 +1,10 @@
-using System.Linq;
-
 namespace Featherguard.Battle
 {
     public sealed class WaveSpawner
     {
         readonly BattleState state;
         readonly BattleSetup setup;
+        readonly Formation formation;
 
         public int WaveIndex { get; private set; } = -1;
         public int WaveCount => setup.Encounter.waves.Length;
@@ -15,6 +14,7 @@ namespace Featherguard.Battle
         {
             this.state = state;
             this.setup = setup;
+            formation = new Formation(state.Enemies, state.Rules.enemySlotCount);
         }
 
         public void SpawnNext()
@@ -32,18 +32,16 @@ namespace Featherguard.Battle
             foreach (var fallen in state.Enemies.Snapshot())
                 state.Remove(fallen);
 
-            var wave = setup.Encounter.waves[WaveIndex].enemies;
-            for (int i = 0; i < wave.Length && i < state.Rules.enemySlotCount; i++)
-                Spawn(wave[i], i, false);
+            foreach (var enemy in setup.Encounter.waves[WaveIndex].enemies)
+                if (formation.TryFindFree(enemy.slotSize, out int slot))
+                    Spawn(enemy, slot, false);
             state.Log.Emit(new WaveSpawned());
         }
 
         public bool TrySummon(UnitDefinition definition)
         {
-            int slot = Enumerable.Range(0, state.Rules.enemySlotCount).Select(i => (int?)i)
-                .FirstOrDefault(s => !state.Enemies.Any(e => e.IsAlive && e.Slot == s)) ?? -1;
-            if (slot < 0) return false;
-            foreach (var fallen in state.Enemies.Where(e => !e.IsAlive && e.Slot == slot).ToList())
+            if (!formation.TryFindFree(definition.slotSize, out int slot)) return false;
+            foreach (var fallen in formation.FallenIn(slot, definition.slotSize))
                 state.Remove(fallen);
             Spawn(definition, slot, true);
             return true;

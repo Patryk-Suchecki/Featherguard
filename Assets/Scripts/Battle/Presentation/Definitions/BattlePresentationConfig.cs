@@ -15,7 +15,8 @@ namespace Featherguard.Battle.Presentation
 
         [Header("Formation")]
         public Vector3[] heroSlots = { new(-2.3f, 0f, 0.45f), new(-3.7f, 0f, -0.55f), new(-5.0f, 0f, 0.6f) };
-        public Vector3[] enemySlots = { new(2.3f, 0f, 0.45f), new(3.7f, 0f, -0.55f), new(5.0f, 0f, 0.6f) };
+        [Tooltip("Places of the enemy slots, front to back. An enemy that takes several slots stands in the middle of them.")]
+        public Vector3[] enemySlots = { new(1.2f, 0f, 1.2f), new(2f, 0f, -0.6f), new(3.4f, 0f, 1.2f), new(3.9f, 0f, -0.6f), new(5.6f, 0f, 1.2f) };
         public float spawnOffset = 6f;
         public float heroYaw = 115f;
 
@@ -75,10 +76,14 @@ namespace Featherguard.Battle.Presentation
             _ => noClassBase,
         };
 
-        public Vector3 SlotPosition(Team team, int slot)
+        public Vector3 SlotPosition(Team team, int slot, int size = 1)
         {
             var slots = team == Team.Heroes ? heroSlots : enemySlots;
-            return slots.Length == 0 ? Vector3.zero : slots[Mathf.Clamp(slot, 0, slots.Length - 1)];
+            if (slots.Length == 0) return Vector3.zero;
+            var sum = Vector3.zero;
+            for (int i = slot; i < slot + size; i++)
+                sum += slots[Mathf.Clamp(i, 0, slots.Length - 1)];
+            return sum / size;
         }
     }
 }

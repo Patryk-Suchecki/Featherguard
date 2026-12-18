@@ -42,6 +42,8 @@ namespace Featherguard.Battle
         [Tooltip("The hero's class (Warrior, Defender, Mage or Support); None for enemies.")]
         public HeroClass heroClass;
         [Min(1)] public int maxHealth = 100;
+        [Tooltip("Enemy slots the unit takes; a big enemy takes several neighbouring ones.")]
+        [Min(1)] public int slotSize = 1;
         [Tooltip("Crit chance on top of the base one in BattleRules (0.05 = +5%).")]
         [Range(0f, 1f)] public float extraCritChance;
         public AbilityDefinition attack;

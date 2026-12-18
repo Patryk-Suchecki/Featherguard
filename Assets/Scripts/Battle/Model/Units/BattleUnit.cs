@@ -24,6 +24,7 @@ namespace Featherguard.Battle
         public UnitDefinition Definition { get; }
         public Team Team => Definition.team;
         public int Slot { get; }
+        public int SlotSize => Definition.slotSize;
         public int Health { get; private set; }
         public int MaxHealth => Math.Max(1, (int)Math.Round(Stat(StatType.MaxHealth)));
         public float HealthFraction => (float)Health / MaxHealth;
