@@ -20,6 +20,15 @@ namespace Featherguard.EditorTools
         static readonly Color ForestTint = new(0.5f, 1.8f, 0.5f, 0.6f);
         static readonly Color GhostTint = new(0.9f, 1.2f, 1.5f, 0.7f);
 
+        static readonly Color WispCore = new(1.1f, 1.7f, 1.5f, 1f);
+        static readonly Color WispMiddle = new(0.2f, 1.2f, 0.95f, 1f);
+        static readonly Color WispEdge = new(0.03f, 0.55f, 0.5f, 1f);
+        static readonly Color WispOutline = new(0.02f, 0.14f, 0.16f, 1f);
+        static readonly Color WispGlowTint = new(0.25f, 1.2f, 0.95f, 0.55f);
+        static readonly Color WindowTint = new(3f, 2f, 0.9f, 1f);
+        static readonly Color CursedTint = new(0.5f, 0.25f, 0.95f, 0.07f);
+        static readonly Color GroundGlowTint = new(0.75f, 0.4f, 1.5f, 0.5f);
+
         static readonly Dictionary<string, Action<Transform, EffectPlacement, string>> Builders = new()
         {
             ["Hearth"] = Hearth,
@@ -36,6 +45,10 @@ namespace Featherguard.EditorTools
             ["NavGhost"] = MapGhost,
             ["GroundMist"] = MapMist,
             ["Haze"] = Haze,
+            ["Wisp"] = Wisp,
+            ["CursedMist"] = CursedMist,
+            ["GroundGlow"] = GroundGlow,
+            ["Window"] = Window,
         };
 
         public static void Create(Transform parent, IEnumerable<EffectPlacement> effects, string materials)
@@ -201,10 +214,36 @@ namespace Featherguard.EditorTools
             Drift(place, EffectParts.Additive($"{materials}/GhostWisp.mat", EffectParts.Dot, GhostTint), Extent(effect), 4, effect.extent[0] * 0.2f);
         }
 
-        static void MapMist(Transform place, EffectPlacement effect, string materials)
+        static void MapMist(Transform place, EffectPlacement effect, string materials) =>
+            DriftingMist(place, Extent(effect), EffectParts.Blended($"{materials}/Mist.mat", EffectParts.Dot, MistTint));
+
+        static void CursedMist(Transform place, EffectPlacement effect, string materials) =>
+            DriftingMist(place, Extent(effect), EffectParts.Additive($"{materials}/CursedMist.mat", EffectParts.Dot, CursedTint));
+
+        static void Window(Transform place, EffectPlacement effect, string materials)
         {
-            var extent = Extent(effect);
-            var system = EffectParts.Emitter(place, "Mist", EffectParts.Blended($"{materials}/Mist.mat", EffectParts.Dot, MistTint));
+            Glow(place, $"{materials}/WindowGlow.mat", LanternTint, 3f * effect.size);
+            Glow(place, $"{materials}/WindowLight.mat", WindowTint, effect.size);
+        }
+
+        static void GroundGlow(Transform place, EffectPlacement effect, string materials) =>
+            EffectParts.GroundQuad(place, EffectParts.Additive($"{materials}/GroundGlow.mat", EffectParts.Dot, GroundGlowTint), new Vector2(effect.extent[0], effect.extent[2]));
+
+        static void Wisp(Transform place, EffectPlacement effect, string materials)
+        {
+            var flame = EffectParts.Flame($"{materials}/WispFlame.mat", CandleTowardsCamera);
+            flame.SetColor("_CoreColor", WispCore);
+            flame.SetColor("_MiddleColor", WispMiddle);
+            flame.SetColor("_EdgeColor", WispEdge);
+            flame.SetColor("_OutlineColor", WispOutline);
+            EffectParts.FlameQuad(place, flame, new Vector3(0f, -0.4f, 0f) * effect.size, new Vector2(0.55f, 0.95f) * effect.size);
+            Glow(place, $"{materials}/WispGlow.mat", WispGlowTint, 2.6f * effect.size);
+            Drift(place, EffectParts.Additive($"{materials}/Wisp.mat", EffectParts.Dot, WispTint), new Vector3(1.6f, 1.2f, 1.2f) * effect.size, 5, 0.12f * effect.size);
+        }
+
+        static void DriftingMist(Transform place, Vector3 extent, Material material)
+        {
+            var system = EffectParts.Emitter(place, "Mist", material);
             var main = system.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(14f, 20f);
             main.startSpeed = 0f;

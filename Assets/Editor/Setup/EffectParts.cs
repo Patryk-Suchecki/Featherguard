@@ -73,7 +73,7 @@ namespace Featherguard.EditorTools
 
         public static void FlameQuad(Transform root, Material material, Vector3 position, Vector2 size) => Quad(root, "Flame", material, position, size);
 
-        static void Quad(Transform root, string name, Material material, Vector3 position, Vector2 size)
+        static Transform Quad(Transform root, string name, Material material, Vector3 position, Vector2 size)
         {
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.DestroyImmediate(quad.GetComponent<Collider>());
@@ -85,6 +85,14 @@ namespace Featherguard.EditorTools
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            return quad.transform;
+        }
+
+        public static void GroundQuad(Transform root, Material material, Vector2 size)
+        {
+            var quad = Quad(root, "Ground Glow", material, Vector3.zero, size);
+            quad.localPosition = Vector3.zero;
+            quad.localRotation = Quaternion.Euler(90f, 0f, 0f);
         }
 
         public static void HazeQuad(Transform root, Material material, Vector2 size) => Quad(root, "Haze", material, Vector3.zero, size);
