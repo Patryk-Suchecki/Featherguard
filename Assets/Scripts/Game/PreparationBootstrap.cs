@@ -17,8 +17,8 @@ namespace Featherguard.Game
         [SerializeField] Transform[] heroSpots;
         [SerializeField] Transform[] enemySpots;
 
-        static readonly Vector3 Behind = new(-1.5f, 1.2f, -4f);
-        static readonly Vector3 DownTheRoad = new(2.5f, -0.8f, 4f);
+        static readonly Vector3 Behind = new(-2.1f, 1.2f, -3.5f);
+        static readonly Vector3 DownTheRoad = new(2.6f, -0.6f, 3.8f);
 
         WorldProgress world;
         HeroRoster roster;

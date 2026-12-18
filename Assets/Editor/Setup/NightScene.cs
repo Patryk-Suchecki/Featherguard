@@ -12,6 +12,8 @@ namespace Featherguard.EditorTools
         public static readonly Color WarmLight = new(1f, 0.62f, 0.3f);
         public static readonly Color SpiritLight = new(0.55f, 0.75f, 1f);
 
+        const float DefaultExposure = 0.45f;
+
         public static Light ConfigureLighting()
         {
             RenderSettings.skybox = null;
@@ -50,11 +52,33 @@ namespace Featherguard.EditorTools
             return camera;
         }
 
+        public static Camera CreateCamera(CameraPlacement placement, float farClip)
+        {
+            var position = SceneLayout.Point(placement.position);
+            var forward = SceneLayout.Point(placement.forward);
+            var camera = CreateCamera(position, position + forward, placement.fieldOfView);
+            camera.transform.rotation = Quaternion.LookRotation(forward, SceneLayout.Point(placement.up));
+            camera.farClipPlane = farClip;
+            camera.clearFlags = CameraClearFlags.Skybox;
+            return camera;
+        }
+
         public static void PostFX(string profilePath)
         {
             var volume = new GameObject("PostFX").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = CreatePostProfile(profilePath);
+        }
+
+        public static void Grade(string profilePath, float saturation, Color colorFilter, float exposure = DefaultExposure)
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
+            if (profile == null || !profile.TryGet<ColorAdjustments>(out var color)) return;
+            color.saturation.Override(saturation);
+            color.colorFilter.Override(colorFilter);
+            color.postExposure.Override(exposure);
+            EditorUtility.SetDirty(color);
+            EditorUtility.SetDirty(profile);
         }
 
         public static void Ground(Transform world, Material material, int tiles = 6, float tileSize = 8f)
@@ -143,7 +167,7 @@ namespace Featherguard.EditorTools
             var color = profile.Add<ColorAdjustments>(true);
             color.saturation.Override(-35f);
             color.contrast.Override(8f);
-            color.postExposure.Override(0.45f);
+            color.postExposure.Override(DefaultExposure);
             color.colorFilter.Override(new Color(0.88f, 0.92f, 1f));
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.4f);
