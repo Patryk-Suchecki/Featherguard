@@ -36,6 +36,14 @@ The backdrop is built from these models (#149). Each sheet is in `Art/Concepts/R
 
 The clearing ground with the field balk is shaped in the scene, not from a sheet.
 
+The game models are in `Assets/Art/Environment/RyeFields`, made by the rules for [environment models](../../ART_PIPELINE.md#environment-models). What is specific to this backdrop:
+
+- **Pieces:** one FBX per piece: `RyeClumpLarge`/`Medium`/`Small`, `RyeStook`, `RyeStookSickle`, `WattleFence`, `WattleFenceBroken`, `BoundaryStoneMarked`, `BoundaryStone`, `BoundaryStoneSmall`, `RoadsideCross`, `Scarecrow`, `CartWheel`, `Barn`, `PearTree`, `Crow`, `CrowCawing`, `CrowWings` and `TreeLine`. Not on the sheets: `RyeStand` (a 4 m strip of standing rye behind the balk), `GrassTuft`, a loose `Sickle`, and the scenery `RyeFieldsGround` (the clearing), `RyeFieldsFar` (the field to the horizon) and `RyeFieldsHills`.
+- **Atlases:** `RyeFieldsProps` for every prop, the tree line and the hills; `RyeFieldsGround` for the clearing and the far field. The ground gets no outline.
+- **Budget:** the whole backdrop, every instance counted, stays under 60,000 triangles, so the characters fit next to it.
+- **Layout:** `RyeFields.layout.json` places every instance in Unity coordinates around the battle's origin: `position`, `yaw`, `pitch` (only the leaning cart wheel uses it), `scale`, `outline` (false for the ground, the tree line and the hills) and `shimmer` (true for what wavers in the heat: the far field, the tree line and the hills). It also holds the battle camera the backdrop is composed for, the key light (`sun`: its direction and colour, and where the visible disc stands) and the `effects`.
+- **Effects, not models:** the hazy noon sun, a pale disc with a wide glow in the gap between the trees and the barn, fully inside the frame; `Haze`, the low haze that softens the far field and the horizon; and the heat shimmer. The key light still falls from above and in front, so the characters are not lit from behind.
+
 ## Enemy ideas
 
 Lands have no Laws: these fights differ by their enemies. The former Law becomes an idea for enemy and boss abilities here: the midday heat that hurts heroes without a Shield, for Lady Midday and the enemies of her fields. How they play comes with the land's enemy sheets.
