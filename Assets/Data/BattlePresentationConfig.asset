@@ -117,9 +117,10 @@ MonoBehaviour:
   afterVictory: 0.8
   timingPrompts: 1
   attackRingTime: 0.8
-  windupMin: 0.4
-  windupMax: 1.2
-  blockLead: 0.25
+  blockTime: 1
+  blockLead: 0.15
+  blockPerfectAt: 0.7
+  blockPerfectWindow: 0.1
   warriorBase: {r: 1, g: 0.82, b: 0.15, a: 1}
   defenderBase: {r: 0.3, g: 0.55, b: 1, a: 1}
   mageBase: {r: 0.68, g: 0.38, b: 1, a: 1}

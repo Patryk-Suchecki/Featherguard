@@ -26,7 +26,7 @@ namespace Featherguard.Game
 
         IEnumerator Start()
         {
-            Time.timeScale = 1f;
+            GameClock.Speed = 1f;
             feedback = gameObject.AddComponent<FeedbackHub>();
             feedback.Init(config.sounds, battleCamera, cameraShake, config.particleMaterial, config.feedback);
             Ui.Sprites = config.ui;
@@ -51,6 +51,7 @@ namespace Featherguard.Game
 
         void OnDestroy()
         {
+            GameClock.Speed = 1f;
             DebugTools.Track(null);
             toon?.Dispose();
         }
@@ -101,7 +102,6 @@ namespace Featherguard.Game
                 View = hud,
                 TimingCues = hud,
                 TimingInput = new PointerTimingInput(),
-                Random = UnityRandomSource.Shared,
                 Feedback = feedback,
                 Host = this,
                 UnitPicker = new PointerUnitPicker(battleCamera, config.presentation.tapTolerance),

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Feedback;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace Featherguard.Battle.Presentation
         readonly MonoBehaviour host;
         readonly UnitStage stage;
         readonly BattleEventRouter router;
+        DeliveryContext windup;
 
         public ActionPlayback(BattlePresentationConfig config, BattleVisuals visuals, IBattleView view, ICombatFeedback feedback, MonoBehaviour host, UnitStage stage, BattleEventRouter router)
         {
@@ -42,16 +44,44 @@ namespace Featherguard.Battle.Presentation
             router.OnInstant<Evaded>(ShowEvade);
         }
 
+        public IEnumerator WindUp(EnemyWindup e, IEnumerable<BattleUnit> targets)
+        {
+            var actor = stage.ViewOf(e.Actor);
+            var look = visuals.Abilities.Of(e.Ability);
+            if (actor == null || look.delivery == null) yield break;
+            if (e.Ability == e.Actor.Definition.special) yield return Announce(e.Ability);
+            windup = ContextOf(actor, e.Ability, look, targets);
+            yield return look.delivery.WindUp(windup, config.blockLead);
+        }
+
+        IEnumerator Announce(AbilityDefinition ability)
+        {
+            view.Callout(ability.displayName);
+            feedback.Play(SfxId.Rage);
+            yield return BattleEventRouter.Wait(config.specialWindup);
+        }
+
+        DeliveryContext ContextOf(UnitView actor, AbilityDefinition ability, AbilityVisuals look, IEnumerable<BattleUnit> targets) => new()
+        {
+            Actor = actor,
+            Targets = targets.Select(stage.ViewOf).Where(v => v != null).ToList(),
+            Ability = ability,
+            Visuals = look,
+            Feedback = feedback,
+            Host = host,
+        };
+
         IEnumerator Perform(ActionPerformed e)
         {
             var actor = stage.ViewOf(e.Actor);
             var ability = e.Ability;
             var look = visuals.Abilities.Of(ability);
-            if (e.Special)
+            var context = windup;
+            windup = null;
+            if (context == null || context.Actor != actor || context.Ability != ability)
             {
-                view.Callout(ability.displayName);
-                feedback.Play(SfxId.Rage);
-                yield return BattleEventRouter.Wait(config.specialWindup);
+                if (e.Special) yield return Announce(ability);
+                context = null;
             }
 
             var pending = e.Impacts.ToList();
@@ -72,16 +102,9 @@ namespace Featherguard.Battle.Presentation
 
             if (actor != null && look.delivery != null)
             {
-                yield return look.delivery.Deliver(new DeliveryContext
-                {
-                    Actor = actor,
-                    Targets = e.Targets.Select(stage.ViewOf).Where(v => v != null).ToList(),
-                    Ability = ability,
-                    Visuals = look,
-                    Feedback = feedback,
-                    Host = host,
-                    Impact = Land,
-                });
+                context ??= ContextOf(actor, ability, look, e.Targets);
+                context.Impact = Land;
+                yield return look.delivery.Deliver(context);
             }
             foreach (var impact in pending.ToList())
             {

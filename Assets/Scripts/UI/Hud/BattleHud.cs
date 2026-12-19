@@ -114,7 +114,6 @@ namespace Featherguard.UI
 
         public void ShowGesture(GestureSketch sketch) => timingCue.ShowGesture(sketch);
 
-        public void ShowBlockCue(Vector3 world) => timingCue.ShowBlockCue(world);
 
         public void HideTimingCue() => timingCue.Hide();
 
