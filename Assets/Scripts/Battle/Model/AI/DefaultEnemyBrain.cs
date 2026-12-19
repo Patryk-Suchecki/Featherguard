@@ -21,11 +21,11 @@ namespace Featherguard.Battle
             {
                 var special = definition.special;
                 if (special.TargetsAll) return new EnemyDecision(special, null);
-                var candidates = Targeting.Candidates(special, allies, opponents).ToList();
+                var candidates = Targeting.Candidates(enemy, special, allies, opponents).ToList();
                 if (candidates.Count > 0) return new EnemyDecision(special, special.TargetsEnemies ? ChooseVictim(enemy, special, candidates, opponents) : WeightedRandom.PickUniform(candidates, random));
             }
 
-            var support = definition.support;
+            var support = enemy.TauntedBy == null ? definition.support : null;
             if (support != null && support.Heals)
             {
                 var wounded = allies.Living.Where(a => a.HealthFraction < profile.healThreshold).OrderBy(a => a.HealthFraction).FirstOrDefault();
@@ -41,14 +41,14 @@ namespace Featherguard.Battle
             }
 
             var attack = definition.attack;
-            var targets = Targeting.Candidates(attack, allies, opponents).ToList();
+            var targets = Targeting.Candidates(enemy, attack, allies, opponents).ToList();
             if (targets.Count == 0) return new EnemyDecision(attack, null);
             return new EnemyDecision(attack, ChooseVictim(enemy, attack, targets, opponents));
         }
 
         BattleUnit ChooseVictim(BattleUnit enemy, AbilityDefinition ability, IReadOnlyList<BattleUnit> targets, Squad opponents)
         {
-            if (opponents.Taunting.Any())
+            if (Targeting.Forced(enemy, opponents).Count > 0)
                 return WeightedRandom.PickUniform(targets, random);
 
             var profile = enemy.Definition.ai;

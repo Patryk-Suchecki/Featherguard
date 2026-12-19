@@ -107,7 +107,7 @@ Every hero has its own gestures, and the stronger the action, the harder the ges
 | Freeze | +30% damage taken; a Frozen enemy also acts last in the enemy turn (on a hero only the damage part applies) |
 | Curse | −30% damage dealt (no hero or enemy applies it yet) |
 | Shield | absorbs damage up to its value |
-| Taunt | enemies must attack this character |
+| Taunt | the taunted enemy must attack the character who taunted it |
 | Stun | skips the turn |
 | Mark | +50 percentage points of critical hit chance; a critical hit deals ×1.5 damage |
 | Empower | +25% damage dealt |

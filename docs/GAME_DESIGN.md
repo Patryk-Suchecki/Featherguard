@@ -38,7 +38,7 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
 - **Ordered attack:** `OrderAttackEffect` makes the target use its own attack on a random enemy right after the action, also while Stunned and when it has already acted. A taunting enemy must be hit first. The attack gets the timing bonus of the order, but the +10 Rage for a Perfect counts once.
 - **Overflow healing:** a `HealEffect` with `overflowShield` turns healing beyond full health into Shield points for 2 turns.
 - **Block timing:** with `BattleSetup.AwaitBlocks` the enemy turn stops before each damaging enemy action (an `EnemyWindup` event) and `Block` resolves it: Good removes 30% and Perfect 60% of the damage for every hero hit, and Perfect adds +10 Rage once. Enemy actions without damage resolve at once. The game turns it on together with the temporary timing prompts.
-- **Taunt** only redirects single-target abilities; abilities that hit all enemies are unaffected.
+- **Taunt:** Wynn puts Taunted on the one enemy he hits (`AimAtSource`): in its next turn its single-target attacks must target him, and it attacks instead of healing or buffing its allies. The other enemies choose freely. It ends early if Wynn falls; the last hero to taunt an enemy wins. The Shieldbearer has the other kind, Taunt on itself (`ForceTargeting`): every hero must target it. Neither affects abilities that hit all enemies, so a taunted boss still uses those.
 - **Waves:** an encounter can have several waves. When the last enemy of a wave falls, the next wave enters and a new player turn starts.
 - **Enemy slots:** the enemy side has 5 slots (`BattleRules.enemySlotCount`), filled front to back; the first one stands closest to the heroes. An enemy takes `UnitDefinition.slotSize` neighbouring slots (1 for every enemy so far) and stands in the middle of them. An enemy that does not fit is left out of the wave. A summoned enemy needs enough neighbouring slots with no living enemy in them, or it does not appear.
 - **Enemy AI:**
@@ -46,14 +46,14 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
   - uses its special on its first turn and then every N turns (Chieftain: N = 3);
   - heals the most wounded ally below 60% HP (75% chance) or buffs an ally that lacks the buff (45% chance);
   - otherwise attacks, preferring wounded heroes and heroes it can finish;
-  - must attack a taunting hero.
+  - must attack the hero who taunted it, and does not help its allies while Taunted.
 
 ### Heroes
 
 | Hero | HP | Attack | Support | Special (full rage) |
 |---|---|---|---|---|
 | Egon | 140 | Sword Cut – melee, 30 dmg; perfect: Bleed (5/turn, 3 turns) | War Shout – Empower on the party for 2 turns; perfect: 3 turns | Hero's Blow – melee, 85 dmg, heavy; perfect: Stun |
-| Wynn | 165 | Thorn Lash – melee, 16 dmg + Taunt on self; perfect: Weaken | Thorn Guard – Thorns (8) on an ally for 2 turns; perfect: Shield (20) | Bramble Wall – Thorns (20) on the party for 2 turns; perfect: 3 turns |
+| Wynn | 165 | Thorn Lash – melee, 16 dmg + Taunted on the target for 1 turn; perfect: Weaken | Thorn Guard – Thorns (8) on an ally for 2 turns; perfect: Shield (20) | Bramble Wall – Thorns (20) on the party for 2 turns; perfect: 3 turns |
 | Healer | 110 | Amber Spark – magic bolt, 14 dmg; perfect: Mark | Oak Blessing – heal 40, overflow becomes Shield; perfect: cleanse | Grace of the Oak – heal 45 and cleanse the party; perfect: party Shield (25) |
 | Reina | 100 | Chain Lightning – 22 dmg, jumps to every other enemy at 60% each jump; perfect: 50% Stun | Call of Thunder – an ally or herself attacks a random enemy at once and keeps its own action; her timing counts for that attack | Perun's Storm – all enemies, 50 dmg; perfect: Stun all |
 | Berserker | 125 | Reckless Axe – melee, 26 dmg, up to +100% as his health falls (the bonus grows with the share of health lost); perfect: Bleed (5/turn, 2 turns) | Blood Oath – costs him 15% of max health (never the last point), Blood Oath (+50% damage) on an ally or himself for 2 turns; perfect: 3 turns | Blood Feast – melee, 75 dmg, heals him for half the damage dealt, heavy; perfect: Weaken |
@@ -115,6 +115,7 @@ Each encounter also scales enemy HP and damage, as listed in the Encounters sect
 | Stun | Skips the turn (harmful) |
 | Weaken | −30% damage (harmful) |
 | Taunt | Opponents' single-target abilities must target this unit |
+| Taunted | The owner's single-target attacks must target the unit that applied it (harmful) |
 | Bleed | Takes the potency as damage at the start of the owner's turn (harmful) |
 | Burn | The same, potency × stacks, up to 5 stacks (harmful) |
 | Freeze | +30% damage taken; an enemy acts last (harmful) |

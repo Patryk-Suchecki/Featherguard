@@ -95,6 +95,9 @@ Modifiers of the same stat add up; there is no cap except that a multiplier neve
 ## 4. Edge cases
 
 - **Taunt and Stun together:** a stunned unit still forces targeting; Taunt does not need the owner to act.
+- **Taunted by a unit that falls:** the owner chooses its targets freely again.
+- **Taunted by two units:** the last one wins.
+- **Taunted and an ability that hits everyone:** it is used as usual.
 - **Several taunting units:** the attacker may pick any of them, as today.
 - **Stun during the owner's own turn** (from an ally or itself): it is fresh, so it does not run out at the end of that turn and the owner still skips its next turn.
 - **Freeze on a hero:** only the damage taken part matters; heroes act in the order the player chooses.
@@ -139,6 +142,7 @@ Values live in the status assets (`StatusDefinition`) and in each ability's `Sta
 | Curse | damage −30% | yes | Refresh | 2 turns |
 | Shield | absorb damage | no | Refresh | 2 turns, 30 base points |
 | Taunt | force targeting | no | Refresh | 1 turn |
+| Taunted | aim at source: single-target attacks must target the unit that applied it | yes | Refresh | 1 turn |
 | Stun | skip turn | yes | Refresh | 1 turn |
 | Mark | crit chance against the owner +50 points (`CritChanceTaken`), consumed by a critical hit | yes | Refresh | 2 turns or the first crit |
 | Empower | damage +25% | no | Refresh | 1 turn |

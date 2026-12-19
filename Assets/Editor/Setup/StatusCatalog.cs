@@ -59,6 +59,7 @@ namespace Featherguard.EditorTools
             Add("Oath", "Blood Oath", "Sworn in blood!", new Color(0.7f, 0.08f, 0.1f), "Empower", false, Modify(StatType.Damage, multiply: 0.5f));
             Add("Shadow", "Shadow", "In shadow", new Color(0.35f, 0.25f, 0.5f), "Defense", false, new Evade(), new Retaliate());
             Add("IronWall", "Iron Wall", "Iron Wall!", new Color(0.6f, 0.68f, 0.8f), "Shield", false, new AbsorbDamage(), new ShatterBack { damage = 20 });
+            Add("Taunted", "Taunted", "Taunted!", new Color(1f, 0.45f, 0.3f), "Taunt", true, new AimAtSource());
             return (statuses, visuals.ToArray());
         }
     }

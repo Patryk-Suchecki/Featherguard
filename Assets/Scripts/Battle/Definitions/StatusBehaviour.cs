@@ -11,6 +11,7 @@ namespace Featherguard.Battle
         public virtual bool DealsDamageOverTime => false;
         public virtual bool SkipsTurn => false;
         public virtual bool ForcesTargeting => false;
+        public virtual bool AimsAtSource => false;
         public virtual bool AbsorbsDamage => false;
         public virtual bool ActsLast => false;
         public virtual bool ConsumedOnAttack => false;
@@ -84,6 +85,12 @@ namespace Featherguard.Battle
     public sealed class ForceTargeting : StatusBehaviour
     {
         public override bool ForcesTargeting => true;
+    }
+
+    [Serializable]
+    public sealed class AimAtSource : StatusBehaviour
+    {
+        public override bool AimsAtSource => true;
     }
 
     [Serializable]

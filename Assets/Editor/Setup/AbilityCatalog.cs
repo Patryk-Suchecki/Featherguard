@@ -84,7 +84,7 @@ namespace Featherguard.EditorTools
 
                 Add("ThornWardenAttack", "Thorn Lash", AbilityTarget.Enemy, Melee, "Attack", thorn, SfxId.Slash, SfxId.Hit,
                     gesture: new RingGesture { closeTime = 0.8f },
-                    effects: new[] { Damage(16), Status("Taunt", onSelf: true), Status("Weaken", perfect: true) });
+                    effects: new[] { Damage(16), Status("Taunted"), Status("Weaken", perfect: true) });
                 Add("ThornWardenSupport", "Thorn Guard", AbilityTarget.Ally, Instant, "Cast", thorn, SfxId.None, SfxId.Shield,
                     gesture: new TraceGesture { shape = GestureShape.Thorns, size = 300f, timeLimit = 2.2f, tolerance = 55f }, alwaysTimed: true,
                     effects: new[] { Status("Thorns", 2, 8), Status("Shield", potency: 20, perfect: true) });

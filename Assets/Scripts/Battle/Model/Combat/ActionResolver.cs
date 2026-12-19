@@ -19,7 +19,7 @@ namespace Featherguard.Battle
         {
             var attack = unit.Definition.attack;
             if (!unit.IsAlive || attack == null) return;
-            var targets = Targeting.Candidates(attack, state.AlliesOf(unit), state.OpponentsOf(unit)).ToList();
+            var targets = Targeting.Candidates(unit, attack, state.AlliesOf(unit), state.OpponentsOf(unit)).ToList();
             if (targets.Count > 0)
                 Perform(unit, attack, targets[state.Random.Range(0, targets.Count)], timing, false);
         }

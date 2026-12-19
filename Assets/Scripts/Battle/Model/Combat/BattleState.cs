@@ -132,7 +132,7 @@ namespace Featherguard.Battle
             int extra = actor.Traits.Sum(t => t.ExtraTurns(application.status));
             if (extra > 0) application = application.Longer(extra);
             int points = application.status.AbsorbsDamage ? (int)Math.Round(application.potency * actor.Stat(StatType.Healing) * timing.SupportMultiplier(Rules)) : 0;
-            target.Statuses.Apply(application, target.Team == actor.Team, actor.Team, points);
+            target.Statuses.Apply(application, target.Team == actor.Team, actor.Team, points, actor);
             Log.Emit(new StatusApplied { Target = target, Status = application.status });
         }
 
@@ -202,7 +202,7 @@ namespace Featherguard.Battle
             foreach (var application in holder.Statuses.RetaliationStatuses)
             {
                 if (!attacker.IsAlive || application.status == null || attacker.Statuses.Blocks(application.status) || Random.Value > application.chance || Resists(attacker, application.status)) continue;
-                attacker.Statuses.Apply(application, true, holder.Team);
+                attacker.Statuses.Apply(application, true, holder.Team, sourceUnit: holder);
                 Log.Emit(new StatusApplied { Target = attacker, Status = application.status });
             }
             KillIfDead(attacker);
@@ -244,7 +244,7 @@ namespace Featherguard.Battle
         {
             if (actor.Team == target.Team || !target.IsAlive) return;
             foreach (var trait in target.Traits)
-                trait.OnHitTaken(this, target);
+                trait.OnHitTaken(this, target, actor);
             if (!actor.IsAlive || ability == null || ability != actor.Definition.attack) return;
             foreach (var trait in actor.Traits)
                 trait.OnAttackHit(this, actor, target);

@@ -31,11 +31,11 @@ MonoBehaviour:
       type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
       data:
         application:
-          status: {fileID: 11400000, guid: 45bed00f2f72ae340bc483bee4306c12, type: 2}
+          status: {fileID: 11400000, guid: 37dcf129ebba3b944a02fdf5a3595b5a, type: 2}
           turns: 1
           potency: 0
           chance: 1
-          onSelf: 1
+          onSelf: 0
           condition: 0
     - rid: 2988852411375026195
       type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}

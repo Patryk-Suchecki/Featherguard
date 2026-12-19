@@ -36,5 +36,5 @@ MonoBehaviour:
     - rid: 9156028128672350224
       type: {class: LongerStatusTrait, ns: Featherguard.Battle, asm: Featherguard.Battle}
       data:
-        status: {fileID: 11400000, guid: 45bed00f2f72ae340bc483bee4306c12, type: 2}
+        status: {fileID: 11400000, guid: 37dcf129ebba3b944a02fdf5a3595b5a, type: 2}
         turns: 1
