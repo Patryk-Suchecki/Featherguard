@@ -10,9 +10,11 @@ namespace Featherguard.Battle
 
         public void Execute(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen, ActionTiming timing = default)
         {
+            state.InRageAction = actor.Team == Team.Heroes && ability == actor.Definition.special;
             Perform(actor, ability, chosen, timing, true);
             while (state.TryTakeOrder(out var order))
                 AttackRandom(order.Unit, order.Timing);
+            state.InRageAction = false;
         }
 
         void AttackRandom(BattleUnit unit, ActionTiming timing)
