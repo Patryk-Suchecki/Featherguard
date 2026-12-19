@@ -9,12 +9,14 @@ namespace Featherguard.UI
     {
         static readonly Color EnemyFill = new(0.92f, 0.32f, 0.26f);
         static readonly Color HeroFill = new(0.35f, 0.85f, 0.4f);
+        static readonly Color ChargeColor = new(1f, 0.72f, 0.2f);
 
         UnitView unit;
         Camera view;
         RectTransform rect;
         RectTransform fill;
         Text health;
+        Text charge;
         RectTransform statusRow;
         VisualsLibrary<StatusDefinition, StatusVisuals> statusVisuals;
         CanvasGroup group;
@@ -39,6 +41,8 @@ namespace Featherguard.UI
             background.anchoredPosition = Vector2.zero;
             bar.health = Ui.Label(Ui.Stretch("Health", background), "", 22, TextAnchor.MiddleCenter, Color.white);
             bar.statusRow = Ui.Rect("Status", rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 68f), new Vector2(220f, 52f));
+
+            bar.charge = Ui.Label(Ui.Rect("Charge", rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(260f, 34f)), "", 28, TextAnchor.LowerCenter, ChargeColor);
 
             unit.Changed += bar.Refresh;
             bar.Refresh();
@@ -67,6 +71,8 @@ namespace Featherguard.UI
             Ui.SetFill(fill, unit.HealthFraction);
             health.text = $"{unit.Health}/{unit.MaxHealth}";
             StatusIconRow.Build(statusRow, unit.Statuses, statusVisuals, 50f, true);
+            charge.text = unit.StrikesIn > 0 ? $"Strikes in {unit.StrikesIn}" : "";
+            charge.rectTransform.anchoredPosition = new Vector2(0f, unit.Statuses.Count > 0 ? 124f : 64f);
         }
     }
 }

@@ -20,6 +20,8 @@ namespace Featherguard.EditorTools
             var c = u["Chieftain"];
             var p = u["Spitter"];
             var t = u["Guard"];
+            var w = u["Wolf"];
+            var k = u["Klobuk"];
 
             void Add(string id, string name, float health, float damage, int gold, bool boss, params UnitDefinition[][] waves) =>
                 seeder.Seed<EncounterDefinition>($"{ContentPaths.Encounters}/{id}.asset", e =>
@@ -29,7 +31,7 @@ namespace Featherguard.EditorTools
                     e.enemyDamage = damage;
                     e.goldReward = gold;
                     e.boss = boss;
-                    e.waves = waves.Select(w => new EncounterDefinition.Wave { enemies = w }).ToArray();
+                    e.waves = waves.Select(wave => new EncounterDefinition.Wave { enemies = wave }).ToArray();
                 });
 
             Add("Battle01", "Forest Edge", 1f, 1f, 10, false, new[] { g, g });
@@ -41,6 +43,7 @@ namespace Featherguard.EditorTools
             Add("Battle07", "Stone Ford", 1.2f, 1.1f, 22, false, new[] { b, t, b }, new[] { s, p });
             Add("Battle08", "Lizard Camp", 1.3f, 1.15f, 25, false, new[] { t, s, b }, new[] { p, b, g });
             Add("Battle09", "Chieftain", 1.3f, 1.15f, 40, true, new[] { g, t, g }, new[] { p, c, s });
+            Add("Story01", "The Stolen Grain", 1f, 1f, 10, false, new[] { w, w, w }, new[] { k });
         }
 
         static void TestEncounters(Seeder seeder, IReadOnlyDictionary<string, UnitDefinition> u)

@@ -58,6 +58,12 @@ namespace Featherguard.Battle
                 actionsLeft--;
                 acting.ActionsLeftThisTurn = actionsLeft;
                 var decision = brain.Decide(acting, state);
+                if (decision.Ability.chargeTurns > 0 && !acting.FinishCharging(decision.Ability))
+                {
+                    log.Emit(new Charging { Unit = acting, Ability = decision.Ability, StrikesIn = acting.StrikesIn });
+                    actionsLeft = 0;
+                    continue;
+                }
                 bool hasTarget = decision.Ability.TargetsAll || decision.Target != null;
                 if (awaitBlocks && decision.Ability.IsDamaging && hasTarget)
                 {

@@ -46,6 +46,13 @@ namespace Featherguard.Battle
         public BattleUnit Target;
     }
 
+    public sealed class Charging : BattleEvent
+    {
+        public BattleUnit Unit;
+        public AbilityDefinition Ability;
+        public int StrikesIn;
+    }
+
     public sealed class ActionPerformed : BattleEvent
     {
         public BattleUnit Actor;

@@ -36,6 +36,7 @@ namespace Featherguard.Battle.Presentation
         public float statusTickInterval = 0.35f;
         public float stunnedInterval = 0.25f;
         public float enrageHold = 0.9f;
+        public float chargeHold = 1.1f;
         public float endDelay = 0.6f;
         [Tooltip("Seconds between a won battle and the rewards.")]
         [Min(0f)] public float afterVictory = 0.8f;

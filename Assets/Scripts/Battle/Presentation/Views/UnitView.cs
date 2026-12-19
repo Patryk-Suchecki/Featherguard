@@ -15,6 +15,7 @@ namespace Featherguard.Battle.Presentation
         public int Health => State.Health;
         public int MaxHealth => State.MaxHealth;
         public float HealthFraction => State.HealthFraction;
+        public int StrikesIn => State.StrikesIn;
         public IReadOnlyList<StatusSnapshot> Statuses => State.Statuses;
         public UnitAnimator Animator { get; private set; }
         public HitReaction Reaction { get; private set; }
