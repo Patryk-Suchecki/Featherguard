@@ -44,8 +44,8 @@ namespace Featherguard.EditorTools
                 }));
             }
 
-            Add("Warrior", "Fighter", Team.Heroes, 140, 1.4f, 1f, "WarriorAttack", "WarriorSupport", "WarriorSpecial", model: "Knight", heroClass: HeroClass.Warrior);
-            Add("ThornWarden", "Thorn Warden", Team.Heroes, 165, 1.4f, 1.15f, "ThornWardenAttack", "ThornWardenSupport", "ThornWardenSpecial", model: "Knight", heroClass: HeroClass.Defender);
+            Add("Warrior", "Egon", Team.Heroes, 140, 1.4f, 1f, "WarriorAttack", "WarriorSupport", "WarriorSpecial", model: "Knight", heroClass: HeroClass.Warrior);
+            Add("ThornWarden", "Wynn", Team.Heroes, 165, 1.4f, 1.15f, "ThornWardenAttack", "ThornWardenSupport", "ThornWardenSpecial", model: "Knight", heroClass: HeroClass.Defender);
             Add("Healer", "Healer", Team.Heroes, 110, 1.4f, 1f, "HealerAttack", "HealerSupport", "HealerSpecial", model: "Owl", heroClass: HeroClass.Support);
             Add("Thundercaller", "Reina", Team.Heroes, 100, 1.4f, 1f, "ThundercallerAttack", "ThundercallerSupport", "ThundercallerSpecial", model: "Archer", heroClass: HeroClass.Mage);
             Add("Berserker", "Berserker", Team.Heroes, 125, 1.4f, 1.1f, "BerserkerAttack", "BerserkerSupport", "BerserkerSpecial", model: "Knight", heroClass: HeroClass.Warrior);
