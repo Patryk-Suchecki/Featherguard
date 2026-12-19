@@ -12,7 +12,7 @@ namespace Featherguard.Battle
         public virtual IEnumerable<StatModifier> Modifiers => Array.Empty<StatModifier>();
         public virtual void OnBattleStart(BattleState state, BattleUnit owner) { }
         public virtual void OnAttackHit(BattleState state, BattleUnit owner, BattleUnit target) { }
-        public virtual void OnHitTaken(BattleState state, BattleUnit owner) { }
+        public virtual void OnHitTaken(BattleState state, BattleUnit owner, BattleUnit attacker) { }
         public virtual void OnHeal(BattleState state, BattleUnit owner, BattleUnit target, int overflow) { }
         public virtual void OnAllyFallen(BattleState state, BattleUnit owner, BattleUnit ally) { }
         public virtual int ExtraTurns(StatusDefinition status) => 0;
@@ -78,11 +78,11 @@ namespace Featherguard.Battle
         [Tooltip("Shield points as a part of max health.")]
         [Range(0f, 1f)] public float fraction = 0.05f;
 
-        public override string Summary => $"a hit taken under Taunt gives a {shield.displayName} of {Percent(fraction)} of max health";
+        public override string Summary => $"a hit from an enemy taunted by the wearer gives a {shield.displayName} of {Percent(fraction)} of max health";
 
-        public override void OnHitTaken(BattleState state, BattleUnit owner)
+        public override void OnHitTaken(BattleState state, BattleUnit owner, BattleUnit attacker)
         {
-            if (owner.ForcesTargeting)
+            if (attacker.TauntedBy == owner)
                 state.GrantShield(owner.Team, owner, shield, 1, (int)Math.Round(owner.MaxHealth * fraction));
         }
     }

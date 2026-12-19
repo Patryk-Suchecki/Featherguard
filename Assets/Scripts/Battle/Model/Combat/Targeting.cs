@@ -5,20 +5,29 @@ namespace Featherguard.Battle
 {
     public static class Targeting
     {
-        public static IEnumerable<BattleUnit> Candidates(AbilityDefinition ability, Squad allies, Squad opponents)
+        public static List<BattleUnit> Forced(BattleUnit actor, Squad opponents)
+        {
+            var taunter = actor.TauntedBy;
+            return taunter != null && taunter.Team == opponents.Team ? new List<BattleUnit> { taunter } : opponents.Taunting.ToList();
+        }
+
+        public static IEnumerable<BattleUnit> Candidates(BattleUnit actor, AbilityDefinition ability, Squad allies, Squad opponents)
         {
             if (!ability.TargetsEnemies) return allies.Living;
             if (ability.TargetsAll) return opponents.Living;
-            var taunting = opponents.Taunting.ToList();
-            return taunting.Count > 0 ? taunting : opponents.Living;
+            var forced = Forced(actor, opponents);
+            return forced.Count > 0 ? forced : opponents.Living;
         }
 
-        public static bool IsValid(AbilityDefinition ability, BattleUnit target, Squad allies, Squad opponents) =>
-            target != null && target.IsAlive && Candidates(ability, allies, opponents).Contains(target);
+        public static bool IsValid(BattleUnit actor, AbilityDefinition ability, BattleUnit target, Squad allies, Squad opponents) =>
+            target != null && target.IsAlive && Candidates(actor, ability, allies, opponents).Contains(target);
 
-        public static bool IsBlockedByTaunt(AbilityDefinition ability, BattleUnit target, Squad opponents) =>
-            ability.TargetsEnemies && !ability.TargetsAll && target != null && target.IsAlive && target.Team == opponents.Team
-            && opponents.Taunting.Any() && !target.ForcesTargeting;
+        public static bool IsBlockedByTaunt(BattleUnit actor, AbilityDefinition ability, BattleUnit target, Squad opponents)
+        {
+            if (!ability.TargetsEnemies || ability.TargetsAll || target == null || !target.IsAlive || target.Team != opponents.Team) return false;
+            var forced = Forced(actor, opponents);
+            return forced.Count > 0 && !forced.Contains(target);
+        }
 
         public static List<BattleUnit> Resolve(AbilityDefinition ability, BattleUnit chosen, Squad allies, Squad opponents)
         {

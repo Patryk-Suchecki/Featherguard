@@ -84,6 +84,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fa91cbb004b28f649bddf25cb31f122b, type: 2}
   - {fileID: 11400000, guid: 69e38623b56637044ba98ca1f83f4eb5, type: 2}
   - {fileID: 11400000, guid: 4b94380c701b7164bb236ddc541c3a6c, type: 2}
+  - {fileID: 11400000, guid: 7f9f3a8f42b0f3c4ea6b25ebc4577601, type: 2}
   heroSlots:
   - {x: -2.3, y: 0, z: 0.45}
   - {x: -3.7, y: 0, z: -0.55}

@@ -26,6 +26,7 @@ namespace Featherguard.Battle
         public bool DealsDamageOverTime => Any(b => b.DealsDamageOverTime);
         public bool SkipsTurn => Any(b => b.SkipsTurn);
         public bool ForcesTargeting => Any(b => b.ForcesTargeting);
+        public bool AimsAtSource => Any(b => b.AimsAtSource);
         public bool AbsorbsDamage => Any(b => b.AbsorbsDamage);
         public bool ActsLast => Any(b => b.ActsLast);
         public bool ConsumedOnAttack => Any(b => b.ConsumedOnAttack);

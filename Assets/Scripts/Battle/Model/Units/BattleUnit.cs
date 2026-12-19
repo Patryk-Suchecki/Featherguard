@@ -38,6 +38,7 @@ namespace Featherguard.Battle
         public IReadOnlyList<ActiveStatus> ActiveStatuses => Statuses.All;
         public bool SkipsTurn => Statuses.Any(s => s.SkipsTurn);
         public bool ForcesTargeting => Statuses.Any(s => s.ForcesTargeting);
+        public BattleUnit TauntedBy => Statuses.All.Where(s => s.Definition.AimsAtSource).Select(s => s.SourceUnit).FirstOrDefault(u => u != null && u.IsAlive);
         public bool ActsLast => Statuses.Any(s => s.ActsLast);
         public bool CanAct => IsAlive && !HasActed;
 
