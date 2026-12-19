@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f4eb1e727738c647911acd0f388a217, type: 3}
   m_Name: Story01
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.EncounterDefinition
-  displayName: The Stolen Grain
+  displayName: Wolves in the Rye
   boss: 0
   enemyHealth: 1
   enemyDamage: 1
@@ -22,5 +22,5 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f5822b208f32912448ef4b27f430c414, type: 2}
     - {fileID: 11400000, guid: f5822b208f32912448ef4b27f430c414, type: 2}
     - {fileID: 11400000, guid: f5822b208f32912448ef4b27f430c414, type: 2}
-  - enemies:
-    - {fileID: 11400000, guid: 95d8bdc490a4657419f28e701b67c889, type: 2}
+    - {fileID: 11400000, guid: f5822b208f32912448ef4b27f430c414, type: 2}
+    - {fileID: 11400000, guid: f5822b208f32912448ef4b27f430c414, type: 2}

@@ -1,9 +1,3 @@
-
-Story missions get their own encounters one by one; an encounter named like the mission (`Story01`) replaces its placeholder:
-
-| Mission | Name | Waves | Enemy HP × / dmg × | Gold |
-|---|---|---|---|---|
-| 1 | The Stolen Grain | Wolf, Wolf, Wolf → Kłobuk | 1.0 / 1.0 | 10 |
 # Featherguard – Game Design
 
 Source of truth for what is in the game **now**. The agreed target design is [`GDD.md`](GDD.md). The numbers come from the data assets in `Assets/Data` (seeded by `Assets/Editor/Setup/*Catalog.cs`). Whenever a PR changes content or rules, update this file in the same PR.
@@ -104,7 +98,7 @@ Each encounter also scales enemy HP and damage, as listed in the Encounters sect
 
 **Wolf (the first story mission, test encounters and the map's Elite fights):** the Bies' pack and the first hand-made quadruped. 140 HP. Bite – melee 14. On the first turn and every 3rd turn after, one Wolf uses Pack Howl (Empower on all its allies, the Bies included) instead of the Bite; the Wolves share its wait (`EnemyAiProfile.sharedSpecial`), so the others keep biting. Placeholders until Sic the Pack and the enemy archetypes exist. The `BiesPack` encounter puts the Bies in the middle slot with a Wolf on each side (wave order Wolf, Bies, Wolf); pick it the same way as `BiesTest`.
 
-**Kłobuk (the first story mission):** a huge, bedraggled black hen that steals grain. 800 HP, takes two enemy slots. It spends 3 turns charging and on the 4th uses Grain Thresher – melee 150, heavy – on one hero, then starts charging again. It picks its target when it starts charging and keeps it. Each charging turn shows a callout, its bar says who it strikes and when ("Strikes Reina in 2"), and the target carries a skull with the same countdown. A Taunt moves the aim to the taunter; when the Taunt wears off the aim goes back to the first target, so only a Taunt in the last turn before the strike moves the hit. If the target falls first, it picks another at once. The hit can be blocked like any other. Stun holds the countdown for a turn and does not reset it. Charging is a rule of the ability (`AbilityDefinition.chargeTurns`), so any enemy ability can use it; a charging turn takes all the enemy's actions. The model is a placeholder and the numbers are a first guess.
+**Kłobuk (the second story mission):** a huge, bedraggled black hen that steals grain. 800 HP, takes two enemy slots. It spends 3 turns charging and on the 4th uses Grain Thresher – melee 150, heavy – on one hero, then starts charging again. It picks its target when it starts charging and keeps it. Each charging turn shows a callout, its bar says who it strikes and when ("Strikes Reina in 2"), and the target carries a skull with the same countdown. A Taunt moves the aim to the taunter; when the Taunt wears off the aim goes back to the first target, so only a Taunt in the last turn before the strike moves the hit. If the target falls first, it picks another at once. The hit can be blocked like any other. Stun holds the countdown for a turn and does not reset it. Charging is a rule of the ability (`AbilityDefinition.chargeTurns`), so any enemy ability can use it; a charging turn takes all the enemy's actions. The model is a placeholder and the numbers are a first guess.
 
 ### Boss: Chieftain
 
@@ -152,6 +146,13 @@ Nine encounters (`Assets/Data/Encounters`, seeded by `EncounterCatalog`) are pla
 | 7 | Stone Ford | Brute, Shieldbearer, Brute → Shaman, Spitter | 1.2 / 1.1 | 22 |
 | 8 | Lizard Camp | Shieldbearer, Shaman, Brute → Spitter, Brute, Thug | 1.3 / 1.15 | 25 |
 | 9 | Chieftain (boss) | Thug, Shieldbearer, Thug → Spitter, Chieftain, Shaman | 1.3 / 1.15 | 40 |
+
+Story missions get their own encounters one by one; an encounter named like the mission (`Story01`) replaces its placeholder:
+
+| Mission | Name | Waves | Enemy HP × / dmg × | Gold |
+|---|---|---|---|---|
+| 1 | Wolves in the Rye | Wolf, Wolf, Wolf, Wolf, Wolf | 1.0 / 1.0 | 10 |
+| 2 | The Stolen Grain | Wolf, Wolf, Wolf → Kłobuk | 1.0 / 1.0 | 10 |
 
 ## Game flow
 
