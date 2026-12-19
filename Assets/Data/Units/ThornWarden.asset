@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e08598dafcf7395468855c9b59db31d1, type: 3}
   m_Name: ThornWarden
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.UnitDefinition
-  displayName: Thorn Warden
+  displayName: Wynn
   team: 0
   heroClass: 2
   maxHealth: 165
