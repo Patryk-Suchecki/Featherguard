@@ -8,6 +8,7 @@ namespace Featherguard.Meta
     {
         public List<string> heroes = new();
         public List<string> party = new();
+        public List<string> buildings = new();
         public WorldSave world = new();
         public List<ItemCount> materials = new();
         public List<ItemCount> potions = new();
