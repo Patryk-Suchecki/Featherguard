@@ -17,6 +17,9 @@ namespace Featherguard.Game
         [SerializeField] GameConfig config;
         [SerializeField] Camera battleCamera;
         [SerializeField] CameraShake cameraShake;
+        [Tooltip("Shown in lands without a backdrop of their own.")]
+        [SerializeField] GameObject defaultBackdrop;
+        [SerializeField] BattleBackdrop[] landBackdrops = new BattleBackdrop[0];
 
         FeedbackHub feedback;
         BattleHud hud;
@@ -59,6 +62,7 @@ namespace Featherguard.Game
         {
             var flow = new ActivityFlow(hud, world, activity, config.presentation.afterVictory, SavedGame.Storage(config), config.materials, UnityRandomSource.Shared, SavedGame.Recipes(config));
             hud.Init(battleCamera, visuals, flow.Abandon, () => true);
+            ShowBackdrop(activity.land);
             var setup = testEncounter != null ? ActivityBattle.CreateSetup(testEncounter, Party()) : ActivityBattle.CreateSetup(activity, Party());
             setup.Potions = SavedGame.Loadout(config).Picked.Select(p => new BattlePotion(p.Potion, p.Count)).ToList();
             StartBattle(setup);
@@ -76,6 +80,14 @@ namespace Featherguard.Game
                 ActivityResultScreen.ShowVictory(hud, encounter.displayName, "Test encounter", null, null, () => Load(GameScenes.WorldMap));
             else
                 ActivityResultScreen.ShowDefeat(hud, encounter.displayName, "test", () => Load(GameScenes.Battle), () => Load(GameScenes.WorldMap));
+        }
+
+        void ShowBackdrop(LandDefinition land)
+        {
+            var backdrop = landBackdrops.FirstOrDefault(b => b.Land == land);
+            if (backdrop == null) return;
+            defaultBackdrop.SetActive(false);
+            Instantiate(backdrop).Show(battleCamera);
         }
 
         IReadOnlyList<UnitDefinition> Party()

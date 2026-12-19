@@ -35,6 +35,7 @@ namespace Featherguard.EditorTools
             ["MarshWisps"] = MapWisps,
             ["NavGhost"] = MapGhost,
             ["GroundMist"] = MapMist,
+            ["Haze"] = Haze,
         };
 
         public static void Create(Transform parent, IEnumerable<EffectPlacement> effects, string materials)
@@ -222,6 +223,9 @@ namespace Featherguard.EditorTools
             velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
             EffectParts.Fade(system, 0.3f, 0.6f);
         }
+
+        static void Haze(Transform place, EffectPlacement effect, string materials) =>
+            EffectParts.HazeQuad(place, EffectParts.Asset($"{materials}/Haze.mat", Shader.Find(EffectParts.HazeShader)), new Vector2(effect.extent[0], effect.extent[1]));
 
         static Vector3 Extent(EffectPlacement effect) => SceneLayout.Point(effect.extent);
 
