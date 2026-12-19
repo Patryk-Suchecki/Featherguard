@@ -35,6 +35,7 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
 - **Attack timing:** an attack can carry a timing result. Good gives +25% damage and Perfect +50% damage on every hit plus +10 Rage once for the action (`BattleRules`); Miss is normal damage. Support, healing and the Rage action ignore it unless the ability is `alwaysTimed`; then Good adds +20% and Perfect +40% to its healing and Shield points, and its damage gets the attack bonus. Effects wrapped in `PerfectTimingEffect` (or status applications with `PerfectTiming`) only happen on a perfect result. A gesture asks for the timing (see Presentation) until #19 brings the final battle screen.
 - **Retaliation:** a status with `Retaliate` (Thorns, Sparks) returns its potency as damage to every opponent hit that lands on its owner, and can put a status on the attacker (Sparks: 30% Stun). An attacker killed this way stops its remaining hits.
 - **Chain damage:** `ChainDamageEffect` hits the target, then every other enemy in slot order, each jump keeping 60% of the previous hit.
+- **Ordered attack:** `OrderAttackEffect` makes the target use its own attack on a random enemy right after the action, also while Stunned and when it has already acted. A taunting enemy must be hit first. The attack gets the timing bonus of the order, but the +10 Rage for a Perfect counts once.
 - **Overflow healing:** a `HealEffect` with `overflowShield` turns healing beyond full health into Shield points for 2 turns.
 - **Block timing:** with `BattleSetup.AwaitBlocks` the enemy turn stops before each damaging enemy action (an `EnemyWindup` event) and `Block` resolves it: Good removes 30% and Perfect 60% of the damage for every hero hit, and Perfect adds +10 Rage once. Enemy actions without damage resolve at once. The game turns it on together with the temporary timing prompts.
 - **Taunt** only redirects single-target abilities; abilities that hit all enemies are unaffected.
@@ -54,12 +55,12 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
 | Fighter | 140 | Sword Cut – melee, 30 dmg; perfect: Bleed (5/turn, 3 turns) | War Shout – Empower on the party for 2 turns; perfect: 3 turns | Hero's Blow – melee, 85 dmg, heavy; perfect: Stun |
 | Thorn Warden | 165 | Thorn Lash – melee, 16 dmg + Taunt on self; perfect: Weaken | Thorn Guard – Thorns (8) on an ally for 2 turns; perfect: Shield (20) | Bramble Wall – Thorns (20) on the party for 2 turns; perfect: 3 turns |
 | Healer | 110 | Amber Spark – magic bolt, 14 dmg; perfect: Mark | Oak Blessing – heal 40, overflow becomes Shield; perfect: cleanse | Grace of the Oak – heal 45 and cleanse the party; perfect: party Shield (25) |
-| Thundercaller of Perun | 100 | Chain Lightning – 22 dmg, jumps to every other enemy at 60% each jump; perfect: 50% Stun | Spark Ward – Sparks (8) on an ally for 2 turns; perfect: Empower | Perun's Storm – all enemies, 50 dmg; perfect: Stun all |
+| Reina | 100 | Chain Lightning – 22 dmg, jumps to every other enemy at 60% each jump; perfect: 50% Stun | Call of Thunder – an ally or herself attacks a random enemy at once and keeps its own action; her timing counts for that attack | Perun's Storm – all enemies, 50 dmg; perfect: Stun all |
 | Berserker | 125 | Reckless Axe – melee, 26 dmg, up to +100% as his health falls (the bonus grows with the share of health lost); perfect: Bleed (5/turn, 2 turns) | Blood Oath – costs him 15% of max health (never the last point), Blood Oath (+50% damage) on an ally or himself for 2 turns; perfect: 3 turns | Blood Feast – melee, 75 dmg, heals him for half the damage dealt, heavy; perfect: Weaken |
 | Assassin | 95 | Bleeding Edge – melee, 14 dmg + Bleed (6/turn, 3 turns); perfect: Mark. Crit chance 10% (base 5% + 5%) | Shadow – on an ally for 1 turn: the next enemy hit on it misses and it counters for 20; perfect: Empower | Red Harvest – a sure crit for 45 on every Bleeding enemy, the others are untouched; perfect: Bleed (6/turn, 3 turns) on all |
 | Shielder | 150 | Shield Bash – melee, 12 dmg plus half his current Shield points; perfect: Shield (10) on himself | Guard – Shield (30) on an ally; perfect: Shield (15) on himself too | Iron Wall – Iron Wall (35) on the party for 1 turn: a Shield that hurts the attacker for 20 when an enemy hit breaks it; perfect: 2 turns |
 
-Every hero has a class (`UnitDefinition.heroClass`): the Fighter, the Berserker and the Assassin are Warriors (the three Warrior archetypes), the Thorn Warden (the Taunter) and the Shielder are Defenders, the Healer a Support and the Thundercaller a Mage. The Fighter is the former Warrior; its asset id stays `Warrior` so saves keep it.
+Every hero has a class (`UnitDefinition.heroClass`): the Fighter, the Berserker and the Assassin are Warriors (the three Warrior archetypes), the Thorn Warden (the Taunter) and the Shielder are Defenders, the Healer a Support and Reina a Mage (the AoE Mage). The Fighter is the former Warrior and Reina the former Thundercaller; their asset ids stay `Warrior` and `Thundercaller` so saves keep them.
 
 The seven heroes come from the new roster and are the only heroes at the campfire. Until their own art is made they use the bird prototype's Knight, Owl and Archer models (the Berserker and the Shielder a Knight, the Assassin an Archer), portraits and animators as placeholders; the prototype heroes themselves (Robin, Jay and the Owl) are gone. Each hero action has its own gesture:
 
@@ -68,7 +69,7 @@ The seven heroes come from the new roster and are the only heroes at the campfir
 | Fighter | Slash to the right | Series of 2 rings | 3 Slashes: right, up-left, down |
 | Thorn Warden | Ring | Trace a thorn line | Trace a shield, then a Ring |
 | Healer | Charge: hold, release in the gold | Guide the light along a wave | Draw a circle from memory |
-| Thundercaller | Series of 3 rings | Spin twice | Draw a lightning sign from memory |
+| Reina | Series of 3 rings | Spin twice | Draw a lightning sign from memory |
 | Berserker | Slash down-right | Charge: hold, release in the gold | Slashes down-right and up-right, then a Ring |
 | Assassin | Slash to the left, fast | Guide the shadow along an arc | Series of 4 quick rings |
 | Shielder | Charge: hold, release in the gold | Trace a shield | Trace a shield, then a Charge |
@@ -117,7 +118,7 @@ Each encounter also scales enemy HP and damage, as listed in the Encounters sect
 | Shadow | The next enemy hit on the owner misses, the owner counters for the potency, then Shadow ends |
 | Iron Wall | A Shield; when an enemy hit breaks it, the attacker takes 20 damage (`ShatterBack`) |
 
-The default duration is 1 turn unless stated otherwise. Bleed is used by the Bies; Burn, Freeze, Curse and Mark exist for the reworked heroes and enemies and use placeholder icons until their own are drawn. The rules follow `docs/design/combat/statuses.md`.
+The default duration is 1 turn unless stated otherwise. Bleed is used by the Bies; Burn, Freeze, Curse, Mark and Sparks exist for the reworked heroes and enemies and use placeholder icons until their own are drawn. The rules follow `docs/design/combat/statuses.md`.
 
 ## Encounters
 

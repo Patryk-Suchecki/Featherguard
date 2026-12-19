@@ -113,9 +113,9 @@ namespace Featherguard.EditorTools
                 Add("ThundercallerAttack", "Chain Lightning", AbilityTarget.Enemy, Magic, "Attack", storm, SfxId.Magic, SfxId.Hit,
                     gesture: new SeriesGesture { count = 3, interval = 0.32f, approach = 0.75f },
                     effects: new[] { new ChainDamageEffect { power = 22, falloff = 0.6f }, Status("Stun", chance: 0.5f, perfect: true) });
-                Add("ThundercallerSupport", "Spark Ward", AbilityTarget.Ally, Instant, "Cast", storm, SfxId.None, SfxId.Shield,
+                Add("ThundercallerSupport", "Call of Thunder", AbilityTarget.Ally, Instant, "Cast", storm, SfxId.Magic, SfxId.Buff,
                     gesture: new SpinGesture { turns = 2, timeLimit = 2f }, alwaysTimed: true,
-                    effects: new[] { Status("Sparks", 2, 8), Status("Empower", perfect: true) });
+                    effects: new OrderAttackEffect());
                 Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, Magic, "Attack", storm, SfxId.Magic, SfxId.Smash, heavy: true,
                     gesture: new SignGesture { shape = GestureShape.Lightning, size = 260f, showTime = 0.8f, drawTime = 2.2f, goodScore = 0.82f, perfectScore = 0.91f }, alwaysTimed: true,
                     effects: new[] { Damage(50), Status("Stun", perfect: true) });

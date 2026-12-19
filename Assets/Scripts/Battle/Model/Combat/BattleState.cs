@@ -7,6 +7,8 @@ namespace Featherguard.Battle
 {
     public sealed class BattleState
     {
+        readonly Queue<(BattleUnit Unit, ActionTiming Timing)> orders = new();
+
         public BattleRules Rules { get; }
         public IRandomSource Random { get; }
         public BattleLog Log { get; }
@@ -40,6 +42,10 @@ namespace Featherguard.Battle
             Log.Emit(new UnitSpawned { Unit = unit, State = unit.Snapshot(), Summoned = summoned });
             return unit;
         }
+
+        public void OrderAttack(BattleUnit unit, ActionTiming timing) => orders.Enqueue((unit, timing));
+
+        internal bool TryTakeOrder(out (BattleUnit Unit, ActionTiming Timing) order) => orders.TryDequeue(out order);
 
         public void StartTraits()
         {

@@ -10,6 +10,22 @@ namespace Featherguard.Battle
 
         public void Execute(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen, ActionTiming timing = default)
         {
+            Perform(actor, ability, chosen, timing, true);
+            while (state.TryTakeOrder(out var order))
+                AttackRandom(order.Unit, order.Timing);
+        }
+
+        void AttackRandom(BattleUnit unit, ActionTiming timing)
+        {
+            var attack = unit.Definition.attack;
+            if (!unit.IsAlive || attack == null) return;
+            var targets = Targeting.Candidates(attack, state.AlliesOf(unit), state.OpponentsOf(unit)).ToList();
+            if (targets.Count > 0)
+                Perform(unit, attack, targets[state.Random.Range(0, targets.Count)], timing, false);
+        }
+
+        void Perform(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen, ActionTiming timing, bool rewardsTiming)
+        {
             var targets = Targeting.Resolve(ability, chosen, state.AlliesOf(actor), state.OpponentsOf(actor));
             if (targets.Count == 0) return;
             if (!ability.IsDamaging && !ability.alwaysTimed) timing = ActionTiming.None;
@@ -30,7 +46,7 @@ namespace Featherguard.Battle
             }
 
             state.Log.Push(action.Aftermath);
-            if (timing.AnyPerfect)
+            if (rewardsTiming && timing.AnyPerfect)
                 state.AddRage(state.Rules.perfectTimingRage);
             if (ability.IsDamaging)
                 actor.Statuses.RemoveWhere(s => s.ConsumedOnAttack);

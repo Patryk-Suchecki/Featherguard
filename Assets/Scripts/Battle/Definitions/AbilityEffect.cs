@@ -215,4 +215,12 @@ namespace Featherguard.Battle
                 context.State.DealDamage(context.Actor, context.Target, power, context.Ability, context.Timing, true);
         }
     }
+
+    [Serializable]
+    public sealed class OrderAttackEffect : AbilityEffect
+    {
+        public override string Summary => "attacks a random enemy at once, with the timing of this action";
+
+        public override void Apply(in EffectContext context) => context.State.OrderAttack(context.Target, context.Timing);
+    }
 }
