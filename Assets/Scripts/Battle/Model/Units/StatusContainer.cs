@@ -37,6 +37,8 @@ namespace Featherguard.Battle
         public bool Any(Func<StatusDefinition, bool> predicate) => statuses.Any(s => predicate(s.Definition));
         public bool Blocks(StatusDefinition definition) => statuses.Any(s => s.Definition.Blocks(definition));
         public int Potency(Func<StatusDefinition, bool> predicate) => statuses.Where(s => predicate(s.Definition)).Sum(s => s.DamagePerTurn);
+        public int ShieldPoints => statuses.Where(s => s.Definition.AbsorbsDamage).Sum(s => s.Points);
+        public List<StatusDefinition> Shattering => statuses.Where(s => s.Definition.ShatterDamage > 0).Select(s => s.Definition).ToList();
 
         public IEnumerable<StatModifier> Modifiers => statuses.SelectMany(s => s.Definition.Modifiers);
         public IEnumerable<StatusApplication> RetaliationStatuses => statuses.SelectMany(s => s.Definition.RetaliationStatuses).ToList();

@@ -24,7 +24,7 @@ MonoBehaviour:
   perfectTimingRage: 10
   perfectWindow: 0.06
   goodWindow: 0.15
-  baseCritChance: 0.15
+  baseCritChance: 0.05
   baseCritDamage: 1.5
   damageVariance: 0.1
   heroSlotCount: 3

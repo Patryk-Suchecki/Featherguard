@@ -98,7 +98,7 @@ namespace Featherguard.EditorTools
                             new RingGesture { closeTime = 0.7f },
                         },
                     }, alwaysTimed: true,
-                    effects: new[] { Status("Thorns", 1, 20), Status("Taunt", onSelf: true), Status("Shield", potency: 25, perfect: true) });
+                    effects: new[] { Status("Thorns", 2, 20), Status("Thorns", 3, 20, perfect: true) });
 
                 Add("HealerAttack", "Amber Spark", AbilityTarget.Enemy, Magic, "Attack", amber, SfxId.Magic, SfxId.Hit,
                     gesture: new ChargeGesture { fillTime = 1.1f, zone = 0.8f },
@@ -119,6 +119,58 @@ namespace Featherguard.EditorTools
                 Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, Magic, "Attack", storm, SfxId.Magic, SfxId.Smash, heavy: true,
                     gesture: new SignGesture { shape = GestureShape.Lightning, size = 260f, showTime = 0.8f, drawTime = 2.2f, goodScore = 0.82f, perfectScore = 0.91f }, alwaysTimed: true,
                     effects: new[] { Damage(50), Status("Stun", perfect: true) });
+
+                var blood = new Color(0.75f, 0.1f, 0.12f);
+                var shadow = new Color(0.45f, 0.3f, 0.7f);
+
+                Add("BerserkerAttack", "Reckless Axe", AbilityTarget.Enemy, Melee, "Attack", blood, SfxId.Slash, SfxId.Hit,
+                    gesture: new SlashGesture { angle = 315f, closeTime = 0.85f, tolerance = 40f },
+                    effects: new AbilityEffect[] { new RampingDamageEffect { power = 26, maxBonus = 1f }, Status("Bleed", 2, 5, perfect: true) });
+                Add("BerserkerSupport", "Blood Oath", AbilityTarget.Ally, Instant, "Cast", blood, SfxId.Rage, SfxId.Buff,
+                    gesture: new ChargeGesture { fillTime = 1f, zone = 0.8f }, alwaysTimed: true,
+                    effects: new AbilityEffect[] { new HealthCostEffect { fraction = 0.15f }, Status("Oath", 2), Status("Oath", 3, perfect: true) });
+                Add("BerserkerSpecial", "Blood Feast", AbilityTarget.Enemy, Melee, "Attack", blood, SfxId.Slash, SfxId.Smash, heavy: true,
+                    gesture: new SequenceGesture
+                    {
+                        windowScale = 0.85f,
+                        steps = new TimingGesture[]
+                        {
+                            new SlashGesture { angle = 315f, closeTime = 0.8f, tolerance = 35f },
+                            new SlashGesture { angle = 45f, closeTime = 0.8f, tolerance = 35f },
+                            new RingGesture { closeTime = 0.7f },
+                        },
+                    }, alwaysTimed: true,
+                    effects: new AbilityEffect[] { new DrainEffect { power = 75, heal = 0.5f }, Status("Weaken", perfect: true) });
+
+                Add("AssassinAttack", "Bleeding Edge", AbilityTarget.Enemy, Melee, "Attack", blood, SfxId.Slash, SfxId.Hit,
+                    gesture: new SlashGesture { angle = 180f, closeTime = 0.7f, tolerance = 35f },
+                    effects: new[] { Damage(14), Status("Bleed", 3, 6), Status("Mark", perfect: true) });
+                Add("AssassinSupport", "Shadow", AbilityTarget.Ally, Instant, "Cast", shadow, SfxId.Whoosh, SfxId.Buff,
+                    gesture: new GuideGesture { shape = GestureShape.Arc, size = 300f, travelTime = 1.3f, tolerance = 65f }, alwaysTimed: true,
+                    effects: new[] { Status("Shadow", 1, 20), Status("Empower", perfect: true) });
+                Add("AssassinSpecial", "Red Harvest", AbilityTarget.AllEnemies, Instant, "Attack", blood, SfxId.Slash, SfxId.Smash, heavy: true,
+                    gesture: new SeriesGesture { count = 4, interval = 0.28f, approach = 0.7f }, alwaysTimed: true,
+                    effects: new AbilityEffect[] { new CritOnStatusEffect { power = 45, status = statuses["Bleed"] }, Status("Bleed", 3, 6, perfect: true) });
+
+                var steel = new Color(0.6f, 0.68f, 0.8f);
+
+                Add("ShielderAttack", "Shield Bash", AbilityTarget.Enemy, Melee, "Attack", steel, SfxId.Slash, SfxId.Smash,
+                    gesture: new ChargeGesture { fillTime = 0.9f, zone = 0.8f },
+                    effects: new AbilityEffect[] { new ShieldBashEffect { power = 12, shieldShare = 0.5f }, Status("Shield", potency: 10, onSelf: true, perfect: true) });
+                Add("ShielderSupport", "Guard", AbilityTarget.Ally, Instant, "Cast", steel, SfxId.None, SfxId.Shield,
+                    gesture: new TraceGesture { shape = GestureShape.Shield, size = 280f, timeLimit = 2f, tolerance = 55f }, alwaysTimed: true,
+                    effects: new[] { Status("Shield", potency: 30), Status("Shield", potency: 15, onSelf: true, perfect: true) });
+                Add("ShielderSpecial", "Iron Wall", AbilityTarget.AllAllies, Instant, "Cast", steel, SfxId.Shield, SfxId.Shield, heavy: true,
+                    gesture: new SequenceGesture
+                    {
+                        windowScale = 0.85f,
+                        steps = new TimingGesture[]
+                        {
+                            new TraceGesture { shape = GestureShape.Shield, size = 260f, timeLimit = 2f, tolerance = 50f },
+                            new ChargeGesture { fillTime = 0.9f, zone = 0.8f },
+                        },
+                    }, alwaysTimed: true,
+                    effects: new[] { Status("IronWall", 1, 35), Status("IronWall", 2, 35, perfect: true) });
             }
 
             Add("GruntAttack", "Club", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Hit, effects: Damage(15));

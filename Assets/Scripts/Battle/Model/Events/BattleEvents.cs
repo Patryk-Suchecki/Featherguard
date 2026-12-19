@@ -115,6 +115,12 @@ namespace Featherguard.Battle
         public BattleUnit Unit;
     }
 
+    public sealed class Evaded : BattleEvent
+    {
+        public BattleUnit Source;
+        public BattleUnit Target;
+    }
+
     public sealed class PotionUsed : BattleEvent
     {
         public PotionDefinition Potion;

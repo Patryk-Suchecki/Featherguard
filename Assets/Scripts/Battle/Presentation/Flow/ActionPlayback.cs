@@ -9,6 +9,7 @@ namespace Featherguard.Battle.Presentation
     {
         const string StunnedText = "Stunned";
         const string CleansedText = "Cleansed";
+        const string EvadedText = "Dodged!";
 
         readonly BattlePresentationConfig config;
         readonly BattleVisuals visuals;
@@ -38,6 +39,7 @@ namespace Featherguard.Battle.Presentation
             router.On<StatusTicked>(Tick);
             router.On<Stunned>(Stun);
             router.OnInstant<Cleansed>(ShowCleanse);
+            router.OnInstant<Evaded>(ShowEvade);
         }
 
         IEnumerator Perform(ActionPerformed e)
@@ -157,6 +159,14 @@ namespace Featherguard.Battle.Presentation
         {
             if (absorbed > 0)
                 view.Popup(unit.Top + Vector3.up * 0.35f, $"({absorbed})", PopupKind.Buff);
+        }
+
+        void ShowEvade(Evaded e)
+        {
+            var unit = stage.ViewOf(e.Target);
+            if (unit == null) return;
+            feedback.Play(SfxId.Whoosh);
+            view.Popup(unit.Top, EvadedText, PopupKind.Buff);
         }
 
         void ShowCleanse(Cleansed e)

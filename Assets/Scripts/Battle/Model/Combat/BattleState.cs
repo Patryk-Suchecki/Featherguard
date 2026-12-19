@@ -32,6 +32,7 @@ namespace Featherguard.Battle
             var unit = new BattleUnit(definition, new StatBlock(definition.maxHealth, Rules.baseCritChance, Rules.baseCritDamage), slot);
             foreach (var modifier in modifiers)
                 unit.AddModifier(modifier);
+            if (definition.extraCritChance > 0f) unit.AddModifier(new StatModifier(StatType.CritChance, add: definition.extraCritChance));
             if (traits != null) unit.AddTraits(traits);
             unit.SetHealth(health ?? unit.MaxHealth);
             unit.Changed += () => Log.Emit(new UnitChanged { Unit = unit, State = unit.Snapshot() });
@@ -68,11 +69,19 @@ namespace Featherguard.Battle
             Log.Emit(new RageChanged { Value = Rage.Value, Max = Rage.Max });
         }
 
-        public void DealDamage(BattleUnit actor, BattleUnit target, int power, AbilityDefinition ability, ActionTiming timing = default)
+        public int DealDamage(BattleUnit actor, BattleUnit target, int power, AbilityDefinition ability, ActionTiming timing = default, bool sureCrit = false)
         {
-            if (!target.IsAlive) return;
+            if (!target.IsAlive) return 0;
+            if (actor.Team != target.Team && target.Statuses.Any(s => s.Evades))
+            {
+                Log.Emit(new Evaded { Source = actor, Target = target });
+                Retaliate(target, actor);
+                target.Statuses.RemoveWhere(s => s.Evades);
+                return 0;
+            }
             float multiplier = actor.Stat(StatType.Damage) * timing.DamageMultiplier(Rules);
-            var roll = DamageCalculator.Roll(power, multiplier, actor.Stat(StatType.CritChance) + target.Stat(StatType.CritChanceTaken), actor.Stat(StatType.CritDamage), Rules.damageVariance, Random);
+            var roll = DamageCalculator.Roll(power, multiplier, sureCrit ? 1f : actor.Stat(StatType.CritChance) + target.Stat(StatType.CritChanceTaken), actor.Stat(StatType.CritDamage), Rules.damageVariance, Random);
+            var shattering = target.Statuses.Shattering;
             var outcome = target.TakeDamage(roll.Amount);
             int dealt = outcome.Dealt;
             Log.Emit(new Damaged { Source = actor, Target = target, Ability = ability, Amount = dealt, Absorbed = outcome.Absorbed, Critical = roll.Critical });
@@ -87,9 +96,13 @@ namespace Featherguard.Battle
                 if (stolen > 0) Log.Emit(new Healed { Target = actor, Amount = stolen });
             }
             if (actor != target && actor.Team != target.Team)
+            {
                 Retaliate(target, actor);
+                Shatter(target, actor, shattering);
+            }
             AskTraits(actor, target, ability);
             KillIfDead(target);
+            return dealt;
         }
 
         public int Heal(BattleUnit actor, BattleUnit target, int power, AbilityDefinition ability, ActionTiming timing = default)
@@ -144,6 +157,22 @@ namespace Featherguard.Battle
             KillIfDead(target);
         }
 
+        public void PayHealth(BattleUnit unit, int cost)
+        {
+            if (!unit.IsAlive || cost <= 0) return;
+            int paid = Math.Min(cost, unit.Health - 1);
+            if (paid <= 0) return;
+            unit.SetHealth(unit.Health - paid);
+            Log.Emit(new Damaged { Target = unit, Amount = paid });
+        }
+
+        public void Restore(BattleUnit unit, int amount)
+        {
+            if (!unit.IsAlive || amount <= 0) return;
+            int healed = unit.ApplyHeal(Received(unit, amount));
+            if (healed > 0) Log.Emit(new Healed { Target = unit, Amount = healed });
+        }
+
         public void HealPercent(BattleUnit target, float fraction)
         {
             if (!target.IsAlive) return;
@@ -170,6 +199,15 @@ namespace Featherguard.Battle
                 attacker.Statuses.Apply(application, true, holder.Team);
                 Log.Emit(new StatusApplied { Target = attacker, Status = application.status });
             }
+            KillIfDead(attacker);
+        }
+
+        void Shatter(BattleUnit holder, BattleUnit attacker, IEnumerable<StatusDefinition> before)
+        {
+            int power = before.Where(s => !holder.Statuses.Has(s)).Sum(s => s.ShatterDamage);
+            if (power <= 0 || !attacker.IsAlive) return;
+            var outcome = attacker.TakeDamage(power);
+            Log.Emit(new Damaged { Source = holder, Target = attacker, Amount = outcome.Dealt, Absorbed = outcome.Absorbed });
             KillIfDead(attacker);
         }
 

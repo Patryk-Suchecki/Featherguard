@@ -16,6 +16,8 @@ namespace Featherguard.Battle
         public virtual bool ConsumedOnAttack => false;
         public virtual bool ConsumedByCriticalHit => false;
         public virtual bool Retaliates => false;
+        public virtual bool Evades => false;
+        public virtual int ShatterDamage => 0;
         public virtual IEnumerable<StatusApplication> RetaliationStatuses => Array.Empty<StatusApplication>();
         public virtual bool Blocks(StatusDefinition status) => false;
     }
@@ -40,6 +42,21 @@ namespace Featherguard.Battle
         public override bool Retaliates => true;
         public override IEnumerable<StatusApplication> RetaliationStatuses =>
             onAttacker != null && onAttacker.status != null ? new[] { onAttacker } : Array.Empty<StatusApplication>();
+    }
+
+    [Serializable]
+    public sealed class Evade : StatusBehaviour
+    {
+        public override bool Evades => true;
+    }
+
+    [Serializable]
+    public sealed class ShatterBack : StatusBehaviour
+    {
+        [Tooltip("Damage the attacker takes when an enemy hit breaks this Shield.")]
+        [Min(0)] public int damage = 20;
+
+        public override int ShatterDamage => damage;
     }
 
     [Serializable]

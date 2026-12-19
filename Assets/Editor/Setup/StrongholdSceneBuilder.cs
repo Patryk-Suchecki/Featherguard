@@ -15,6 +15,7 @@ namespace Featherguard.EditorTools
         const string LayoutPath = Models + "/Stronghold.layout.json";
         const string Materials = Models + "/Materials";
         const string StumpModel = "Stump";
+        const string GroundModel = "Ground";
         const string FireGroup = "Fire";
         const float SeatInFront = 0.6f;
         const float LabelGap = 0.25f;
@@ -103,7 +104,7 @@ namespace Featherguard.EditorTools
                 Light(lights, light);
             Flame(campfire, lights.Find(layout.lights.First(l => l.group == FireGroup).name));
             SceneEffects.Create(world, layout.effects, Materials);
-            var seats = Seats(world, layout.seats, layout.models.First(m => m.name == StumpModel), config.campSeats);
+            var seats = Seats(world, SeatPlacements(world, layout.seats, campfirePosition, config.campSeats), layout.models.First(m => m.name == StumpModel));
 
             var bootstrap = new GameObject("Game").AddComponent<StrongholdBootstrap>();
             var serialized = new SerializedObject(bootstrap);
@@ -204,11 +205,29 @@ namespace Featherguard.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static CampSeat[] Seats(Transform world, SeatPlacement[] placements, ModelPlacement stump, int count)
+        static List<SeatPlacement> SeatPlacements(Transform world, SeatPlacement[] layout, Vector3 fire, int count)
+        {
+            var ground = world.Find(GroundModel);
+            var probes = ground != null
+                ? ground.GetComponentsInChildren<MeshFilter>().Select(f => f.gameObject.AddComponent<MeshCollider>()).ToList()
+                : new List<MeshCollider>();
+            Physics.SyncTransforms();
+            float HeightAt(float x, float z) => Physics.RaycastAll(new Vector3(x, fire.y + 20f, z), Vector3.down, 40f)
+                .Where(hit => probes.Contains(hit.collider))
+                .Select(hit => hit.point.y)
+                .DefaultIfEmpty(fire.y)
+                .Max();
+            var seats = CampSeatArc.Extend(layout, fire, count, HeightAt);
+            foreach (var probe in probes)
+                Object.DestroyImmediate(probe);
+            return seats;
+        }
+
+        static CampSeat[] Seats(Transform world, IEnumerable<SeatPlacement> placements, ModelPlacement stump)
         {
             var party = new GameObject("Seats").transform;
             party.SetParent(world, false);
-            return placements.Take(count).Select((placement, i) =>
+            return placements.Select((placement, i) =>
             {
                 var rotation = Quaternion.Euler(0f, placement.yaw, 0f);
                 var seat = new GameObject($"Seat {i + 1}").transform;

@@ -44,10 +44,13 @@ namespace Featherguard.EditorTools
                 }));
             }
 
-            Add("Warrior", "Warrior", Team.Heroes, 140, 1.4f, 1f, "WarriorAttack", "WarriorSupport", "WarriorSpecial", model: "Knight", heroClass: HeroClass.Warrior);
+            Add("Warrior", "Fighter", Team.Heroes, 140, 1.4f, 1f, "WarriorAttack", "WarriorSupport", "WarriorSpecial", model: "Knight", heroClass: HeroClass.Warrior);
             Add("ThornWarden", "Thorn Warden", Team.Heroes, 165, 1.4f, 1.15f, "ThornWardenAttack", "ThornWardenSupport", "ThornWardenSpecial", model: "Knight", heroClass: HeroClass.Defender);
             Add("Healer", "Healer", Team.Heroes, 110, 1.4f, 1f, "HealerAttack", "HealerSupport", "HealerSpecial", model: "Owl", heroClass: HeroClass.Support);
             Add("Thundercaller", "Thundercaller of Perun", Team.Heroes, 100, 1.4f, 1f, "ThundercallerAttack", "ThundercallerSupport", "ThundercallerSpecial", model: "Archer", heroClass: HeroClass.Mage);
+            Add("Berserker", "Berserker", Team.Heroes, 125, 1.4f, 1.1f, "BerserkerAttack", "BerserkerSupport", "BerserkerSpecial", model: "Knight", heroClass: HeroClass.Warrior);
+            Add("Assassin", "Assassin", Team.Heroes, 95, 1.4f, 0.95f, "AssassinAttack", "AssassinSupport", "AssassinSpecial", u => u.extraCritChance = 0.05f, model: "Archer", heroClass: HeroClass.Warrior);
+            Add("Shielder", "Shielder", Team.Heroes, 150, 1.4f, 1.2f, "ShielderAttack", "ShielderSupport", "ShielderSpecial", model: "Knight", heroClass: HeroClass.Defender);
             Add("Grunt", "Thug", Team.Enemies, 80, 1.5f, 1f, "GruntAttack", null, null);
             Add("Shaman", "Shaman", Team.Enemies, 70, 1.5f, 1f, "ShamanAttack", "ShamanSupport", null);
             Add("Brute", "Brute", Team.Enemies, 170, 1.5f, 1.4f, "BruteAttack", null, null);

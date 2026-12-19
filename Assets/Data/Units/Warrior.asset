@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e08598dafcf7395468855c9b59db31d1, type: 3}
   m_Name: Warrior
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.UnitDefinition
-  displayName: Warrior
+  displayName: Fighter
   team: 0
   heroClass: 1
   maxHealth: 140
+  extraCritChance: 0
   attack: {fileID: 11400000, guid: 6fcc154d175004540b3f3b36deda8170, type: 2}
   support: {fileID: 11400000, guid: fcaf2ffca64e6e94fa7429def6d31596, type: 2}
   special: {fileID: 11400000, guid: 8ffcde458ad69c042b9e0e3a2a757269, type: 2}
