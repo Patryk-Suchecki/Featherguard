@@ -15,8 +15,8 @@ namespace Featherguard.Battle.Presentation
 
         [Header("Formation")]
         public Vector3[] heroSlots = { new(-2.3f, 0f, 0.45f), new(-3.7f, 0f, -0.55f), new(-5.0f, 0f, 0.6f) };
-        [Tooltip("Places of the enemy slots, front to back. An enemy that takes several slots stands in the middle of them.")]
-        public Vector3[] enemySlots = { new(1.2f, 0f, 1.2f), new(2f, 0f, -0.6f), new(3.4f, 0f, 1.2f), new(3.9f, 0f, -0.6f), new(5.6f, 0f, 1.2f) };
+        [Tooltip("Places of the enemy slots in the order they fill: two in front, three behind. An enemy that takes several slots stands in the middle of them.")]
+        public Vector3[] enemySlots = { new(1.2f, 0f, 2.2f), new(0.8f, 0f, -1.3f), new(4.2f, 0f, 0.6f), new(2.9f, 0f, -2f), new(4.2f, 0f, 3.3f) };
         public float spawnOffset = 6f;
         public float heroYaw = 115f;
 
