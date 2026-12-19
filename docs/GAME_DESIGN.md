@@ -70,7 +70,7 @@ The first three heroes have names of their own; their asset ids stay as they wer
 | Wynn | Taunter | an elderly druid from distant lands | `ThornWarden` |
 | Reina | AoE Mage | a sorceress from a village, tied to Perun | `Thundercaller` |
 
-The seven heroes come from the new roster and are the only heroes of the game. A new game starts with Egon, Wynn and Reina (`GameConfig.startingHeroes`, the first 3 of `GameConfig.heroes`); the others are locked until they join. Nothing in the game unlocks a hero yet, only the debug menu. Until their own art is made they use the bird prototype's Knight, Owl and Archer models (the Berserker and the Shielder a Knight, the Assassin an Archer), portraits and animators as placeholders; the prototype heroes themselves (Robin, Jay and the Owl) are gone. Each hero action has its own gesture:
+The seven heroes come from the new roster and are the only heroes of the game. A new game starts with Egon, Wynn and Reina (`GameConfig.startingHeroes`, the first 3 of `GameConfig.heroes`); the others are locked until they join. Nothing in the game unlocks a hero yet, only the debug menu. Egon, Wynn and Reina have their own placeholder models (`Egon`, `Wynn`, `Reina`) until the hand-made ones are ready. The other four still use the bird prototype's models, portraits and animators (the Berserker and the Shielder the Knight, the Assassin the Archer, the Healer the Owl); the prototype heroes themselves (Robin, Jay and the Owl) are gone. Each hero action has its own gesture:
 
 | Hero | Attack | Support | Rage |
 |---|---|---|---|
