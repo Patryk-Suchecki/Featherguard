@@ -34,6 +34,8 @@ namespace Featherguard.Game
                 new DebugAction("Empty the armoury", () => SavedGame.Armoury(config).Clear(), confirm: true, keepOpen: true),
                 new DebugAction("Reroll side activities", () => RerollSideActivities(config)),
                 new DebugAction("Open all lands", () => OpenAllLands(config), confirm: true),
+                new DebugAction("Unlock a hero", UnlockHeroes(config)),
+                new DebugAction("Unlock all heroes", () => Unlock(config, roster => roster.JoinAll()), confirm: true),
                 new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true),
             });
         }
@@ -57,6 +59,11 @@ namespace Featherguard.Game
             book().All
                 .Where(r => !r.knownFromStart && r.product != null)
                 .Select(r => new DebugAction(r.product.displayName, () => book().Learn(r), available: () => !book().Knows(r), keepOpen: true, icon: Ui.Sprite(r.product.name)))
+                .ToArray();
+
+        static DebugAction[] UnlockHeroes(GameConfig config) =>
+            SavedGame.Roster(config).All.Skip(config.startingHeroes)
+                .Select(h => new DebugAction(h.displayName, () => Unlock(config, roster => roster.Join(h)), available: () => !SavedGame.Roster(config).HasJoined(h), keepOpen: true))
                 .ToArray();
 
         static void LearnAll(GameConfig config)
@@ -85,6 +92,12 @@ namespace Featherguard.Game
         {
             SavedGame.World(config).OpenAllLands();
             if (SceneManager.GetActiveScene().name == GameScenes.WorldMap) Load(GameScenes.WorldMap);
+        }
+
+        static void Unlock(GameConfig config, Action<HeroRoster> join)
+        {
+            join(SavedGame.Roster(config));
+            if (SceneManager.GetActiveScene().name == GameScenes.Stronghold) Load(GameScenes.Stronghold);
         }
 
         static void Load(string scene)

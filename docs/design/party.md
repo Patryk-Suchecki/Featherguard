@@ -8,8 +8,10 @@ The player builds a party for each fight from the heroes they have collected. Th
 
 ## 2. Concepts
 
-- **Roster:** the heroes who have joined, in the order they joined. `GameConfig.heroes` holds it for now.
-- **Seat:** one of the fixed places around the campfire (`GameConfig.campSeats`, 6 for the alpha). Hero *n* of the roster always sits on seat *n*. A seat without a hero is an **empty seat**, waiting for a hero who has not joined yet.
+- **Roster:** the heroes who have joined: the starting heroes first, then the others in the order they joined (`SaveData.heroes`).
+- **Starting heroes:** the first `GameConfig.startingHeroes` (3) heroes of `GameConfig.heroes`, which lists every hero of the game: Egon, Wynn and Reina.
+- **Locked hero:** a hero of the game who has not joined yet. They are not shown at the campfire and cannot be picked.
+- **Seat:** one of the fixed places around the campfire (`GameConfig.campSeats`, 12). Hero *n* of the roster always sits on seat *n*. A seat without a hero is an **empty seat**, waiting for a hero who has not joined yet.
 - **Party:** the heroes who go into the next run. Its size is `HeroRoster.PartySize`, which is 3.
 - **In party / resting:** a joined hero is either in the party or resting at the fire.
 
@@ -24,10 +26,11 @@ The player builds a party for each fight from the heroes they have collected. Th
 5. Every change is saved at once.
 6. **Embark** needs a full party; otherwise the player is sent to the campfire.
 7. A run starts with the party, in party order.
+8. A locked hero joins through `HeroRoster.Join`, takes the next free seat as resting, and is saved at once. Only the debug menu unlocks heroes for now; resetting all progress locks them again.
 
 ## 4. Edge cases
 
-- **A saved hero is no longer in the roster** (renamed or removed): that hero is dropped. The rest of the saved party stays, even if that leaves it short.
+- **A saved party hero is not in the roster** (locked, renamed or removed): that hero is dropped. The rest of the saved party stays, even if that leaves it short.
 - **The saved party is empty after dropping**: the first 3 heroes are used, as in rule 3.
 - **Fewer than 3 heroes have joined**: the party can't be completed, so Embark stays blocked. This can't happen today, because the roster starts with 3.
 - **Tapping an empty seat** changes nothing; the player is told the seat waits for a hero.
@@ -53,7 +56,8 @@ The player builds a party for each fight from the heroes they have collected. Th
 | Value | Number | Where |
 |---|---|---|
 | Party size | 3 | `HeroRoster.PartySize` |
-| Seats at the campfire | 6 | `GameConfig.campSeats` |
+| Starting heroes | 3 | `GameConfig.startingHeroes` |
+| Seats at the campfire | 12 | `GameConfig.campSeats` |
 | Hold time for details | 0.45 s | `StrongholdBootstrap` |
 | Camera flight | 0.7 s | `StrongholdBootstrap` |
 
@@ -66,11 +70,13 @@ These are covered by `HeroRosterTests`:
 - a hero who has not joined is refused;
 - the party is saved and restored;
 - saved heroes missing from the roster are dropped;
+- a new game has only the starting heroes, and a new save locks the others again;
+- heroes who join take the next seats and are saved;
 - seats hold heroes in roster order and stay empty after them.
 
 ## 9. Open questions
 
-- How heroes join the roster (story missions and side activities can reward them, per the GDD), and in which order they take their seats.
+- Which story missions and side activities reward which hero (GDD).
 - Character levels and EXP: how the party level shown before battles is made, and whether resting heroes earn anything.
 - Whether a party can be smaller than 3 for some activities, or larger later.
 - Whether the party order matters in battle (formation), and how the player changes it.

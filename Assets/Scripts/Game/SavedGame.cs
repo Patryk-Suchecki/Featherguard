@@ -12,7 +12,7 @@ namespace Featherguard.Game
         public static MetaProgression Meta(GameConfig config) =>
             meta ??= new MetaProgression(config.meta, Store(config));
 
-        public static HeroRoster Roster(GameConfig config) => Meta(config).CreateRoster(config.heroes, config.campSeats);
+        public static HeroRoster Roster(GameConfig config) => Meta(config).CreateRoster(config.heroes, config.startingHeroes, config.campSeats);
 
         public static WorldProgress World(GameConfig config) => Meta(config).CreateWorld(config.world, UnityRandomSource.Shared);
 

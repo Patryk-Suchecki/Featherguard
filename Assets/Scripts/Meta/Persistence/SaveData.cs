@@ -6,6 +6,7 @@ namespace Featherguard.Meta
     [Serializable]
     public class SaveData
     {
+        public List<string> heroes = new();
         public List<string> party = new();
         public WorldSave world = new();
         public List<ItemCount> materials = new();
