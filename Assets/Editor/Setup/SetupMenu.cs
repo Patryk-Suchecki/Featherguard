@@ -47,7 +47,7 @@ namespace Featherguard.EditorTools
 
             var config = seeder.Seed<GameConfig>($"{ContentPaths.Data}/GameConfig.asset", c =>
             {
-                c.heroes = new[] { units["Warrior"], units["ThornWarden"], units["Healer"], units["Thundercaller"], units["Berserker"], units["Assassin"], units["Shielder"] };
+                c.heroes = new[] { units["Warrior"], units["ThornWarden"], units["Thundercaller"], units["Healer"], units["Berserker"], units["Assassin"], units["Shielder"] };
             }, c =>
             {
                 c.rules = rules;

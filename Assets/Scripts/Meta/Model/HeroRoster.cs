@@ -12,37 +12,60 @@ namespace Featherguard.Meta
 
         readonly SaveData data;
         readonly ISaveStore store;
+        readonly List<UnitDefinition> joined;
         readonly List<UnitDefinition> party = new();
 
-        public IReadOnlyList<UnitDefinition> Heroes { get; }
+        public IReadOnlyList<UnitDefinition> All { get; }
+        public IReadOnlyList<UnitDefinition> Heroes => joined;
         public int Seats { get; }
         public IReadOnlyList<UnitDefinition> Party => party;
         public bool IsPartyComplete => party.Count == PartySize;
 
-        public HeroRoster(IReadOnlyList<UnitDefinition> heroes, int seats, SaveData data, ISaveStore store)
+        public HeroRoster(IReadOnlyList<UnitDefinition> heroes, int starting, int seats, SaveData data, ISaveStore store)
         {
-            Heroes = heroes.Where(h => h != null).Take(seats).ToList();
+            All = heroes.Where(h => h != null).ToList();
             Seats = seats;
             this.data = data;
             this.store = store;
 
+            joined = All.Take(starting)
+                .Concat(data.heroes.Select(id => All.FirstOrDefault(h => h.name == id)).Where(h => h != null))
+                .Distinct().Take(seats).ToList();
+
             foreach (var id in data.party)
             {
-                var hero = Heroes.FirstOrDefault(h => h.name == id);
+                var hero = joined.FirstOrDefault(h => h.name == id);
                 if (hero != null && !party.Contains(hero) && party.Count < PartySize)
                     party.Add(hero);
             }
             if (party.Count == 0)
-                party.AddRange(Heroes.Take(PartySize));
+                party.AddRange(joined.Take(PartySize));
         }
 
-        public UnitDefinition AtSeat(int seat) => seat >= 0 && seat < Heroes.Count ? Heroes[seat] : null;
+        public UnitDefinition AtSeat(int seat) => seat >= 0 && seat < joined.Count ? joined[seat] : null;
+
+        public bool HasJoined(UnitDefinition hero) => joined.Contains(hero);
 
         public bool InParty(UnitDefinition hero) => party.Contains(hero);
 
+        public bool Join(UnitDefinition hero)
+        {
+            if (!All.Contains(hero) || HasJoined(hero) || joined.Count >= Seats) return false;
+            joined.Add(hero);
+            data.heroes.Add(hero.name);
+            store.Save(data);
+            return true;
+        }
+
+        public void JoinAll()
+        {
+            foreach (var hero in All)
+                Join(hero);
+        }
+
         public PartyChange Toggle(UnitDefinition hero)
         {
-            if (!Heroes.Contains(hero)) return PartyChange.NotJoined;
+            if (!HasJoined(hero)) return PartyChange.NotJoined;
             if (party.Remove(hero))
             {
                 Save();
