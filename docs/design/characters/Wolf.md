@@ -49,7 +49,7 @@ In Slavic folklore the wolf is the beast of the borderland between the village a
 | Value | Start |
 |---|---|
 | HP | 70 |
-| Bite | 14 damage, melee |
+| Bite | 42 damage, melee |
 | Pack Howl | Empower (+25% damage) on all Wolves for their next attack, every 3rd turn without the Bies |
 
 ## Animations

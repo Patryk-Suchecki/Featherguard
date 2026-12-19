@@ -15,7 +15,8 @@ MonoBehaviour:
   displayName: Story 1
   type: 0
   land: {fileID: 11400000, guid: 81c38e27464d58a43935dcd0b9e59f02, type: 2}
-  encounter: {fileID: 11400000, guid: 6d4de7ec584ad1b49929e0ed0de090b3, type: 2}
+  encounter: {fileID: 11400000, guid: c692c0ee950b4aa47a26f05425dfb354, type: 2}
   threat: 1
   availableAfter: 0
   reward: 1
+  schematic: {fileID: 0}

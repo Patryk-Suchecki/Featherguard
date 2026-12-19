@@ -50,9 +50,11 @@ namespace Featherguard.EditorTools
                 string landId = StoryOrder[i];
                 bool boss = StoryOrder.Skip(i + 1).All(id => id != landId);
                 int threat = 1 + i * 9 / (StoryOrder.Length - 1);
-                var encounter = boss ? encounters[8] : encounters[System.Math.Min(i / 3, 7)];
+                var own = boss ? null : Encounter($"Story{i + 1:00}");
+                var encounter = boss ? encounters[8] : own ?? encounters[System.Math.Min(i / 3, 7)];
+                var type = boss ? ActivityType.BossFight : own != null && own.waves.Length > 1 ? ActivityType.WavesFight : ActivityType.SingleFight;
                 string name = boss ? Bosses[landId] : $"Story {i + 1}";
-                story.Add(Activity($"Story{i + 1:00}", name, boss ? ActivityType.BossFight : ActivityType.SingleFight, lands[landId], encounter, threat, 0, boss ? RewardKind.Loot : RewardKind.Exp));
+                story.Add(Activity($"Story{i + 1:00}", name, type, lands[landId], encounter, threat, 0, boss ? RewardKind.Loot : RewardKind.Exp));
             }
 
             int firstStory(string landId) => System.Array.IndexOf(StoryOrder, landId);

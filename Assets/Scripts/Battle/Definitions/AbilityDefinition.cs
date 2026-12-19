@@ -16,6 +16,8 @@ namespace Featherguard.Battle
         [SerializeReference, SubclassSelector] public AbilityEffect[] effects = new AbilityEffect[0];
         [Tooltip("Timed by the player even without damage or as the Rage action. Damaging attacks are always timed.")]
         public bool alwaysTimed;
+        [Tooltip("Turns an enemy spends charging before it uses the ability (0 = at once).")]
+        [Min(0)] public int chargeTurns;
 
         public bool TargetsEnemies => target is AbilityTarget.Enemy or AbilityTarget.AllEnemies;
         public bool TargetsAll => target is AbilityTarget.AllEnemies or AbilityTarget.AllAllies;
@@ -39,7 +41,8 @@ namespace Featherguard.Battle
             {
                 var parts = effects.Where(e => e != null).Select(e => e.Summary).Where(s => !string.IsNullOrEmpty(s));
                 string text = $"{TargetText}: {string.Join("; ", parts)}";
-                return hits > 1 ? $"{text}, {hits} hits." : $"{text}.";
+                text = hits > 1 ? $"{text}, {hits} hits." : $"{text}.";
+                return chargeTurns > 0 ? $"{text} Charges for {chargeTurns} {(chargeTurns == 1 ? "turn" : "turns")} first." : text;
             }
         }
     }

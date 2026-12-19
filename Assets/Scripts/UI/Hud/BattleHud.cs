@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Battle;
 using Featherguard.Battle.Presentation;
 using UnityEngine;
@@ -134,6 +135,7 @@ namespace Featherguard.UI
                 pauseMenu.Toggle();
 
             banners.Update();
+            ShowThreats();
 
             if (commands == null) return;
             rageButton.Update(rage, commands);
@@ -141,6 +143,12 @@ namespace Featherguard.UI
             potionBelt?.Update();
             info.Update(commands, potionPouch);
             hint.text = HintText();
+        }
+
+        void ShowThreats()
+        {
+            foreach (var (unit, bar) in bars)
+                bar.ShowThreat(bars.Keys.Where(v => v.IsAlive && v.AimedAt == unit.Unit).Select(v => v.StrikesIn).DefaultIfEmpty().Min());
         }
 
         string HintText()

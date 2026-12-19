@@ -20,6 +20,8 @@ namespace Featherguard.Battle
     {
         readonly StatBlock stats;
         readonly HashSet<ItemTrait> spent = new();
+        BattleUnit chosenTarget;
+        int turnsCharged;
 
         public UnitDefinition Definition { get; }
         public Team Team => Definition.team;
@@ -31,8 +33,13 @@ namespace Featherguard.Battle
         public bool IsAlive => Health > 0;
         public bool HasActed { get; internal set; }
         public int TurnsTaken { get; internal set; }
+        public int SpecialWait { get; internal set; }
         public int ActionsLeftThisTurn { get; internal set; }
         public bool Enraged { get; internal set; }
+        public AbilityDefinition Charged { get; private set; }
+        public int StrikesIn => turnsCharged == 0 ? 0 : Charged.chargeTurns - turnsCharged + 1;
+        public BattleUnit AimedAt => turnsCharged == 0 || Charged.TargetsAll ? null : TauntedBy ?? ChosenTarget;
+        public BattleUnit ChosenTarget => chosenTarget != null && chosenTarget.IsAlive ? chosenTarget : null;
         public IReadOnlyList<ItemTrait> Traits { get; private set; } = Array.Empty<ItemTrait>();
         public StatusContainer Statuses { get; } = new();
         public IReadOnlyList<ActiveStatus> ActiveStatuses => Statuses.All;
@@ -77,6 +84,22 @@ namespace Featherguard.Battle
             NotifyChanged();
         }
 
+        internal void AimAt(BattleUnit target)
+        {
+            chosenTarget = target;
+            NotifyChanged();
+        }
+
+        internal bool FinishCharging(AbilityDefinition ability)
+        {
+            if (Charged != ability) turnsCharged = 0;
+            Charged = ability;
+            bool ready = turnsCharged >= ability.chargeTurns;
+            turnsCharged = ready ? 0 : turnsCharged + 1;
+            NotifyChanged();
+            return ready;
+        }
+
         public DamageOutcome TakeDamage(float amount)
         {
             int total = Math.Max(0, (int)Math.Round(amount * Stat(StatType.DamageTaken)));
@@ -100,6 +123,8 @@ namespace Featherguard.Battle
         {
             Health = Health,
             MaxHealth = MaxHealth,
+            StrikesIn = StrikesIn,
+            AimedAt = AimedAt,
             Statuses = Statuses.All.Select(s => new StatusSnapshot(s.Definition, s.Turns, s.Stacks, s.Points)).ToList(),
         };
 

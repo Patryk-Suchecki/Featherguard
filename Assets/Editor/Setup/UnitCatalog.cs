@@ -67,7 +67,12 @@ namespace Featherguard.EditorTools
                 u.ai.actionsPerTurn = 2;
                 u.ai.specialEvery = 3;
             });
-            Add("Wolf", "Wolf", Team.Enemies, 70, 1.1f, 1f, "WolfAttack", null, "WolfSpecial", u => u.ai.specialEvery = 3);
+            Add("Wolf", "Wolf", Team.Enemies, 140, 1.1f, 1f, "WolfAttack", null, "WolfSpecial", u =>
+            {
+                u.ai.specialEvery = 3;
+                u.ai.sharedSpecial = true;
+            });
+            Add("Klobuk", "Kłobuk", Team.Enemies, 800, 2.4f, 1f, "KlobukAttack", null, null, u => u.slotSize = 2);
             return (units, visuals.ToArray());
         }
     }

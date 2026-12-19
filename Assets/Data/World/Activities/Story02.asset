@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Story02
   m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.ActivityDefinition
   displayName: Story 2
-  type: 0
+  type: 1
   land: {fileID: 11400000, guid: 81c38e27464d58a43935dcd0b9e59f02, type: 2}
-  encounter: {fileID: 11400000, guid: 6d4de7ec584ad1b49929e0ed0de090b3, type: 2}
+  encounter: {fileID: 11400000, guid: ae2251767b314caaa386637a017dc04a, type: 2}
   threat: 1
   availableAfter: 0
   reward: 1
