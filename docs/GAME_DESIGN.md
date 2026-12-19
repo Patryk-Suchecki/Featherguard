@@ -20,6 +20,7 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
   - one meter shared by the party, max 100;
   - it starts every battle at 0;
   - it fills by 0.45 per point of damage a hero deals (× that hero's RageGain) and by 0.25 per point of damage the enemies deal to the party;
+  - the damage of a hero special gives no Rage, and neither does damage over time from a status it applied (the +10 for a Perfect still counts);
   - a hero special consumes the whole meter. Enemy specials do not use the meter.
 - **Damage:** power × attacker's Damage stat × timing × random 90–110%, then crit (5% base chance plus the hero's own extra chance, `UnitDefinition.extraCritChance`, and the target's CritChanceTaken, ×1.5 base damage; some abilities always crit), then × the target's DamageTaken stat, rounded once. A Shield soaks what it can; the rest is taken from health. Lifesteal heals the attacker by that share of the damage that reached health. Rage only counts damage that reached health.
 - **Healing:** power × the healer's Healing stat. No randomness and no crits; it cannot exceed max HP or revive a fallen unit.

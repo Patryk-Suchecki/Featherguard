@@ -13,6 +13,7 @@ namespace Featherguard.Battle
         public IRandomSource Random { get; }
         public BattleLog Log { get; }
         public RageMeter Rage { get; }
+        internal bool InRageAction { get; set; }
         public Squad Heroes { get; } = new(Team.Heroes);
         public Squad Enemies { get; } = new(Team.Enemies);
 
@@ -91,7 +92,7 @@ namespace Featherguard.Battle
             var outcome = target.TakeDamage(roll.Amount);
             int dealt = outcome.Dealt;
             Log.Emit(new Damaged { Source = actor, Target = target, Ability = ability, Amount = dealt, Absorbed = outcome.Absorbed, Critical = roll.Critical });
-            AddRage(dealt * (actor.Team == Team.Heroes ? Rules.heroRagePerDamage * actor.Stat(StatType.RageGain) : Rules.enemyRagePerDamage));
+            if (!InRageAction) AddRage(dealt * (actor.Team == Team.Heroes ? Rules.heroRagePerDamage * actor.Stat(StatType.RageGain) : Rules.enemyRagePerDamage));
             if (roll.Critical && target.IsAlive)
                 target.Statuses.RemoveWhere(s => s.ConsumedByCriticalHit);
 
@@ -132,7 +133,7 @@ namespace Featherguard.Battle
             int extra = actor.Traits.Sum(t => t.ExtraTurns(application.status));
             if (extra > 0) application = application.Longer(extra);
             int points = application.status.AbsorbsDamage ? (int)Math.Round(application.potency * actor.Stat(StatType.Healing) * timing.SupportMultiplier(Rules)) : 0;
-            target.Statuses.Apply(application, target.Team == actor.Team, actor.Team, points, actor);
+            target.Statuses.Apply(application, target.Team == actor.Team, actor.Team, points, actor, InRageAction);
             Log.Emit(new StatusApplied { Target = target, Status = application.status });
         }
 
@@ -159,7 +160,7 @@ namespace Featherguard.Battle
             if (!target.IsAlive) return;
             var outcome = target.TakeDamage(power);
             Log.Emit(new Damaged { Target = target, Amount = outcome.Dealt, Absorbed = outcome.Absorbed });
-            AddRage(outcome.Dealt * (source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
+            if (!InRageAction) AddRage(outcome.Dealt * (source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
             KillIfDead(target);
         }
 
@@ -222,7 +223,7 @@ namespace Featherguard.Battle
             if (!unit.IsAlive) return;
             var outcome = unit.TakeDamage(status.DamagePerTurn);
             Log.Emit(new StatusTicked { Unit = unit, Status = status.Definition, Amount = outcome.Dealt, Absorbed = outcome.Absorbed });
-            AddRage(outcome.Dealt * (status.Source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
+            if (!status.FromRage) AddRage(outcome.Dealt * (status.Source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
             KillIfDead(unit);
         }
 
