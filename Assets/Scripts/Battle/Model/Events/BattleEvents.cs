@@ -50,6 +50,7 @@ namespace Featherguard.Battle
     {
         public BattleUnit Unit;
         public AbilityDefinition Ability;
+        public BattleUnit Target;
         public int StrikesIn;
     }
 

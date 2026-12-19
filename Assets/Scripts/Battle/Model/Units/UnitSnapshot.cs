@@ -23,6 +23,7 @@ namespace Featherguard.Battle
         public int Health;
         public int MaxHealth;
         public int StrikesIn;
+        public BattleUnit AimedAt;
         public IReadOnlyList<StatusSnapshot> Statuses;
 
         public bool Alive => Health > 0;

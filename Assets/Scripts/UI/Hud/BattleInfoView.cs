@@ -43,7 +43,7 @@ namespace Featherguard.UI
             Line(unit.Definition.displayName, 46, hero ? HeroColor : EnemyColor, true);
             Line($"Health {unit.Health} / {unit.MaxHealth}", 30, Color.white);
             if (unit.StrikesIn > 0)
-                Line($"Charging: strikes in {unit.StrikesIn} {(unit.StrikesIn == 1 ? "turn" : "turns")}", 28, EnemyColor);
+                Line($"Charging: strikes {(unit.AimedAt != null ? unit.AimedAt.Definition.displayName : "all")} in {unit.StrikesIn} {(unit.StrikesIn == 1 ? "turn" : "turns")}", 28, EnemyColor);
             if (unit.ActiveStatuses.Count > 0)
                 Line("Statuses: " + string.Join(", ", unit.ActiveStatuses.Select(StatusText)), 28, TextColor);
             if (unit.Traits.Count > 0)

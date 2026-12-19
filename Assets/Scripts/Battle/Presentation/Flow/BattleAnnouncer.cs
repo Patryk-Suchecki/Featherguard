@@ -78,7 +78,8 @@ namespace Featherguard.Battle.Presentation
         {
             var unit = stage.ViewOf(e.Unit);
             string name = e.Unit.Definition.displayName;
-            view.Callout(e.StrikesIn > 1 ? $"{name} gathers strength: {e.StrikesIn}" : $"{name} is about to strike!");
+            string victim = e.Target != null ? e.Target.Definition.displayName : "everyone";
+            view.Callout(e.StrikesIn > 1 ? $"{name} aims at {victim}: {e.StrikesIn}" : $"{name} is about to strike {victim}!");
             float built = 1f / e.StrikesIn;
             feedback.Play(SfxId.Rage, 0.5f + 0.5f * built, 0f);
             feedback.Shake(0.2f, 0.15f + 0.35f * built);

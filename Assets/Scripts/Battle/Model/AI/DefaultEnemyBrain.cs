@@ -17,7 +17,7 @@ namespace Featherguard.Battle
             var allies = state.AlliesOf(enemy);
             var opponents = state.OpponentsOf(enemy);
 
-            if (definition.special != null && profile.specialEvery > 0 && enemy.TurnsTaken % profile.specialEvery == 0 && enemy.ActionsLeftThisTurn == 0)
+            if (definition.special != null && profile.specialEvery > 0 && enemy.SpecialWait <= 0 && enemy.ActionsLeftThisTurn == 0)
             {
                 var special = definition.special;
                 if (special.TargetsAll) return new EnemyDecision(special, null);
@@ -46,11 +46,15 @@ namespace Featherguard.Battle
             return new EnemyDecision(attack, ChooseVictim(enemy, attack, targets, opponents));
         }
 
-        BattleUnit ChooseVictim(BattleUnit enemy, AbilityDefinition ability, IReadOnlyList<BattleUnit> targets, Squad opponents)
-        {
-            if (Targeting.Forced(enemy, opponents).Count > 0)
-                return WeightedRandom.PickUniform(targets, random);
+        public BattleUnit ChooseTarget(BattleUnit enemy, AbilityDefinition ability, BattleState state) =>
+            WeighVictims(enemy, ability, state.OpponentsOf(enemy).Living.ToList());
 
+        BattleUnit ChooseVictim(BattleUnit enemy, AbilityDefinition ability, IReadOnlyList<BattleUnit> targets, Squad opponents) =>
+            Targeting.Forced(enemy, opponents).Count > 0 ? WeightedRandom.PickUniform(targets, random) : WeighVictims(enemy, ability, targets);
+
+        BattleUnit WeighVictims(BattleUnit enemy, AbilityDefinition ability, IReadOnlyList<BattleUnit> targets)
+        {
+            if (targets.Count == 0) return null;
             var profile = enemy.Definition.ai;
             float expected = ability.ExpectedDamage * ability.hits * enemy.Stat(StatType.Damage);
             return WeightedRandom.Pick(targets, h =>

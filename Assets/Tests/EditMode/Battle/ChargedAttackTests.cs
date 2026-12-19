@@ -16,17 +16,18 @@ namespace Featherguard.Tests
             return ability;
         }
 
-        static UnitDefinition Unit(Team team, AbilityDefinition attack)
+        static UnitDefinition Unit(Team team, AbilityDefinition attack, int health = 1000)
         {
             var unit = ScriptableObject.CreateInstance<UnitDefinition>();
             unit.team = team;
-            unit.maxHealth = 1000;
+            unit.maxHealth = health;
             unit.attack = attack;
             return unit;
         }
 
-        static BattleModel Battle(UnitDefinition enemy, bool awaitBlocks = false)
+        static BattleModel Battle(UnitDefinition enemy, bool awaitBlocks = false, params UnitDefinition[] heroes)
         {
+            if (heroes.Length == 0) heroes = new[] { Unit(Team.Heroes, Strike(1)) };
             var rules = ScriptableObject.CreateInstance<BattleRules>();
             rules.baseCritChance = 0f;
             rules.damageVariance = 0f;
@@ -35,7 +36,7 @@ namespace Featherguard.Tests
             var setup = new BattleSetup
             {
                 Encounter = encounter,
-                Heroes = new List<HeroLoadout> { new() { Definition = Unit(Team.Heroes, Strike(1)) } },
+                Heroes = heroes.Select(h => new HeroLoadout { Definition = h }).ToList(),
                 AwaitBlocks = awaitBlocks,
             };
             var model = new BattleModel(setup, rules, new FakeRandom(0.5f));
@@ -45,8 +46,18 @@ namespace Featherguard.Tests
 
         static IReadOnlyList<BattleEvent> PlayTurn(BattleModel model)
         {
-            var hero = model.Heroes[0];
-            return model.Act(hero, hero.Definition.attack, model.Enemies[0]);
+            var events = new List<BattleEvent>();
+            foreach (var hero in model.Heroes.Where(model.CanCommand).ToList())
+                events.AddRange(model.Act(hero, hero.Definition.attack, model.Enemies[0]));
+            return events;
+        }
+
+        static void Taunt(BattleModel model, BattleUnit taunter)
+        {
+            var taunted = ScriptableObject.CreateInstance<StatusDefinition>();
+            taunted.harmful = true;
+            taunted.behaviours = new StatusBehaviour[] { new AimAtSource() };
+            model.State.TryApplyStatus(taunter, model.Enemies[0], new StatusApplication { status = taunted, turns = 1 });
         }
 
         static void StunEnemy(BattleModel model)
@@ -132,6 +143,77 @@ namespace Featherguard.Tests
         public void TheSummary_TellsHowLongTheAttackCharges()
         {
             Assert.AreEqual("One enemy: 200 damage. Charges for 3 turns first.", Strike(200, 3).Summary);
+        }
+
+        [Test]
+        public void TheTarget_IsChosenWhenTheChargeStartsAndTakesTheStrike()
+        {
+            var model = Battle(Unit(Team.Enemies, Strike(200, 2)), false, Unit(Team.Heroes, Strike(1)), Unit(Team.Heroes, Strike(1)));
+
+            var announced = PlayTurn(model).OfType<Charging>().Single().Target;
+            Assert.IsNotNull(announced);
+            Assert.AreEqual(announced, model.Enemies[0].Snapshot().AimedAt);
+            PlayTurn(model);
+            Assert.AreEqual(announced, model.Enemies[0].AimedAt);
+            PlayTurn(model);
+
+            Assert.AreEqual(800, announced.Health);
+            Assert.IsNull(model.Enemies[0].AimedAt);
+        }
+
+        [Test]
+        public void ATaunt_MovesTheAimUntilItWearsOff()
+        {
+            var model = Battle(Unit(Team.Enemies, Strike(200, 3)), false, Unit(Team.Heroes, Strike(1)), Unit(Team.Heroes, Strike(1)));
+            PlayTurn(model);
+            var enemy = model.Enemies[0];
+            var chosen = enemy.AimedAt;
+            var taunter = model.Heroes.First(h => h != chosen);
+
+            Taunt(model, taunter);
+            Assert.AreEqual(taunter, enemy.Snapshot().AimedAt);
+            PlayTurn(model);
+
+            Assert.AreEqual(chosen, enemy.Snapshot().AimedAt);
+        }
+
+        [Test]
+        public void ATauntBeforeTheStrike_TakesTheHit()
+        {
+            var model = Battle(Unit(Team.Enemies, Strike(200, 1)), false, Unit(Team.Heroes, Strike(1)), Unit(Team.Heroes, Strike(1)));
+            PlayTurn(model);
+            var chosen = model.Enemies[0].AimedAt;
+            var taunter = model.Heroes.First(h => h != chosen);
+
+            Taunt(model, taunter);
+            PlayTurn(model);
+
+            Assert.AreEqual(1000, chosen.Health);
+            Assert.AreEqual(800, taunter.Health);
+        }
+
+        [Test]
+        public void ATauntFromBeforeTheCharge_DoesNotReplaceTheChosenTarget()
+        {
+            var model = Battle(Unit(Team.Enemies, Strike(200, 3)), false, Unit(Team.Heroes, Strike(1), 5000), Unit(Team.Heroes, Strike(1), 100));
+            var taunter = model.Heroes[0];
+            Taunt(model, taunter);
+
+            Assert.AreEqual(taunter, PlayTurn(model).OfType<Charging>().Single().Target);
+
+            Assert.AreEqual(model.Heroes[1], model.Enemies[0].AimedAt);
+        }
+
+        [Test]
+        public void AFallenTarget_IsReplacedAtOnce()
+        {
+            var model = Battle(Unit(Team.Enemies, Strike(200, 3)), false, Unit(Team.Heroes, Strike(1)), Unit(Team.Heroes, Strike(1)));
+            PlayTurn(model);
+            var chosen = model.Enemies[0].AimedAt;
+
+            model.State.DealDamage(Team.Enemies, chosen, 5000);
+
+            Assert.AreEqual(model.Heroes.Single(h => h.IsAlive), model.Enemies[0].Snapshot().AimedAt);
         }
     }
 }
