@@ -154,6 +154,21 @@ namespace Featherguard.Battle
     }
 
     [Serializable]
+    public sealed class ShieldBashEffect : AbilityEffect
+    {
+        [Min(0)] public int power = 12;
+        [Tooltip("Part of the attacker's current Shield points added to the damage.")]
+        [Min(0f)] public float shieldShare = 0.5f;
+
+        public override bool Damages => true;
+        public override int ExpectedDamage => power;
+        public override string Summary => $"{power} damage plus {Math.Round(shieldShare * 100f)}% of his Shield";
+
+        public override void Apply(in EffectContext context) =>
+            context.State.DealDamage(context.Actor, context.Target, (int)Math.Round(power + context.Actor.Statuses.ShieldPoints * shieldShare), context.Ability, context.Timing);
+    }
+
+    [Serializable]
     public sealed class HealthCostEffect : AbilityEffect
     {
         [Tooltip("Part of max health it costs; it never takes the last point.")]
