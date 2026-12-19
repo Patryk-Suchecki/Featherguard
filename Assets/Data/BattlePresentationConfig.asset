@@ -89,9 +89,11 @@ MonoBehaviour:
   - {x: -3.7, y: 0, z: -0.55}
   - {x: -5, y: 0, z: 0.6}
   enemySlots:
-  - {x: 2.3, y: 0, z: 0.45}
-  - {x: 3.7, y: 0, z: -0.55}
-  - {x: 5, y: 0, z: 0.6}
+  - {x: 1.2, y: 0, z: 1.2}
+  - {x: 2, y: 0, z: -0.6}
+  - {x: 3.4, y: 0, z: 1.2}
+  - {x: 3.9, y: 0, z: -0.6}
+  - {x: 5.6, y: 0, z: 1.2}
   spawnOffset: 6
   heroYaw: 115
   lightKnockback: 0.22

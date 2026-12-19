@@ -39,6 +39,6 @@ namespace Featherguard.Battle
 
         [Header("Formation")]
         [Min(1)] public int heroSlotCount = 3;
-        [Min(1)] public int enemySlotCount = 3;
+        [Min(1)] public int enemySlotCount = 5;
     }
 }

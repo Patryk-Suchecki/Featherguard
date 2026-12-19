@@ -39,6 +39,7 @@ Source of truth for what is in the game **now**. The agreed target design is [`G
 - **Block timing:** with `BattleSetup.AwaitBlocks` the enemy turn stops before each damaging enemy action (an `EnemyWindup` event) and `Block` resolves it: Good removes 30% and Perfect 60% of the damage for every hero hit, and Perfect adds +10 Rage once. Enemy actions without damage resolve at once. The game turns it on together with the temporary timing prompts.
 - **Taunt** only redirects single-target abilities; abilities that hit all enemies are unaffected.
 - **Waves:** an encounter can have several waves. When the last enemy of a wave falls, the next wave enters and a new player turn starts.
+- **Enemy slots:** the enemy side has 5 slots (`BattleRules.enemySlotCount`), filled front to back; the first one stands closest to the heroes. An enemy takes `UnitDefinition.slotSize` neighbouring slots (1 for every enemy so far) and stands in the middle of them. An enemy that does not fit is left out of the wave. A summoned enemy needs enough neighbouring slots with no living enemy in them, or it does not appear.
 - **Enemy AI:**
   - acts once per enemy turn, Elites twice (`actionsPerTurn`); a special that is due replaces the last action of the turn;
   - uses its special on its first turn and then every N turns (Chieftain: N = 3);
@@ -93,7 +94,7 @@ Each encounter also scales enemy HP and damage, as listed in the Encounters sect
 - 460 HP.
 - Chieftain's Wrath: melee 34, heavy, 35% Stun.
 - On its first turn and every 3rd turn after, Earthquake: hits all heroes for 22, 50% Weaken.
-- At 50% HP it enrages once: +40% damage and summons two Thugs into free slots (a slot is free when no living enemy stands in it). If all slots are taken, fewer or no Thugs appear.
+- At 50% HP it enrages once: +40% damage and summons two Thugs into free enemy slots. If the slots are taken, fewer or no Thugs appear.
 
 ### Statuses
 

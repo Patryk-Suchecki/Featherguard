@@ -40,7 +40,7 @@ namespace Featherguard.Battle.Presentation
 
         IEnumerator Spawn(UnitSpawned e)
         {
-            var home = config.SlotPosition(e.Unit.Team, e.Unit.Slot);
+            var home = config.SlotPosition(e.Unit.Team, e.Unit.Slot, e.Unit.SlotSize);
             bool hero = e.Unit.Team == Team.Heroes;
             var unitView = factory.Create(e.Unit, e.State, hero ? home : home + Vector3.right * config.spawnOffset);
             unitView.HomePosition = home;

@@ -32,7 +32,7 @@ namespace Featherguard.UI
 
             var name = Ui.Rect("Name", rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 30f));
             Ui.Label(name, unit.Definition.displayName, 26, TextAnchor.LowerCenter, Color.white);
-            Ui.Bar(rect, Vector2.zero, new Vector2(200f, 30f), unit.Team == Team.Heroes ? HeroFill : EnemyFill, out bar.fill);
+            Ui.Bar(rect, Vector2.zero, new Vector2(160f, 30f), unit.Team == Team.Heroes ? HeroFill : EnemyFill, out bar.fill);
             var background = (RectTransform)bar.fill.parent;
             background.anchorMin = background.anchorMax = new Vector2(0.5f, 0f);
             background.pivot = new Vector2(0.5f, 0f);
