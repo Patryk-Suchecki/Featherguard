@@ -10,7 +10,7 @@ Timing is what sets the combat apart: the player is not only choosing actions bu
 
 - **Timing result:** `Miss`, `Good` or `Perfect`, judged from when the player taps relative to the target moment.
 - **Attack ring:** shown when a hero uses a damaging ability. A white ring shrinks onto a gold circle; the target moment is when they meet.
-- **Block cue:** shown before a damaging enemy action. The enemy leaps to its target and swings; just before the hit time slows down for a second, with a ring closing on the hero and **BLOCK!** above it.
+- **Block cue:** shown before a damaging enemy action. The enemy leaps to its target and swings; just before the hit time slows down for a moment, with a ring closing on the hero and **BLOCK!** above it.
 - **Window:** how far from the target moment a tap may land and still count as `Good` or `Perfect`.
 - **Pending enemy action:** a damaging enemy action that the model has announced but not resolved yet, waiting for the block result.
 
@@ -48,7 +48,7 @@ Gestures are presentation: they live on the ability's visuals, are judged by pla
 ### Block
 
 1. In the enemy turn, before each damaging enemy action, the model stops and announces the pending action (actor, ability, target).
-2. The battle screen plays the action up to just before the hit: a melee enemy leaps to its target, a ranged one swings from its place. Then time slows down for 1 s and a ring closes on the hero.
+2. The battle screen plays the action up to just before the hit: a melee enemy leaps to its target, a ranged one swings from its place. Then time slows down for 0.6 s and a ring closes on the hero.
 3. The player taps the attacked hero during the slow motion (Space works on a computer). A tap near the moment the ring meets its target is `Perfect`, any other tap in time is `Good`, and no tap is a `Miss`. Taps before the slow motion or beside the hero do nothing. The tap ends the slow motion and the hit lands.
 4. The model resolves the pending action with the block result:
    - `Good`: −30% damage on every hit, for every hero the action hits;
@@ -93,8 +93,8 @@ Gestures are presentation: they live on the ability's visuals, are judged by pla
 | Perfect window | ±60 ms around the target moment | `BattleRules` |
 | Good window | ±150 ms | `BattleRules` |
 | Attack ring duration | 0.8 s from appearing to the target moment | `BattlePresentationConfig` |
-| Block slow motion | 1 s, showing the last 0.15 s of the swing | `BattlePresentationConfig` |
-| Perfect block | ±100 ms around 0.7 s into the slow motion | `BattlePresentationConfig` |
+| Block slow motion | 0.6 s, showing the last 0.09 s of the swing | `BattlePresentationConfig` |
+| Perfect block | ±70 ms around 0.42 s into the slow motion | `BattlePresentationConfig` |
 | Good attack bonus | +25% damage | `BattleRules` |
 | Perfect attack bonus | +50% damage | `BattleRules` |
 | Good block reduction | −30% damage | `BattleRules` |

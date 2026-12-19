@@ -47,13 +47,13 @@ namespace Featherguard.Battle.Presentation
         [Tooltip("Seconds from the ring appearing to the moment it meets the target circle.")]
         [Min(0.1f)] public float attackRingTime = 0.8f;
         [Tooltip("Seconds of slow motion before an enemy hit lands, in which a tap on the hero blocks it.")]
-        [Min(0.2f)] public float blockTime = 1f;
+        [Min(0.2f)] public float blockTime = 0.6f;
         [Tooltip("How much of the swing plays during the slow motion, in seconds at normal speed.")]
-        [Min(0.02f)] public float blockLead = 0.15f;
+        [Min(0.02f)] public float blockLead = 0.09f;
         [Tooltip("Seconds from the start of the slow motion to the perfect moment, when the ring meets its target.")]
-        [Min(0.1f)] public float blockPerfectAt = 0.7f;
+        [Min(0.1f)] public float blockPerfectAt = 0.42f;
         [Tooltip("A tap this close to the perfect moment, in seconds, is a perfect block; any other tap in time is a good one.")]
-        [Min(0f)] public float blockPerfectWindow = 0.1f;
+        [Min(0f)] public float blockPerfectWindow = 0.07f;
 
         [Header("Selection")]
         [Tooltip("Ring under every unit by class; a hero shows it only while it can still act this turn.")]

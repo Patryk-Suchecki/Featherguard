@@ -90,7 +90,7 @@ Round flow:
 | Attack | the hero's own gesture (a ring, a slash, a series of rings, a charge) | +25% damage | +50% damage, extra Rage and the ability's perfect effect |
 | Support | a harder gesture (tracing a line, guiding a light, spinning) | +20% healing and Shield | +40%, extra Rage and the ability's perfect effect |
 | Rage | the hardest gesture (a sequence, or a sign drawn from memory) | +25% damage, +20% healing and Shield | +50% / +40%, extra Rage and the ability's perfect effect |
-| Block | the enemy leaps to the hero and time slows down for a second; the player taps the hero | −30% damage | −60% damage and extra Rage |
+| Block | the enemy leaps to the hero and time slows down for a moment; the player taps the hero | −30% damage | −60% damage and extra Rage |
 
 Every hero has its own gestures, and the stronger the action, the harder the gesture; a miss always gives the normal effect. The gestures are listed in the [timing spec](design/combat/timing.md). The auto-timing accessibility option always gives "good", never "perfect". Some effects only work with perfect timing (for example an extra Burn stack or a guaranteed Stun).
 
