@@ -12,10 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e08598dafcf7395468855c9b59db31d1, type: 3}
   m_Name: Thundercaller
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.UnitDefinition
-  displayName: Thundercaller of Perun
+  displayName: Reina
   team: 0
   heroClass: 3
   maxHealth: 100
+  slotSize: 1
+  extraCritChance: 0
   attack: {fileID: 11400000, guid: 61f0733b49a97c643b1caa75bfb0de54, type: 2}
   support: {fileID: 11400000, guid: 18f2620cc287cb34e9375e4dd3ce8329, type: 2}
   special: {fileID: 11400000, guid: 783ccc8323ed3b3499fd39af2acc195d, type: 2}

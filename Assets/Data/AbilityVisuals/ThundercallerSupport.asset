@@ -16,8 +16,8 @@ MonoBehaviour:
   animationState: Cast
   heavy: 0
   fxColor: {r: 0.55, g: 0.78, b: 1, a: 1}
-  castSound: 0
-  impactSound: 7
+  castSound: 5
+  impactSound: 8
   delivery:
     rid: 2988852411375026202
   impactEffect:
