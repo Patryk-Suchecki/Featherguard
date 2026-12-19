@@ -26,6 +26,7 @@ namespace Featherguard.Game
         StrongholdHud hud;
         CampHud campHud;
         HeroRoster roster;
+        StrongholdBuildings buildings;
         StrongholdPlace campPlace;
         IScreenGestures gestures;
         CameraFlight flight;
@@ -49,6 +50,9 @@ namespace Featherguard.Game
 
             roster = SavedGame.Roster(config);
             SeatHeroes();
+            buildings = SavedGame.Buildings(config);
+            foreach (var building in FindObjectsByType<StrongholdBuilding>())
+                building.Show(buildings.IsUnlocked(building.Building));
 
             var places = FindObjectsByType<StrongholdPlace>();
             campPlace = places.FirstOrDefault(p => p.Kind == StrongholdPlaceKind.Camp);
@@ -156,6 +160,11 @@ namespace Featherguard.Game
         void Select(StrongholdPlace place)
         {
             place.Pulse();
+            if (place.TryGetComponent<StrongholdBuilding>(out var building) && !buildings.IsUnlocked(building.Building))
+            {
+                hud.Toast($"{place.DisplayName}: in ruins");
+                return;
+            }
             switch (place.Kind)
             {
                 case StrongholdPlaceKind.Camp:

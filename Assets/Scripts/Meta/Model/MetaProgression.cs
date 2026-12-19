@@ -23,6 +23,8 @@ namespace Featherguard.Meta
 
         public HeroRoster CreateRoster(IReadOnlyList<UnitDefinition> heroes, int starting, int seats) => new(heroes, starting, seats, Data, store);
 
+        public StrongholdBuildings CreateBuildings() => new(Data, store);
+
         public MaterialStorage CreateStorage(MaterialConfig materials) => new(materials != null ? materials.materials : new MaterialDefinition[0], Data, store);
 
         public PotionBag CreatePotionBag(PotionConfig potions) => new(Recipes(potions).Select(r => r.product).OfType<PotionDefinition>().ToList(), Data, store);

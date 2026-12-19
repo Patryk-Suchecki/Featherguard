@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Battle.Presentation;
 using Featherguard.Core;
@@ -12,6 +13,14 @@ namespace Featherguard.Game
     public static class DebugTools
     {
         static readonly int[] ItemAmounts = { 1, 5, 10 };
+
+        static readonly Dictionary<Building, string> BuildingNames = new()
+        {
+            [Building.Forge] = "Forge",
+            [Building.WiseWomansHut] = "Wise Woman's Hut",
+            [Building.Tavern] = "Tavern",
+            [Building.Shop] = "Shop",
+        };
 
         static DebugMenu menu;
         static BattleController battle;
@@ -35,7 +44,9 @@ namespace Featherguard.Game
                 new DebugAction("Reroll side activities", () => RerollSideActivities(config)),
                 new DebugAction("Open all lands", () => OpenAllLands(config), confirm: true),
                 new DebugAction("Unlock a hero", UnlockHeroes(config)),
-                new DebugAction("Unlock all heroes", () => Unlock(config, roster => roster.JoinAll()), confirm: true),
+                new DebugAction("Unlock all heroes", () => Unlock(() => SavedGame.Roster(config).JoinAll()), confirm: true),
+                new DebugAction("Unlock a building", UnlockBuildings(config)),
+                new DebugAction("Unlock all buildings", () => Unlock(() => SavedGame.Buildings(config).UnlockAll()), confirm: true),
                 new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true),
             });
         }
@@ -63,7 +74,12 @@ namespace Featherguard.Game
 
         static DebugAction[] UnlockHeroes(GameConfig config) =>
             SavedGame.Roster(config).All.Skip(config.startingHeroes)
-                .Select(h => new DebugAction(h.displayName, () => Unlock(config, roster => roster.Join(h)), available: () => !SavedGame.Roster(config).HasJoined(h), keepOpen: true))
+                .Select(h => new DebugAction(h.displayName, () => Unlock(() => SavedGame.Roster(config).Join(h)), available: () => !SavedGame.Roster(config).HasJoined(h), keepOpen: true))
+                .ToArray();
+
+        static DebugAction[] UnlockBuildings(GameConfig config) =>
+            SavedGame.Buildings(config).All
+                .Select(b => new DebugAction(BuildingNames[b], () => Unlock(() => SavedGame.Buildings(config).Unlock(b)), available: () => !SavedGame.Buildings(config).IsUnlocked(b), keepOpen: true))
                 .ToArray();
 
         static void LearnAll(GameConfig config)
@@ -94,9 +110,9 @@ namespace Featherguard.Game
             if (SceneManager.GetActiveScene().name == GameScenes.WorldMap) Load(GameScenes.WorldMap);
         }
 
-        static void Unlock(GameConfig config, Action<HeroRoster> join)
+        static void Unlock(Action unlock)
         {
-            join(SavedGame.Roster(config));
+            unlock();
             if (SceneManager.GetActiveScene().name == GameScenes.Stronghold) Load(GameScenes.Stronghold);
         }
 

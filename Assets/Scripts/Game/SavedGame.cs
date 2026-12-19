@@ -16,6 +16,8 @@ namespace Featherguard.Game
 
         public static WorldProgress World(GameConfig config) => Meta(config).CreateWorld(config.world, UnityRandomSource.Shared);
 
+        public static StrongholdBuildings Buildings(GameConfig config) => Meta(config).CreateBuildings();
+
         public static MaterialStorage Storage(GameConfig config) => Meta(config).CreateStorage(config.materials);
 
         public static PotionBag Potions(GameConfig config) => Meta(config).CreatePotionBag(config.potions);
