@@ -42,15 +42,18 @@ namespace Featherguard.Battle.Presentation
         [Min(0f)] public float afterVictory = 0.8f;
 
         [Header("Timing prompts")]
-        [Tooltip("Temporary attack ring and BLOCK! cue. Off: every attack and block resolves as Miss and enemy turns don't wait.")]
+        [Tooltip("Attack gestures and the block. Off: every attack and block resolves as Miss and enemy turns don't wait.")]
         public bool timingPrompts = true;
         [Tooltip("Seconds from the ring appearing to the moment it meets the target circle.")]
         [Min(0.1f)] public float attackRingTime = 0.8f;
-        [Tooltip("Shortest and longest hold of the enemy wind-up before BLOCK!, in seconds.")]
-        [Min(0f)] public float windupMin = 0.4f;
-        [Min(0f)] public float windupMax = 1.2f;
-        [Tooltip("Seconds between the BLOCK! flash and the hit.")]
-        [Min(0f)] public float blockLead = 0.25f;
+        [Tooltip("Seconds of slow motion before an enemy hit lands, in which a tap on the hero blocks it.")]
+        [Min(0.2f)] public float blockTime = 0.6f;
+        [Tooltip("How much of the swing plays during the slow motion, in seconds at normal speed.")]
+        [Min(0.02f)] public float blockLead = 0.09f;
+        [Tooltip("Seconds from the start of the slow motion to the perfect moment, when the ring meets its target.")]
+        [Min(0.1f)] public float blockPerfectAt = 0.42f;
+        [Tooltip("A tap this close to the perfect moment, in seconds, is a perfect block; any other tap in time is a good one.")]
+        [Min(0f)] public float blockPerfectWindow = 0.07f;
 
         [Header("Selection")]
         [Tooltip("Ring under every unit by class; a hero shows it only while it can still act this turn.")]
@@ -67,6 +70,8 @@ namespace Featherguard.Battle.Presentation
         [Range(0f, 0.3f)] public float tapTolerance = 0.12f;
         [Tooltip("How long a unit or potion is held still before its info shows, in seconds.")]
         [Range(0.1f, 2f)] public float holdToInspect = 0.45f;
+
+        public float BlockSpeed => Mathf.Clamp(blockLead / blockTime, 0.01f, 1f);
 
         public Color BaseColor(UnitDefinition unit) => unit.team == Team.Enemies ? enemyBase : unit.heroClass switch
         {

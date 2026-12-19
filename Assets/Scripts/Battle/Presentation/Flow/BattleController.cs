@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Featherguard.Core;
 using Featherguard.Feedback;
 using UnityEngine;
 
@@ -15,7 +14,6 @@ namespace Featherguard.Battle.Presentation
         public IBattleView View;
         public ITimingCueView TimingCues;
         public ITimingInput TimingInput;
-        public IRandomSource Random;
         public ICombatFeedback Feedback;
         public MonoBehaviour Host;
         public IUnitPicker UnitPicker;
@@ -26,6 +24,7 @@ namespace Featherguard.Battle.Presentation
         readonly PlayerCommands commands;
         readonly TimingPrompt prompt;
         readonly BattleVisuals visuals;
+        readonly IUnitPicker picker;
         EnemyWindup windup;
         IReadOnlyList<BattleEvent> forcedEnd;
 
@@ -39,11 +38,12 @@ namespace Featherguard.Battle.Presentation
         {
             Model = model;
             visuals = services.Visuals;
+            picker = services.UnitPicker;
             Presenter = new BattlePresenter(services.Config, services.Factory, services.Visuals, services.View, services.Feedback, services.Host, model.Rage);
             var highlighter = new TargetHighlighter(Presenter, services.Config);
             commands = new PlayerCommands(model, Presenter, services.UnitPicker, highlighter, services.Feedback, services.View, services.Config.holdToInspect);
             if (services.Config.timingPrompts)
-                prompt = new TimingPrompt(services.Config, new TimingJudge(model.State.Rules), services.TimingCues, services.View, services.Feedback, services.TimingInput, services.Random);
+                prompt = new TimingPrompt(services.Config, new TimingJudge(model.State.Rules), services.TimingCues, services.View, services.Feedback, services.TimingInput);
         }
 
         public void Tick() => commands.Tick();
@@ -92,9 +92,17 @@ namespace Featherguard.Battle.Presentation
         {
             var timing = TimingResult.Miss;
             if (prompt != null)
-                yield return prompt.Block(PointOf(windup?.Target, Model.Heroes), result => timing = result);
+            {
+                var targets = TargetsOf(windup);
+                yield return Presenter.WindUp(windup, targets);
+                var views = targets.Select(Presenter.ViewOf).Where(v => v != null).ToList();
+                yield return prompt.Block(PointOf(targets[targets.Count / 2], Model.Heroes), tap => picker.At(tap, views) != null, result => timing = result);
+            }
             yield return Play(Model.Block(timing));
         }
+
+        List<BattleUnit> TargetsOf(EnemyWindup action) =>
+            action.Ability.TargetsAll ? Model.Heroes.Living.ToList() : new List<BattleUnit> { action.Target };
 
         IEnumerator Play(IReadOnlyList<BattleEvent> events)
         {

@@ -16,12 +16,35 @@ namespace Featherguard.Battle.Presentation
         public ICombatFeedback Feedback;
         public MonoBehaviour Host;
         public Action<int, UnitView> Impact;
+        public bool WoundUp;
     }
 
     [Serializable, MovedFrom(true, sourceAssembly: "Featherguard")]
     public abstract class AbilityDelivery
     {
         public abstract IEnumerator Deliver(DeliveryContext context);
+
+        public IEnumerator WindUp(DeliveryContext context, float lead)
+        {
+            yield return Approach(context);
+            yield return context.Actor.Animator.SwingUntilBeforeHit(context.Visuals.animationState, lead);
+            context.WoundUp = true;
+        }
+
+        protected virtual IEnumerator Approach(DeliveryContext context)
+        {
+            yield break;
+        }
+
+        protected IEnumerator Swing(DeliveryContext context)
+        {
+            if (!context.WoundUp)
+            {
+                yield return Approach(context);
+                context.Actor.Animator.Swing(context.Visuals.animationState);
+            }
+            yield return context.Actor.Animator.UntilHitFrame();
+        }
     }
 
     [Serializable, MovedFrom(true, sourceAssembly: "Featherguard")]
@@ -29,7 +52,7 @@ namespace Featherguard.Battle.Presentation
     {
         public override IEnumerator Deliver(DeliveryContext context)
         {
-            yield return context.Actor.Animator.PlayUntilHitFrame(context.Visuals.animationState);
+            yield return Swing(context);
             context.Feedback.Play(context.Visuals.castSound);
             for (int hit = 0; hit < context.Ability.hits; hit++)
                 foreach (var target in context.Targets)
@@ -48,7 +71,7 @@ namespace Featherguard.Battle.Presentation
         public float recovery = 0.4f;
         public float reach = 0.3f;
 
-        public override IEnumerator Deliver(DeliveryContext context)
+        protected override IEnumerator Approach(DeliveryContext context)
         {
             if (context.Targets.Count == 0) yield break;
             var actor = context.Actor;
@@ -56,7 +79,13 @@ namespace Featherguard.Battle.Presentation
             var strike = victim.transform.position - actor.Facing * (victim.Radius + actor.Radius + reach);
             context.Feedback.Play(SfxId.Whoosh, 0.6f);
             yield return UnitMotion.HopTo(actor.transform, strike, approachTime, approachHop);
-            yield return actor.Animator.PlayUntilHitFrame(context.Visuals.animationState);
+        }
+
+        public override IEnumerator Deliver(DeliveryContext context)
+        {
+            if (context.Targets.Count == 0) yield break;
+            var actor = context.Actor;
+            yield return Swing(context);
             context.Feedback.Play(context.Visuals.castSound);
             for (int i = 0; i < context.Ability.hits; i++)
             {
@@ -83,7 +112,7 @@ namespace Featherguard.Battle.Presentation
 
         public override IEnumerator Deliver(DeliveryContext context)
         {
-            yield return context.Actor.Animator.PlayUntilHitFrame(context.Visuals.animationState);
+            yield return Swing(context);
             var flights = new List<Coroutine>();
             for (int i = 0; i < context.Ability.hits; i++)
             {

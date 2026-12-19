@@ -4,13 +4,13 @@ Layer 8 of the combat specs (see [`../README.md`](../README.md)). The summary is
 
 ## 1. Goal
 
-Timing is what sets the combat apart: the player is not only choosing actions but also performing them. A well-timed attack hits harder, a well-timed block takes the sting out of an enemy hit, and a perfect one feels great and feeds the party's Rage. It must stay readable and fair: one clear cue per action, no rhythm that can be learned by heart, and no punishment beyond losing the bonus.
+Timing is what sets the combat apart: the player is not only choosing actions but also performing them. A well-timed attack hits harder, a well-timed block takes the sting out of an enemy hit, and a perfect one feels great and feeds the party's Rage. It must stay readable and fair: one clear cue per action, and no punishment beyond losing the bonus.
 
 ## 2. Concepts
 
 - **Timing result:** `Miss`, `Good` or `Perfect`, judged from when the player taps relative to the target moment.
 - **Attack ring:** shown when a hero uses a damaging ability. A white ring shrinks onto a gold circle; the target moment is when they meet.
-- **Block cue:** shown before a damaging enemy action. The enemy holds its wind-up (`AttackWindup` clip) for a random time, then a **BLOCK!** flash appears; the target moment is the hit that follows it.
+- **Block cue:** shown before a damaging enemy action. The enemy leaps to its target and swings; just before the hit time slows down for a moment, with a ring closing on the hero and **BLOCK!** above it.
 - **Window:** how far from the target moment a tap may land and still count as `Good` or `Perfect`.
 - **Pending enemy action:** a damaging enemy action that the model has announced but not resolved yet, waiting for the block result.
 
@@ -48,8 +48,8 @@ Gestures are presentation: they live on the ability's visuals, are judged by pla
 ### Block
 
 1. In the enemy turn, before each damaging enemy action, the model stops and announces the pending action (actor, ability, target).
-2. The battle screen plays the actor's `AttackWindup` for a random time, then shows BLOCK! shortly before the hit.
-3. The player taps once. A tap before the BLOCK! flash is wasted: the block counts as `Miss` even if the player taps again.
+2. The battle screen plays the action up to just before the hit: a melee enemy leaps to its target, a ranged one swings from its place. Then time slows down for 0.6 s and a ring closes on the hero.
+3. The player taps the attacked hero during the slow motion (Space works on a computer). A tap near the moment the ring meets its target is `Perfect`, any other tap in time is `Good`, and no tap is a `Miss`. Taps before the slow motion or beside the hero do nothing. The tap ends the slow motion and the hit lands.
 4. The model resolves the pending action with the block result:
    - `Good`: −30% damage on every hit, for every hero the action hits;
    - `Perfect`: −60% damage on every hit, for every hero it hits, and +10 Rage once for the action;
@@ -59,14 +59,14 @@ Gestures are presentation: they live on the ability's visuals, are judged by pla
 ## 4. Edge cases
 
 - **Multi-hit abilities** (for example two arrows): one ring or one block for the whole ability; the result applies to every hit.
-- **Abilities that hit several heroes:** one block protects every hero the action hits.
+- **Abilities that hit several heroes:** one block protects every hero the action hits; a tap on any of them counts.
 - **Elites with two actions:** each damaging action gets its own wind-up and block.
 - **A due special that deals damage** (for example the Chieftain's Earthquake) is blocked like any other damaging action.
 - **Damage over time** (Poison, Burn, Bleed) is not an action and cannot be blocked; it ticks as before.
 - **The target dies before a later hit:** later hits on that target are skipped, as without timing.
 - **Critical hits:** the timing bonus or reduction multiplies the final damage, crits included.
 - **Shield and other modifiers:** they apply as before; the timing multiplier is one more factor on the same roll.
-- **Pause:** the ring and the wind-up stop with the game; judging uses game time, not real time.
+- **Pause:** the gestures and the slow motion stop with the game; judging uses real time without the pauses, so the slow motion does not stretch the windows.
 - **Auto-timing** (accessibility, M2): every timed action resolves as `Good`, never `Perfect`.
 
 ## 5. Connections
@@ -74,7 +74,7 @@ Gestures are presentation: they live on the ability's visuals, are judged by pla
 - **Damage:** the timing multiplier is applied to the damage roll of each hit (`BattleState.DealDamage`).
 - **Rage:** a perfect attack or block adds Rage through the same meter as damage; it can make Rage ready mid-turn.
 - **Enemy brain:** unchanged; it still decides what the enemy does, and the model then decides whether that action waits for a block.
-- **Animation:** heroes play `Attack` after the ring; enemies loop `AttackWindup` while the block cue runs, then play `Attack` with damage on `OnHitFrame`.
+- **Animation:** heroes play `Attack` after the ring; enemies play it before the block, slowed down so that `OnHitFrame` falls at the end of the slow motion.
 - **Sound:** the perfect-timing and block sounds (#22) play on `Perfect` and `Good` results.
 - **Statuses with "perfect only" effects** (an extra Burn stack, a guaranteed Stun) read the timing result of the action; the [status spec](statuses.md) defines them as `Perfect timing` applications.
 
@@ -82,7 +82,7 @@ Gestures are presentation: they live on the ability's visuals, are judged by pla
 
 - **Ring:** white ring, gold target circle, flat shapes with the dark outline of the style guide.
 - **Result text** above the target: "GOOD" or "PERFECT!", with the perfect one bigger, brighter and with its own sound; nothing for `Miss`.
-- **BLOCK! flash:** a bold shape over the targeted hero, readable without colour; the shield shape stays briefly on a successful block.
+- **Block:** the slow motion itself, the ring on the targeted hero and the word BLOCK!, readable without colour; the shield shape stays briefly on a successful block.
 - **Rage:** the meter pulses when a perfect result adds to it.
 - The cue must never depend on colour alone, and each element is readable on a phone in landscape.
 
@@ -93,8 +93,8 @@ Gestures are presentation: they live on the ability's visuals, are judged by pla
 | Perfect window | ±60 ms around the target moment | `BattleRules` |
 | Good window | ±150 ms | `BattleRules` |
 | Attack ring duration | 0.8 s from appearing to the target moment | `BattlePresentationConfig` |
-| Enemy wind-up hold | random 0.4–1.2 s (through `IRandomSource`) | `BattlePresentationConfig` |
-| BLOCK! lead | 0.25 s before the hit | `BattlePresentationConfig` |
+| Block slow motion | 0.6 s, showing the last 0.09 s of the swing | `BattlePresentationConfig` |
+| Perfect block | ±70 ms around 0.42 s into the slow motion | `BattlePresentationConfig` |
 | Good attack bonus | +25% damage | `BattleRules` |
 | Perfect attack bonus | +50% damage | `BattleRules` |
 | Good block reduction | −30% damage | `BattleRules` |
@@ -117,5 +117,5 @@ These become EditMode tests on the model:
 ## 9. Open questions
 
 - Should a `Miss` attack ever be worse than normal damage, for example on bosses?
-- Does the block window shrink against Elites and bosses, or only their wind-up get harder to read?
+- Does the slow motion get shorter against Elites and bosses?
 - How are attack and block timing taught in the tutorial (M2)?
