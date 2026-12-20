@@ -21,6 +21,8 @@ namespace Featherguard.EditorTools
         static readonly Color Purple = new(0.65f, 0.4f, 0.95f);
         static readonly Color Steel = new(0.82f, 0.86f, 0.92f);
         static readonly Color Bone = new(0.95f, 0.93f, 0.86f);
+        static readonly Color BoneDark = new(0.62f, 0.58f, 0.52f);
+        static readonly Color Teal = new(0.28f, 0.74f, 0.68f);
         static readonly Color Wood = new(0.55f, 0.33f, 0.15f);
 
         class Painter
@@ -130,6 +132,10 @@ namespace Featherguard.EditorTools
             Union(Circle(p, c + V(0f, 0.08f) * s, 0.32f * s), Box(p, c + V(0f, -0.22f) * s, V(0.17f, 0.12f) * s, 0.05f * s)),
             -Union(Circle(p, c + V(-0.13f, 0.04f) * s, 0.09f * s), Circle(p, c + V(0.13f, 0.04f) * s, 0.09f * s),
                 Polygon(p, c + V(-0.05f, -0.12f) * s, c + V(0.05f, -0.12f) * s, c + V(0f, -0.04f) * s)));
+
+        static float Horns(Vector2 p) => Union(
+            Polygon(p, V(0.3f, 0.6f), V(0.14f, 0.66f), V(0.06f, 0.94f), V(0.24f, 0.8f), V(0.44f, 0.76f)),
+            Polygon(p, V(0.7f, 0.6f), V(0.86f, 0.66f), V(0.94f, 0.94f), V(0.76f, 0.8f), V(0.56f, 0.76f)));
 
         static readonly Vector2 Mid = V(0.5f, 0.5f);
 
@@ -279,6 +285,47 @@ namespace Featherguard.EditorTools
             ["Flag"] = g =>
             {
                 g.Fill(p => Union(Box(p, V(0.24f, 0.5f), V(0.035f, 0.4f)), Polygon(p, V(0.27f, 0.88f), V(0.84f, 0.74f), V(0.27f, 0.56f))), Red);
+            },
+            ["FightSingle"] = g =>
+            {
+                g.Fill(p => Sword(V(1f - p.x, p.y)), Steel);
+                g.Fill(p => Segment(p, V(0.8f, 0.2f), V(0.64f, 0.36f), 0.045f), Wood, 0f);
+                g.Fill(Sword, Steel);
+                g.Fill(p => Segment(p, V(0.2f, 0.2f), V(0.36f, 0.36f), 0.045f), Wood, 0f);
+            },
+            ["FightWaves"] = g =>
+            {
+                g.Fill(p => Union(Skull(p, V(0.26f, 0.68f), 0.6f), Skull(p, V(0.74f, 0.68f), 0.6f)), BoneDark, 0.03f);
+                g.Fill(p => Skull(p, V(0.5f, 0.36f), 0.8f), Bone);
+            },
+            ["FightPuzzle"] = g =>
+            {
+                Func<Vector2, float> piece = p => Mathf.Max(
+                    Union(Box(p, V(0.44f, 0.44f), V(0.3f, 0.3f), 0.05f), Circle(p, V(0.44f, 0.8f), 0.115f), Circle(p, V(0.8f, 0.44f), 0.115f)),
+                    -Union(Circle(p, V(0.2f, 0.44f), 0.11f), Circle(p, V(0.44f, 0.2f), 0.11f)));
+                g.Fill(piece, Teal);
+                g.Shine(piece, Color.white, V(-0.04f, 0.04f), 0.35f);
+            },
+            ["FightElite"] = g =>
+            {
+                g.Fill(Horns, Wood);
+                g.Fill(p => Skull(p, V(0.5f, 0.42f), 0.9f), Red);
+            },
+            ["FightBoss"] = g =>
+            {
+                g.Fill(p => Skull(p, V(0.5f, 0.36f), 0.86f), Bone);
+                g.Fill(p => Polygon(p, V(0.2f, 0.56f), V(0.14f, 0.9f), V(0.34f, 0.74f), V(0.5f, 0.96f), V(0.66f, 0.74f), V(0.86f, 0.9f), V(0.8f, 0.56f)), Gold);
+                g.Fill(p => Circle(p, V(0.5f, 0.68f), 0.055f), Red, 0f);
+            },
+            ["Unlock"] = g =>
+            {
+                g.Fill(p => Union(Polygon(p, Star(V(0.44f, 0.46f), 0.42f, 0.13f, 4)), Polygon(p, Star(V(0.82f, 0.82f), 0.15f, 0.05f, 4))), Gold);
+                g.Fill(p => Polygon(p, Star(V(0.44f, 0.46f), 0.24f, 0.08f, 4)), new Color(1f, 0.97f, 0.75f), 0f);
+            },
+            ["ExpBoost"] = g =>
+            {
+                foreach (float y in new[] { 0.14f, 0.36f, 0.58f })
+                    g.Fill(p => Polygon(p, V(0.16f, y), V(0.5f, y + 0.22f), V(0.84f, y), V(0.84f, y + 0.12f), V(0.5f, y + 0.34f), V(0.16f, y + 0.12f)), y > 0.5f ? new Color(0.65f, 0.86f, 1f) : Blue);
             },
         };
 

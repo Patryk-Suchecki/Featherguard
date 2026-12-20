@@ -27,12 +27,14 @@ namespace Featherguard.Battle.Presentation
         readonly IUnitPicker picker;
         EnemyWindup windup;
         IReadOnlyList<BattleEvent> forcedEnd;
+        bool skipping;
 
         public BattleModel Model { get; }
         public BattlePresenter Presenter { get; }
         public IPlayerCommands Commands => commands;
         public IPotionCommands Potions => commands;
         public BattleResult Result => Model.Result;
+        public bool CanSkipWave => Model.AwaitingInput && commands.AcceptingInput;
 
         public BattleController(BattleModel model, BattleServices services)
         {
@@ -53,6 +55,8 @@ namespace Featherguard.Battle.Presentation
             if (!Model.IsFinished) forcedEnd = Model.End(victory);
         }
 
+        public void SkipWave() => skipping = CanSkipWave;
+
         public IEnumerator Run()
         {
             yield return Play(Model.Start());
@@ -64,10 +68,17 @@ namespace Featherguard.Battle.Presentation
                     continue;
                 }
 
+                skipping = false;
                 commands.Open();
-                while (commands.Chosen == null && commands.ChosenPotion == null && forcedEnd == null)
+                while (commands.Chosen == null && commands.ChosenPotion == null && forcedEnd == null && !skipping)
                     yield return null;
                 if (forcedEnd != null) break;
+                if (skipping)
+                {
+                    commands.Close();
+                    yield return Play(Model.SkipWave());
+                    continue;
+                }
                 if (commands.ChosenPotion != null)
                 {
                     var potion = commands.TakeChosenPotion();
@@ -78,7 +89,7 @@ namespace Featherguard.Battle.Presentation
                 var timing = TimingResult.Miss;
                 if (prompt != null && Model.IsTimed(command.Hero, command.Ability))
                 {
-                    var gesture = visuals.Abilities.Of(command.Ability).gesture;
+                    var gesture = visuals.LookOf(command.Ability).gesture;
                     var squad = command.Ability.TargetsEnemies ? Model.Enemies : Model.Heroes;
                     yield return prompt.Perform(gesture, PointOf(command.Target, squad), result => timing = result);
                 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Core;
@@ -6,30 +7,19 @@ namespace Featherguard.Meta
 {
     public static class MaterialRewards
     {
-        static readonly MaterialRarity[] LandRarities = { MaterialRarity.Common, MaterialRarity.Uncommon, MaterialRarity.Rare };
+        public static bool CanDrop(ActivityDefinition activity, MaterialConfig config) => config.materials.Any(m => m != null && m.land == activity.land);
 
-        public static IReadOnlyList<MaterialStack> Roll(ActivityDefinition activity, float daringMultiplier, MaterialConfig config, IRandomSource random)
+        public static MaterialStack Roll(ActivityDefinition activity, float daringMultiplier, MaterialConfig config, IRandomSource random)
         {
-            if (activity == null || activity.reward != RewardKind.Materials || config == null) return new List<MaterialStack>();
-
-            var drops = new List<MaterialDefinition>();
-            var own = config.materials.Where(m => m != null && m.land == activity.land).ToList();
-            int amount = (int)System.Math.Round(Amount(activity.type, config) * daringMultiplier);
-            for (int i = 0; i < amount; i++)
-            {
-                var rarity = WeightedRandom.Pick(LandRarities, r => Weight(r, activity.threat, config), random);
-                var options = own.Where(m => m.rarity == rarity).ToList();
-                if (options.Count > 0) drops.Add(WeightedRandom.PickUniform(options, random));
-            }
-            Universal(MaterialRarity.Epic, config.epicChance * daringMultiplier, config, random, drops);
-            Universal(MaterialRarity.Legendary, config.legendaryChance * daringMultiplier, config, random, drops);
-
-            return drops.GroupBy(m => m).Select(g => new MaterialStack(g.Key, g.Count())).ToList();
+            var material = Universal(MaterialRarity.Legendary, config.legendaryChance * daringMultiplier, config, random)
+                ?? Universal(MaterialRarity.Epic, config.epicChance * daringMultiplier, config, random)
+                ?? OfLand(activity, config, random);
+            return new MaterialStack(material, (int)Math.Round(Amount(material.rarity, config) * daringMultiplier, MidpointRounding.AwayFromZero));
         }
 
         public static float Weight(MaterialRarity rarity, int threat, MaterialConfig config)
         {
-            int above = System.Math.Max(0, threat - 1);
+            int above = Math.Max(0, threat - 1);
             return rarity switch
             {
                 MaterialRarity.Common => config.commonWeight,
@@ -39,17 +29,25 @@ namespace Featherguard.Meta
             };
         }
 
-        static int Amount(ActivityType type, MaterialConfig config)
+        static int Amount(MaterialRarity rarity, MaterialConfig config)
         {
-            int index = (int)type;
-            return index < config.amountByType.Length ? config.amountByType[index] : 1;
+            int index = (int)rarity;
+            return index < config.amountByRarity.Length ? config.amountByRarity[index] : 1;
         }
 
-        static void Universal(MaterialRarity rarity, float chance, MaterialConfig config, IRandomSource random, List<MaterialDefinition> drops)
+        static MaterialDefinition OfLand(ActivityDefinition activity, MaterialConfig config, IRandomSource random)
         {
-            if (random.Value >= chance) return;
+            var own = config.materials.Where(m => m != null && m.land == activity.land).ToList();
+            var rarities = own.Select(m => m.rarity).Distinct().OrderBy(r => r).ToList();
+            var rarity = WeightedRandom.Pick(rarities, r => Weight(r, activity.threat, config), random);
+            return WeightedRandom.PickUniform(own.Where(m => m.rarity == rarity).ToList(), random);
+        }
+
+        static MaterialDefinition Universal(MaterialRarity rarity, float chance, MaterialConfig config, IRandomSource random)
+        {
+            if (random.Value >= chance) return null;
             var options = config.materials.Where(m => m != null && m.land == null && m.rarity == rarity).ToList();
-            if (options.Count > 0) drops.Add(WeightedRandom.PickUniform(options, random));
+            return options.Count > 0 ? WeightedRandom.PickUniform(options, random) : null;
         }
     }
 }

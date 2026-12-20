@@ -21,9 +21,20 @@ MonoBehaviour:
   attack: {fileID: 11400000, guid: 61f0733b49a97c643b1caa75bfb0de54, type: 2}
   support: {fileID: 11400000, guid: 18f2620cc287cb34e9375e4dd3ce8329, type: 2}
   special: {fileID: 11400000, guid: 783ccc8323ed3b3499fd39af2acc195d, type: 2}
+  talents:
+  - options:
+    - {fileID: 11400000, guid: dc6d0904ea4332d45b41c75c8ee991cc, type: 2}
+    - {fileID: 11400000, guid: d42e3bc73a6e4754eb17842e164b9f44, type: 2}
+  - options:
+    - {fileID: 11400000, guid: cb22151c21f29ae4a8a203b3fc640a52, type: 2}
+    - {fileID: 11400000, guid: bf6aeedf062e35640996e685be952764, type: 2}
+  - options:
+    - {fileID: 11400000, guid: 62559ae5cd5a91e41b19ae13bb7fcccd, type: 2}
+    - {fileID: 11400000, guid: 852a10e0d14a51c49b3a2b6577f13c78, type: 2}
   ai:
     actionsPerTurn: 1
     specialEvery: 0
+    sharedSpecial: 0
     supportChance: 0.45
     healThreshold: 0.6
     healChance: 0.75
