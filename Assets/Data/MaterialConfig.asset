@@ -35,7 +35,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 880b065ad132b61498232b3024528bcd, type: 2}
   - {fileID: 11400000, guid: 2e48c5dcbd877c3468ef9a81f18cb8b6, type: 2}
   - {fileID: 11400000, guid: 00ec7a9dbe74d084b926f0ccc2f7827b, type: 2}
-  amountByType: 0200000003000000020000000300000004000000i
+  amountByRarity: 0300000002000000010000000100000001000000i
   commonWeight: 70
   uncommonWeight: 25
   rareWeight: 5

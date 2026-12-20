@@ -9,13 +9,12 @@ namespace Featherguard.Battle.Presentation
             if (hero == null) return false;
 
             bool tap = !moved && (droppedOn == null || droppedOn == hero);
-            var definition = hero.Definition;
             if (specialArmed)
-                ability = definition.special;
+                ability = hero.Special;
             else if (tap)
-                ability = definition.support;
+                ability = hero.Support;
             else if (droppedOn != null)
-                ability = droppedOn.Team == hero.Team ? definition.support : definition.attack;
+                ability = droppedOn.Team == hero.Team ? hero.Support : hero.Attack;
             if (ability == null) return false;
 
             if (ability.TargetsAll)
