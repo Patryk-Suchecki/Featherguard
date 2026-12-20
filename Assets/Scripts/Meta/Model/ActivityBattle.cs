@@ -19,8 +19,5 @@ namespace Featherguard.Meta
         };
 
         public static int Waves(ActivityDefinition activity) => activity.encounter != null && activity.encounter.waves != null ? activity.encounter.waves.Length : 0;
-
-        public static int Gold(ActivityDefinition activity, float daringMultiplier) =>
-            activity.encounter != null ? (int)(activity.encounter.goldReward * daringMultiplier) : 0;
     }
 }

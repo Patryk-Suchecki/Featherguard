@@ -1,9 +1,11 @@
+using UnityEngine;
+
 namespace Featherguard.Battle.Presentation
 {
     public interface ITimingInput
     {
         float FrameTime { get; }
-        bool Pressed();
+        Vector2 Pointer { get; }
         GestureSample Sample();
     }
 }

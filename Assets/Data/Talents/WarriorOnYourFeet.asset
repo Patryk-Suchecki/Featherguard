@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49a22a347cbcc86fe6fcb57147527303, type: 3}
+  m_Name: WarriorOnYourFeet
+  m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.TalentDefinition
+  displayName: On Your Feet
+  description: War Shout also wakes Stunned allies, who can act at once, and protects the party from Stun for 1 turn.
+  changes:
+  - rid: 9156028504400461829
+  traits: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 9156028504400461829
+      type: {class: AddEffects, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        slot: 1
+        effects:
+        - rid: 9156028504400461830
+        - rid: 9156028504400461831
+    - rid: 9156028504400461830
+      type: {class: WakeEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        status: {fileID: 11400000, guid: 9ed2d30f57628cf47a79c05b0c8892b2, type: 2}
+    - rid: 9156028504400461831
+      type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        application:
+          status: {fileID: 11400000, guid: c77485f5b13e97246ba3d0d83a393fd0, type: 2}
+          turns: 1
+          potency: 0
+          chance: 1
+          onSelf: 0
+          condition: 0

@@ -10,6 +10,7 @@ namespace Featherguard.Battle.Presentation
     {
         readonly BattleEventRouter router;
         readonly UnitStage stage;
+        readonly ActionPlayback actions;
 
         public RageMeter Rage { get; }
         public IEnumerable<UnitView> Views => stage.Views;
@@ -27,11 +28,14 @@ namespace Featherguard.Battle.Presentation
             stage = new UnitStage(config, factory, view, feedback, host);
             stage.Register(router);
             new BattleAnnouncer(config, view, feedback, stage, Rage).Register(router);
-            new ActionPlayback(config, visuals, view, feedback, host, stage, router).Register();
+            actions = new ActionPlayback(config, visuals, view, feedback, host, stage, router);
+            actions.Register();
             new PotionPlayback(config, view, feedback, stage).Register(router);
         }
 
         public UnitView ViewOf(BattleUnit unit) => stage.ViewOf(unit);
+
+        public IEnumerator WindUp(EnemyWindup windup, IEnumerable<BattleUnit> targets) => actions.WindUp(windup, targets);
 
         public IEnumerator Play(IReadOnlyList<BattleEvent> events) => router.Play(events);
     }

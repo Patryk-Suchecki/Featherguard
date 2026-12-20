@@ -44,6 +44,8 @@ namespace Featherguard.Meta
 
         public UnitDefinition AtSeat(int seat) => seat >= 0 && seat < joined.Count ? joined[seat] : null;
 
+        public static bool HasJoined(UnitDefinition hero, SaveData data) => data.heroes.Contains(hero.name);
+
         public bool HasJoined(UnitDefinition hero) => joined.Contains(hero);
 
         public bool InParty(UnitDefinition hero) => party.Contains(hero);
