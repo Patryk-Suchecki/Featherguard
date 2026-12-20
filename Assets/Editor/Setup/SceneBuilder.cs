@@ -13,22 +13,28 @@ namespace Featherguard.EditorTools
         public static void Build(GameConfig config)
         {
             var postProfile = CreatePostProfile();
+            string configPath = AssetDatabase.GetAssetPath(config);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            ConfigureLighting();
+            config = AssetDatabase.LoadAssetAtPath<GameConfig>(configPath);
+            var defaultBackdrop = new GameObject("DefaultBackdrop").transform;
+            ConfigureLighting(defaultBackdrop);
+            var backdrops = BackdropBuilder.Build(config.world.lands);
             var (camera, shake) = CreateCamera();
             var volume = new GameObject("PostFX").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = postProfile;
 
             var arena = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{ContentPaths.Environment}/Arena.fbx"));
-            arena.transform.position = Vector3.zero;
+            arena.transform.SetParent(defaultBackdrop, false);
 
             var bootstrap = new GameObject("Game").AddComponent<GameBootstrap>();
             var serialized = new SerializedObject(bootstrap);
             serialized.FindProperty("config").objectReferenceValue = config;
             serialized.FindProperty("battleCamera").objectReferenceValue = camera;
             serialized.FindProperty("cameraShake").objectReferenceValue = shake;
+            serialized.FindProperty("defaultBackdrop").objectReferenceValue = defaultBackdrop.gameObject;
+            SerializedArray.Set(serialized.FindProperty("landBackdrops"), backdrops);
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             Seeder.EnsureFolder(System.IO.Path.GetDirectoryName(ContentPaths.Scene));
@@ -36,7 +42,7 @@ namespace Featherguard.EditorTools
             BuildScenes.Register();
         }
 
-        static void ConfigureLighting()
+        static void ConfigureLighting(Transform parent)
         {
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -50,6 +56,7 @@ namespace Featherguard.EditorTools
             RenderSettings.fogEndDistance = 95f;
 
             var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.transform.SetParent(parent, false);
             sun.type = LightType.Directional;
             sun.color = new Color(1f, 0.95f, 0.86f);
             sun.intensity = 1.6f;

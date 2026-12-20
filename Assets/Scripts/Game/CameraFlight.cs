@@ -6,6 +6,8 @@ namespace Featherguard.Game
 {
     public class CameraFlight : MonoBehaviour
     {
+        const float LongestStep = 0.05f;
+
         Transform view;
         float duration;
         Coroutine flight;
@@ -29,7 +31,7 @@ namespace Featherguard.Game
         IEnumerator Flight(Pose target, Action arrived)
         {
             var start = new Pose(view.position, view.rotation);
-            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / duration)
+            for (float t = 0f; t < 1f; t += Mathf.Min(Time.unscaledDeltaTime, LongestStep) / duration)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t);
                 view.SetPositionAndRotation(Vector3.Lerp(start.position, target.position, k), Quaternion.Slerp(start.rotation, target.rotation, k));

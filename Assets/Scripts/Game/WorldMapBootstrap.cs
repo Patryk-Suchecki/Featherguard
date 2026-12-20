@@ -6,7 +6,6 @@ using Featherguard.Feedback;
 using Featherguard.Meta;
 using Featherguard.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Featherguard.Game
 {
@@ -45,22 +44,26 @@ namespace Featherguard.Game
 
             overview = new Pose(sceneCamera.transform.position, sceneCamera.transform.rotation);
             flight = gameObject.AddComponent<CameraFlight>();
-            flight.Init(sceneCamera.transform, MapTravel.FlightTime);
-            if (MapTravel.Arrive()) ArriveFromStronghold();
+            flight.Init(sceneCamera.transform, SceneTravel.FlightTime);
+            if (SceneTravel.Arrive(out var origin)) ArriveFrom(origin);
         }
 
         Pose OverStronghold()
         {
             var forward = overview.rotation * Vector3.forward;
-            var focus = overview.position - forward * (overview.position.y / forward.y);
-            return new Pose(Vector3.Lerp(focus, overview.position, CloseUp), overview.rotation);
+            return Over(overview.position - forward * (overview.position.y / forward.y));
         }
 
-        void ArriveFromStronghold()
+        Pose OverLand(WorldMapLand land) => Over(Vector3.Lerp(land.LabelAnchor.position, land.ActivitiesAnchor.position, 0.5f));
+
+        Pose Over(Vector3 focus) => new(Vector3.Lerp(focus, overview.position, CloseUp), overview.rotation);
+
+        void ArriveFrom(LandDefinition origin)
         {
+            var land = lands.FirstOrDefault(l => l.Land == origin);
             hud.SetVisible(false);
-            flight.Jump(OverStronghold());
-            FogCurtain.Create(covering: true).Clear(MapTravel.ClearTime);
+            flight.Jump(land != null ? OverLand(land) : OverStronghold());
+            FogCurtain.Create(covering: true).Clear(SceneTravel.ClearTime);
             flight.Fly(overview, () => hud.SetVisible(true));
         }
 
@@ -119,22 +122,22 @@ namespace Featherguard.Game
         {
             if (leaving || !world.Choose(activity)) return;
             leaving = true;
-            FeedbackHub.Ui(SfxId.Whoosh);
-            SceneManager.LoadScene(GameScenes.Preparation);
+            Depart(OverLand(lands.First(l => l.Land == activity.land)), GameScenes.Preparation);
         }
 
         void Back()
         {
             if (leaving) return;
             leaving = true;
+            Depart(OverStronghold(), GameScenes.Stronghold);
+        }
+
+        void Depart(Pose towards, string scene)
+        {
             FeedbackHub.Ui(SfxId.Whoosh);
             hud.SetVisible(false);
-            FogCurtain.Create(covering: false).Cover(MapTravel.CoverTime);
-            flight.Fly(OverStronghold(), () =>
-            {
-                MapTravel.Begin();
-                SceneManager.LoadScene(GameScenes.Stronghold);
-            });
+            FogCurtain.Create(covering: false).Cover(SceneTravel.CoverTime);
+            flight.Fly(towards, () => SceneTravel.Load(scene));
         }
     }
 }

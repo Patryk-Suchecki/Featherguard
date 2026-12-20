@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +7,6 @@ using Featherguard.Core;
 using Featherguard.Meta;
 using Featherguard.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Featherguard.Game
 {
@@ -58,7 +58,7 @@ namespace Featherguard.Game
                 NewTalents = gains.Where(talents.OpensTier).Select(g => g.Hero).ToList(),
                 UnlockSprite = UnlockSprite(),
                 Progress = !story ? null : world.IsStoryComplete ? "The story is complete" : $"Story missions {world.StoryWon} / {world.StoryCount}",
-            }, () => Load(GameScenes.WorldMap));
+            }, ReturnToMap);
         }
 
         string UnlockSprite() => activity.unlock switch
@@ -71,15 +71,17 @@ namespace Featherguard.Game
         public void Abandon()
         {
             world.ClearChoice();
-            Load(GameScenes.WorldMap);
+            ReturnToMap();
         }
 
-        static void Retry() => Load(GameScenes.Preparation);
+        void ReturnToMap() => Leave(() => SceneTravel.Load(GameScenes.WorldMap, activity.land));
 
-        static void Load(string scene)
+        static void Retry() => Leave(() => SceneTravel.Load(GameScenes.Preparation));
+
+        static void Leave(Action covered)
         {
-            GameClock.Paused = false;
-            SceneManager.LoadScene(scene);
+            GameClock.Paused = true;
+            FogCurtain.Create(covering: false).Cover(SceneTravel.CoverTime, covered);
         }
     }
 }

@@ -5,8 +5,6 @@ using Featherguard.Meta;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace Featherguard.EditorTools
 {
@@ -92,14 +90,14 @@ namespace Featherguard.EditorTools
             config = AssetDatabase.LoadAssetAtPath<GameConfig>(configPath);
             campfirePosition = SceneLayout.Point(layout.campfire);
             NightScene.PostFX(ContentPaths.StrongholdPostProfile);
-            WarmPostFX();
+            NightScene.Grade(ContentPaths.StrongholdPostProfile, Saturation, ColorFilter);
             var moon = NightScene.ConfigureLighting();
             moon.intensity = MoonIntensity;
             moon.color = Moonlight;
             RenderSettings.fogColor = Horizon;
             RenderSettings.fogDensity = FogDensity;
             RenderSettings.skybox = SkyMaterial();
-            var camera = Camera(layout.camera);
+            var camera = NightScene.CreateCamera(layout.camera, FarClip);
 
             var world = new GameObject("World").transform;
             Transform campfire = null;
@@ -134,17 +132,6 @@ namespace Featherguard.EditorTools
             EditorSceneManager.SaveScene(scene, ContentPaths.StrongholdScene);
             BuildScenes.Register();
             AssetDatabase.SaveAssets();
-        }
-
-        static Camera Camera(CameraPlacement placement)
-        {
-            var position = SceneLayout.Point(placement.position);
-            var forward = SceneLayout.Point(placement.forward);
-            var camera = NightScene.CreateCamera(position, position + forward, placement.fieldOfView);
-            camera.transform.rotation = Quaternion.LookRotation(forward, SceneLayout.Point(placement.up));
-            camera.farClipPlane = FarClip;
-            camera.clearFlags = CameraClearFlags.Skybox;
-            return camera;
         }
 
         static Material SkyMaterial()
@@ -217,15 +204,6 @@ namespace Featherguard.EditorTools
             group.SetParent(parent, false);
             group.position = position;
             return group;
-        }
-
-        static void WarmPostFX()
-        {
-            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(ContentPaths.StrongholdPostProfile);
-            if (profile == null || !profile.TryGet<ColorAdjustments>(out var color)) return;
-            color.saturation.Override(Saturation);
-            color.colorFilter.Override(ColorFilter);
-            EditorUtility.SetDirty(profile);
         }
 
         void Flame(Transform campfire, Transform fireLight)

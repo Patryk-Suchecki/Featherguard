@@ -63,7 +63,7 @@ namespace Featherguard.Game
             ShowSeats();
             fromPreparation = SavedGame.World(config).Chosen != null;
             if (fromPreparation) EnterCamp(instant: true);
-            else if (MapTravel.Arrive()) ArriveFromMap();
+            else if (SceneTravel.Arrive()) ArriveFromMap();
         }
 
         Pose Departure()
@@ -78,7 +78,7 @@ namespace Featherguard.Game
         {
             hud.SetOverviewVisible(false);
             flight.Jump(Departure());
-            FogCurtain.Create(covering: true).Clear(MapTravel.ClearTime);
+            FogCurtain.Create(covering: true).Clear(SceneTravel.ClearTime);
             flight.Fly(overview, () => hud.SetOverviewVisible(true));
         }
 
@@ -87,12 +87,8 @@ namespace Featherguard.Game
             leaving = true;
             FeedbackHub.Ui(SfxId.Rage);
             hud.SetOverviewVisible(false);
-            FogCurtain.Create(covering: false).Cover(MapTravel.CoverTime);
-            flight.Fly(Departure(), () =>
-            {
-                MapTravel.Begin();
-                SceneManager.LoadScene(GameScenes.WorldMap);
-            });
+            FogCurtain.Create(covering: false).Cover(SceneTravel.CoverTime);
+            flight.Fly(Departure(), () => SceneTravel.Load(GameScenes.WorldMap));
         }
 
         void Update()
