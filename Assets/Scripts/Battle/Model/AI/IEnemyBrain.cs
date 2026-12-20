@@ -15,5 +15,6 @@ namespace Featherguard.Battle
     public interface IEnemyBrain
     {
         EnemyDecision Decide(BattleUnit enemy, BattleState state);
+        BattleUnit ChooseTarget(BattleUnit enemy, AbilityDefinition ability, BattleState state);
     }
 }

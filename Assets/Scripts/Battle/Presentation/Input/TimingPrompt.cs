@@ -13,10 +13,9 @@ namespace Featherguard.Battle.Presentation
         readonly IPopupView view;
         readonly ISoundPlayer sounds;
         readonly ITimingInput input;
-        readonly IRandomSource random;
         readonly TimingJudge judge;
 
-        public TimingPrompt(BattlePresentationConfig config, TimingJudge judge, ITimingCueView cues, IPopupView view, ISoundPlayer sounds, ITimingInput input, IRandomSource random)
+        public TimingPrompt(BattlePresentationConfig config, TimingJudge judge, ITimingCueView cues, IPopupView view, ISoundPlayer sounds, ITimingInput input)
         {
             this.config = config;
             this.judge = judge;
@@ -24,18 +23,41 @@ namespace Featherguard.Battle.Presentation
             this.view = view;
             this.sounds = sounds;
             this.input = input;
-            this.random = random;
         }
 
         public IEnumerator Perform(TimingGesture gesture, Vector3 world, Action<TimingResult> done)
         {
             var run = (gesture ?? new RingGesture { closeTime = config.attackRingTime }).Start(judge);
+            yield return Play(run, world, input.Sample);
+            Announce(world, run.Result, "PERFECT!", "GOOD", SfxId.Click);
+            done(run.Result);
+        }
+
+        public IEnumerator Block(Vector3 world, Func<Vector2, bool> onHero, Action<TimingResult> done)
+        {
+            GestureSample TapOnHero()
+            {
+                var sample = input.Sample();
+                bool tapped = sample.Pressed && (sample.FromKey || onHero(input.Pointer));
+                return new GestureSample(tapped, sample.Held, sample.Released, sample.Position, sample.FromKey);
+            }
+
+            var run = new BlockRun(config.blockTime, config.blockPerfectAt, config.blockPerfectWindow);
+            GameClock.Speed = config.BlockSpeed;
+            yield return Play(run, world, TapOnHero);
+            GameClock.Speed = 1f;
+            Announce(world, run.Result, "PERFECT BLOCK!", "BLOCK", SfxId.Block);
+            done(run.Result);
+        }
+
+        IEnumerator Play(GestureRun run, Vector3 world, Func<GestureSample> read)
+        {
             var sketch = new GestureSketch();
             yield return null;
             while (!run.Finished)
             {
                 float frame = input.FrameTime;
-                if (frame > 0f) run.Tick(frame, input.Sample());
+                if (frame > 0f) run.Tick(frame, read());
                 while (run.TryTakeCue(out var part))
                     if (!run.Finished) PlayPart(part);
                 sketch.Clear(run.AtTarget ? world : null);
@@ -44,40 +66,11 @@ namespace Featherguard.Battle.Presentation
                 yield return null;
             }
             cues.HideTimingCue();
-            Announce(world, run.Result, "PERFECT!", "GOOD", SfxId.Click);
-            done(run.Result);
         }
 
         void PlayPart(TimingResult part)
         {
             if (part != TimingResult.Miss) sounds.Play(part == TimingResult.Perfect ? SfxId.Buff : SfxId.Click);
-        }
-
-        public IEnumerator Block(Vector3 world, Action<TimingResult> done)
-        {
-            bool wasted = false;
-            float windup = random.Range(config.windupMin, config.windupMax);
-            yield return null;
-            for (float t = 0f; t < windup; t += input.FrameTime)
-            {
-                wasted |= input.Pressed();
-                yield return null;
-            }
-
-            var result = TimingResult.Miss;
-            for (float t = 0f; t <= config.blockLead + judge.GoodWindow; t += input.FrameTime)
-            {
-                cues.ShowBlockCue(world);
-                if (!wasted && input.Pressed())
-                {
-                    result = judge.Judge(t - config.blockLead);
-                    break;
-                }
-                yield return null;
-            }
-            cues.HideTimingCue();
-            Announce(world, result, "PERFECT BLOCK!", "BLOCK", SfxId.Block);
-            done(result);
         }
 
         void Announce(Vector3 world, TimingResult result, string perfect, string good, SfxId success)

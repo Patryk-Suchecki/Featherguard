@@ -16,12 +16,25 @@ MonoBehaviour:
   team: 0
   heroClass: 2
   maxHealth: 165
+  slotSize: 1
+  extraCritChance: 0
   attack: {fileID: 11400000, guid: 0d122d7bba4a04449b278effb892932d, type: 2}
   support: {fileID: 11400000, guid: 41b08adf1dcd323458de42117759ac79, type: 2}
   special: {fileID: 11400000, guid: da1db1eb9ecf5b447813f5df0fc1b85a, type: 2}
+  talents:
+  - options:
+    - {fileID: 11400000, guid: d4414b06c4065b8418989273b4b3388d, type: 2}
+    - {fileID: 11400000, guid: a62515aafc7b7e3418b11d3e20f1c1a7, type: 2}
+  - options:
+    - {fileID: 11400000, guid: 352d6aa5f4a948e48a1d6d5e341851c3, type: 2}
+    - {fileID: 11400000, guid: 75c34bcbd2c12a74e88cce00f3a538b6, type: 2}
+  - options:
+    - {fileID: 11400000, guid: 8949fc967eba48d4584b400ff853f8b4, type: 2}
+    - {fileID: 11400000, guid: 5d6b55b9c8ced35459d9f7292e0895f6, type: 2}
   ai:
     actionsPerTurn: 1
     specialEvery: 0
+    sharedSpecial: 0
     supportChance: 0.45
     healThreshold: 0.6
     healChance: 0.75

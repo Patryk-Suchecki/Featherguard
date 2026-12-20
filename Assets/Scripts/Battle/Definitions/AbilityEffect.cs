@@ -73,24 +73,29 @@ namespace Featherguard.Battle
         [Min(0)] public int power = 20;
         [Tooltip("Each jump to the next enemy keeps this fraction of the previous hit's power.")]
         [Range(0f, 1f)] public float falloff = 0.6f;
+        [Tooltip("Extra jumps to enemies it has already hit.")]
+        [Min(0)] public int returnJumps;
 
         public override bool Damages => true;
         public override int ExpectedDamage => power;
-        public override string Summary => $"{power} damage, then jumps to every other enemy, keeping {Math.Round(falloff * 100f)}% of the hit each time";
+        public override string Summary => $"{power} damage, then jumps to every other enemy{(returnJumps > 0 ? $" and {returnJumps} more times to enemies already hit" : "")}, keeping {Math.Round(falloff * 100f)}% of the hit each time";
 
         public override void Apply(in EffectContext context)
         {
             var state = context.State;
-            state.DealDamage(context.Actor, context.Target, power, context.Ability, context.Timing);
-            float jump = power;
             var first = context.Target;
-            var others = state.OpponentsOf(context.Actor).Living.Where(u => u != first).OrderBy(u => u.Slot).ToList();
-            foreach (var next in others)
+            var path = state.OpponentsOf(context.Actor).Living.Where(u => u != first).OrderBy(u => u.Slot).Prepend(first).ToList();
+            state.DealDamage(context.Actor, first, power, context.Ability, context.Timing);
+            float jump = power;
+            int position = 0;
+            for (int jumps = path.Count - 1 + returnJumps; jumps > 0; jumps--)
             {
                 jump *= falloff;
                 int hit = (int)Math.Round(jump);
-                if (hit <= 0 || !context.Actor.IsAlive) break;
-                state.DealDamage(context.Actor, next, hit, context.Ability, context.Timing);
+                if (hit <= 0 || !context.Actor.IsAlive || !path.Any(u => u.IsAlive)) break;
+                do position = (position + 1) % path.Count;
+                while (!path[position].IsAlive);
+                state.DealDamage(context.Actor, path[position], hit, context.Ability, context.Timing);
             }
         }
     }
@@ -219,8 +224,33 @@ namespace Featherguard.Battle
     [Serializable]
     public sealed class OrderAttackEffect : AbilityEffect
     {
-        public override string Summary => "attacks a random enemy at once, with the timing of this action";
+        [Min(1)] public int times = 1;
 
-        public override void Apply(in EffectContext context) => context.State.OrderAttack(context.Target, context.Timing);
+        public override string Summary => $"attacks a random enemy {(times > 1 ? $"{times} times " : "")}at once, with the timing of this action";
+
+        public override void Apply(in EffectContext context)
+        {
+            for (int i = 0; i < times; i++)
+                context.State.OrderAttack(context.Target, context.Timing);
+        }
+    }
+
+    [Serializable]
+    public sealed class ExtraTurnEffect : AbilityEffect
+    {
+        public override string Summary => "gets another action this turn";
+
+        public override void Apply(in EffectContext context) => context.State.GiveAction(context.Target);
+    }
+
+    [Serializable]
+    public sealed class WakeEffect : AbilityEffect
+    {
+        [Tooltip("The status to remove, for example Stun.")]
+        public StatusDefinition status;
+
+        public override string Summary => $"removes {(status != null ? status.displayName : "a status")} and gives the lost action back";
+
+        public override void Apply(in EffectContext context) => context.State.Wake(context.Target, status);
     }
 }

@@ -7,14 +7,12 @@ namespace Featherguard.UI
 {
     public sealed class TimingCueView
     {
-        static readonly Color BlockColor = new(0.55f, 0.85f, 1f);
         static readonly Color BackdropColor = new(0.04f, 0.05f, 0.09f, 0.6f);
 
         readonly Camera view;
         readonly RectTransform root;
         readonly GameObject gesture;
         readonly GameObject backdrop;
-        readonly GameObject block;
         readonly Pool<Image> lines;
         readonly Pool<Image> circles;
         readonly Pool<Text> labels;
@@ -35,10 +33,6 @@ namespace Featherguard.UI
             circles = new Pool<Image>(Ui.Centered("Circles", gestureRect, Vector2.zero, Vector2.zero), rt => Ui.Image(rt, Color.white));
             labels = new Pool<Text>(Ui.Centered("Labels", gestureRect, Vector2.zero, Vector2.zero), rt => Ui.Label(rt, "", 40, TextAnchor.MiddleCenter, Color.white));
 
-            var blockRect = Ui.Centered("Block", root, Vector2.zero, new Vector2(520f, 140f));
-            Ui.Label(blockRect, "BLOCK!", 96, TextAnchor.MiddleCenter, BlockColor);
-            block = blockRect.gameObject;
-
             Hide();
         }
 
@@ -47,7 +41,6 @@ namespace Featherguard.UI
             if (sketch.AnchorWorld.HasValue) Place(sketch.AnchorWorld.Value);
             else Centre();
             gesture.SetActive(true);
-            block.SetActive(false);
             backdrop.SetActive(sketch.Backdrop);
             ring ??= Ui.Sprite("Ring");
             disc ??= Ui.Sprite("Circle");
@@ -86,13 +79,6 @@ namespace Featherguard.UI
                 text.color = ColorOf(label.Tone);
             }
             labels.End();
-        }
-
-        public void ShowBlockCue(Vector3 world)
-        {
-            Place(world);
-            gesture.SetActive(false);
-            block.SetActive(true);
         }
 
         public void Hide() => root.gameObject.SetActive(false);
