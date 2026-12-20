@@ -70,7 +70,7 @@ Starting roster (prototype):
 
 Further classes (Paladin, Berserker, Druid, Alchemist, Necromancer, Rogue, Monk, Engineer, Oracle) are planned and are waiting for their Slavic versions.
 
-Character progression: heroes earn EXP from fights that reward it, and every hero has its own level (cap 10).
+Character progression: heroes earn EXP from every fight except those that give an unlock, and every hero has its own level (cap 10).
 
 ## Combat
 
@@ -145,7 +145,7 @@ The game has 5 lands on a single map. At the start only the Rye Fields are open;
 
 **Activity types** on the world map: Single fight, Waves fight, Puzzle fight, Elite fight (a fight against an Elite enemy), Boss fight and Main quest (a story mission).
 
-**Rewards:** every fight gives one reward, of one kind: materials, gold, loot (equipment), schematic, EXP or unlock. Side activities draw theirs; story missions have their own unique rewards and also advance the story.
+**Rewards:** every ordinary fight gives EXP to the three heroes who fought and fills a few reward slots. A slot can hold gold, materials, an EXP boost or, very rarely, loot (equipment). Side activities give little EXP, more with an EXP boost; story missions give much more and also advance the story. A fight with an unlock (a schematic, a hero or a Stronghold building) gives only the unlock. On the map every activity looks the same, apart from its type icon and a shiny badge when it unlocks something.
 
 Lands have no special combat rules (no Laws): a land's battles differ by its enemies and their abilities. Every land also has 3 materials of its own, one of each rarity (see Materials). The ideas below once were Laws and now wait for the enemies and bosses of each land:
 

@@ -73,8 +73,8 @@ The world map is where the player decides what to do next. The story pulls them 
 
 ### Rewards and results
 
-18. **Every fight gives one reward**, of one kind: EXP, gold, materials, loot (equipment), schematic or unlock. A side activity draws its reward ([`side-activities.md`](side-activities.md)); a story mission has its own unique rewards set in its data and always advances the story. EXP only comes from fights that reward it.
-19. Winning grants the reward (with Daring when it applies), rerolls the side activities and returns to the world map.
+18. **Every ordinary fight gives EXP and fills reward slots** with gold, materials, an EXP boost or, very rarely, loot ([`side-activities.md`](side-activities.md)). A story mission gives much more EXP than a side activity and always advances the story. **A fight with an unlock** (a schematic, a hero or a Stronghold building) gives only the unlock: no EXP and no slots.
+19. Winning grants the rewards (with Daring when it applies), rerolls the side activities and returns to the world map.
 20. **Losing grants nothing**: no rewards and no EXP. The activity stays on the map, and **Retry** starts it again from its preparation screen. Potions used in the lost battle are spent.
 
 ## 4. Edge cases
@@ -97,9 +97,9 @@ The world map is where the player decides what to do next. The story pulls them 
 
 ## 6. Feedback
 
-- **World map:** every land is shown; locked ones with a lock. An open land shows its 1 to 3 activities as icons by type, and the Main quest icon stands out in the land that holds it. Types are told apart by shape, not only colour.
-- **Tapping an activity** opens its preparation screen: name, type, threat rating, the land, the reward (with the Daring multiplier when it applies), the number of waves for a waves fight, and a way to change the party (the Camp) and potions.
-- **Victory screen:** the reward and the Daring multiplier when earned; EXP per hero and level-ups after a fight that rewards EXP. **Defeat screen:** the rating it had, "no rewards", tips to get stronger, Retry and back to the map.
+- **World map:** every land is shown; locked ones with a lock. An open land shows its 1 to 3 activities as icons by type, and the Main quest icon stands out in the land that holds it. Types are told apart by shape; the buttons share one look, and a shiny badge marks a fight with an unlock.
+- **Tapping an activity** opens its preparation screen: name, type, threat rating, the land, the EXP and the number of reward slots or the kind of unlock (with the Daring multiplier when it applies), the number of waves for a waves fight, and a way to change the party (the Camp) and potions.
+- **Victory screen:** the EXP, the filled reward slots one after another and the Daring multiplier when earned, or the unlock; level-ups after a fight that gives EXP. **Defeat screen:** the rating it had, "no rewards", tips to get stronger, Retry and back to the map.
 - **Returning to the map after a win:** the side activities change with a short shuffle, so the player sees the reroll.
 - **Sacred Oak:** *Story missions n / 25*, missions won per land, and the next story mission.
 - **A land opening** gets a short moment on the map (the land lights up, a sound) the first time the player returns to it.
@@ -126,7 +126,7 @@ These become EditMode tests on the world progress model:
 - side activities respect `availableAfter`, never repeat on the map, and include a land's Boss fight only after its boss mission is won;
 - any win rerolls the side activities of all open lands; a loss changes nothing;
 - the threat rating follows the thresholds;
-- every win grants one reward; the Daring multiplier is ×1.5 at Dangerous and ×2 at Madness, and never applies to unlocks;
+- every win grants EXP and reward slots, or only its unlock; the Daring multiplier is ×1.5 at Dangerous and ×2 at Madness, and never applies to unlocks;
 - a defeat grants nothing;
 - world progress and the shown side activities are saved and restored, and ones that no longer exist are drawn again.
 
