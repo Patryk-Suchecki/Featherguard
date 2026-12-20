@@ -21,8 +21,8 @@ namespace Featherguard.EditorTools
         const float FogDensity = 0.006f;
         const float ReferenceHeight = 1080f;
         const float LabelHalfHeight = 42f;
-        const float MistParticleSize = 3.6f;
-        const float MistParticlesPerSquareUnit = 3f;
+        const float MistParticleSize = 2.4f;
+        const float MistParticlesPerSquareUnit = 8f;
         const float MistLift = 0.35f;
 
         static readonly Color MistTint = new(0.46f, 0.5f, 0.6f, 1f);
@@ -190,10 +190,6 @@ namespace Featherguard.EditorTools
             shape.shapeType = ParticleSystemShapeType.Mesh;
             shape.meshShapeType = ParticleSystemMeshShapeType.Triangle;
             shape.mesh = terrain.sharedMesh;
-            var noise = system.noise;
-            noise.enabled = true;
-            noise.strength = 0.15f;
-            noise.frequency = 0.1f;
             EffectParts.Fade(system, 0.15f, 0.85f);
             return place.gameObject;
         }
