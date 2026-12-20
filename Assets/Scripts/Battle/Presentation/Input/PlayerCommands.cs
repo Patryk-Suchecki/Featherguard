@@ -99,7 +99,7 @@ namespace Featherguard.Battle.Presentation
             this.holdTime = holdTime;
         }
 
-        public bool SpecialAvailable => CanCommand && model.Rage.Ready && model.Heroes.Any(h => model.CanCommand(h) && h.Definition.special != null);
+        public bool SpecialAvailable => CanCommand && model.Rage.Ready && model.Heroes.Any(h => model.CanCommand(h) && h.Special != null);
 
         public void Open()
         {
@@ -190,7 +190,7 @@ namespace Featherguard.Battle.Presentation
             {
                 pressed = pointer.Unit?.Unit;
                 var hero = pressed;
-                if (hero == null || !model.CanCommand(hero) || SpecialArmed && hero.Definition.special == null) return;
+                if (hero == null || !model.CanCommand(hero) || SpecialArmed && hero.Special == null) return;
                 Selected = hero;
                 moved = false;
                 DragTarget = null;

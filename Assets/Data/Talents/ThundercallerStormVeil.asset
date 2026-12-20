@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49a22a347cbcc86fe6fcb57147527303, type: 3}
+  m_Name: ThundercallerStormVeil
+  m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.TalentDefinition
+  displayName: Storm Veil
+  description: After Call of Thunder enemies cannot target Reina until her next turn. Attacks on the whole party still hit her, and so does everything when she stands alone.
+  changes:
+  - rid: 9156028504400461838
+  traits: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 9156028504400461838
+      type: {class: AddEffects, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        slot: 1
+        effects:
+        - rid: 9156028504400461839
+    - rid: 9156028504400461839
+      type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        application:
+          status: {fileID: 11400000, guid: b781d42ca03f03347a4c76c84c7f502d, type: 2}
+          turns: 1
+          potency: 0
+          chance: 1
+          onSelf: 1
+          condition: 0

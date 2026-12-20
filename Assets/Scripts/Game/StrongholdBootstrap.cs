@@ -117,7 +117,7 @@ namespace Featherguard.Game
         {
             var seat = SeatAt(position);
             var hero = seat != null ? roster.AtSeat(seat.Index) : null;
-            if (hero != null) campHud.ShowDetails(hero, roster.InParty(hero), SavedGame.Armoury(config), SavedGame.Levels(config));
+            if (hero != null) campHud.ShowDetails(hero, roster.InParty(hero), SavedGame.Armoury(config), SavedGame.Levels(config), SavedGame.Talents(config), ShowSeats);
         }
 
         void TapInStronghold(Vector2 position)
@@ -250,14 +250,15 @@ namespace Featherguard.Game
                     seat.Hero.SetActive(inCamp || roster.InParty(hero));
             }
             var levels = SavedGame.Levels(config);
-            campHud.Refresh(seats.Select(s => SeatOf(s, levels)).ToList(), roster.Party.Count, HeroRoster.PartySize);
+            var talents = SavedGame.Talents(config);
+            campHud.Refresh(seats.Select(s => SeatOf(s, levels, talents)).ToList(), roster.Party.Count, HeroRoster.PartySize);
         }
 
-        (string, int, SeatState) SeatOf(CampSeat seat, HeroLevels levels)
+        (string, int, bool, SeatState) SeatOf(CampSeat seat, HeroLevels levels, TalentBook talents)
         {
             var hero = roster.AtSeat(seat.Index);
-            if (hero == null) return ("", 0, SeatState.Empty);
-            return (hero.displayName, levels.Level(hero), roster.InParty(hero) ? SeatState.InParty : SeatState.Resting);
+            if (hero == null) return ("", 0, false, SeatState.Empty);
+            return (hero.displayName, levels.Level(hero), talents.Unpicked(hero) > 0, roster.InParty(hero) ? SeatState.InParty : SeatState.Resting);
         }
 
         CampSeat SeatAt(Vector2 position) =>

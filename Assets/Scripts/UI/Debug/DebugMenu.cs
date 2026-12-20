@@ -55,6 +55,7 @@ namespace Featherguard.UI
         const float GridRowHeight = 64f;
         const float RowGap = 12f;
         const int GridFrom = 9;
+        const int WideGridFrom = 25;
 
         static readonly Color IconColor = new(1f, 1f, 1f, 0.12f);
         static readonly Color IconTextColor = new(1f, 1f, 1f, 0.35f);
@@ -113,9 +114,9 @@ namespace Featherguard.UI
             Close();
             var actions = group?.Children ?? rootActions;
             bool grid = actions.Count >= GridFrom;
-            int columns = grid ? 2 : 1;
+            int columns = actions.Count >= WideGridFrom ? 3 : grid ? 2 : 1;
             float rowHeight = grid ? GridRowHeight : RowHeight;
-            float width = grid ? (actions.Any(a => a.Amounts != null) ? 1080f : 780f) : 560f;
+            float width = grid ? (actions.Any(a => a.Amounts != null) ? 1080f : columns * 390f) : 560f;
             int lines = (actions.Count + columns - 1) / columns + (group != null ? 1 : 0);
 
             var rect = Ui.Rect("Panel", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(IconSize + 10f, -2f),

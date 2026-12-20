@@ -16,3 +16,4 @@ MonoBehaviour:
   expStep: 100
   healthPerLevel: 0.06
   damagePerLevel: 0.06
+  talentLevels: 030000000600000009000000i

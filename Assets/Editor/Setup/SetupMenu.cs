@@ -30,7 +30,8 @@ namespace Featherguard.EditorTools
             var art = PresentationBuilder.Build(seeder);
             var (statuses, statusVisuals) = StatusCatalog.Build(seeder, art);
             var (abilities, visuals) = AbilityCatalog.Build(seeder, statuses);
-            var (units, unitVisuals) = UnitCatalog.Build(seeder, abilities, art);
+            var talents = TalentCatalog.Build(seeder, statuses);
+            var (units, unitVisuals) = UnitCatalog.Build(seeder, abilities, talents, art);
             var rules = seeder.Seed<BattleRules>($"{ContentPaths.Data}/BattleRules.asset", null);
             var presentation = seeder.Seed<BattlePresentationConfig>($"{ContentPaths.Data}/BattlePresentationConfig.asset", null, p =>
             {

@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using Featherguard.Battle;
 using Featherguard.Feedback;
 using Featherguard.Meta;
 using UnityEngine;
@@ -13,6 +15,7 @@ namespace Featherguard.UI
         public string Text;
         public FightReward Reward = FightReward.None;
         public IReadOnlyList<LevelGain> Heroes = Array.Empty<LevelGain>();
+        public IReadOnlyList<UnitDefinition> NewTalents = Array.Empty<UnitDefinition>();
         public string UnlockSprite;
         public string Progress;
     }
@@ -21,6 +24,7 @@ namespace Featherguard.UI
     {
         const float TileSize = 150f;
         const float HeroRowHeight = 100f;
+        const float TalentRowHeight = 36f;
         const float FirstReveal = 0.35f;
         const float RevealGap = 0.25f;
 
@@ -30,14 +34,15 @@ namespace Featherguard.UI
         {
             int slots = info.Reward.Slots.Count;
             bool tall = slots > 0 || info.UnlockSprite != null;
-            float height = (tall ? 860f : 640f) + (info.Heroes.Count > 0 ? HeroRowHeight : 0f);
+            float height = (tall ? 860f : 640f) + (info.Heroes.Count > 0 ? HeroRowHeight : 0f) + (info.NewTalents.Count > 0 ? TalentRowHeight : 0f);
             var box = Open(hud, "Crown", "VICTORY", Ui.GoldColor, info.Activity, height);
             float y = height / 2f - 330f;
             Ui.Label(Ui.Centered("Reward", box, new Vector2(0f, y), new Vector2(1000f, 60f)), info.Text, 44, TextAnchor.MiddleCenter, info.Reward.Exp > 0 ? RewardTile.ExpColor : Ui.GoldColor);
             if (info.Heroes.Count > 0)
             {
                 y -= HeroRowHeight - 10f;
-                HeroRow(hud, box, info.Heroes, y);
+                HeroRow(hud, box, info, y);
+                if (info.NewTalents.Count > 0) y -= TalentRowHeight;
             }
             if (tall) y -= 50f + TileSize / 2f;
             if (info.UnlockSprite != null) UnlockTile(box, info.UnlockSprite, y);
@@ -51,8 +56,9 @@ namespace Featherguard.UI
             Ui.TextButton(box, "World map", new Vector2(0f, -height / 2f + 110f), new Vector2(480f, 120f), Ui.GoColor, () => onContinue());
         }
 
-        static void HeroRow(BattleHud hud, RectTransform box, IReadOnlyList<LevelGain> heroes, float y)
+        static void HeroRow(BattleHud hud, RectTransform box, VictoryInfo info, float y)
         {
+            var heroes = info.Heroes;
             for (int i = 0; i < heroes.Count; i++)
             {
                 var gain = heroes[i];
@@ -60,6 +66,8 @@ namespace Featherguard.UI
                 var level = Ui.Label(Ui.Centered("Hero", box, new Vector2(x, y + 24f), new Vector2(330f, 40f)), $"{gain.Hero.displayName}   ·   Level {gain.Before.Level}", 28, TextAnchor.MiddleCenter, Color.white);
                 var bar = LevelBar.Create(Ui.Centered("Level", box, new Vector2(x, y - 16f), new Vector2(310f, 34f)), gain.Before);
                 hud.StartCoroutine(LevelBar.Grow(bar, level, gain));
+                if (info.NewTalents.Contains(gain.Hero))
+                    Ui.Label(Ui.Centered("Talent", box, new Vector2(x, y - 54f), new Vector2(340f, 34f)), "New talent: pick it in the Camp", 22, TextAnchor.MiddleCenter, Ui.GoldColor);
             }
         }
 

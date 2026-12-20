@@ -30,6 +30,8 @@ namespace Featherguard.Meta
 
         public HeroLevels CreateLevels(HeroProgressionConfig progression) => new(progression, Data, store);
 
+        public TalentBook CreateTalents(HeroProgressionConfig progression) => new(progression, CreateLevels(progression), Data, store);
+
         public MaterialStorage CreateStorage(MaterialConfig materials) => new(materials != null ? materials.materials : new MaterialDefinition[0], Data, store);
 
         public PotionBag CreatePotionBag(PotionConfig potions) => new(Recipes(potions).Select(r => r.product).OfType<PotionDefinition>().ToList(), Data, store);

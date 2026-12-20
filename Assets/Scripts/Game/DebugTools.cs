@@ -43,6 +43,8 @@ namespace Featherguard.Game
                 new DebugAction("Add hero EXP", AddExp(config)),
                 new DebugAction("Level up a hero", LevelUp(config)),
                 new DebugAction("Set every hero's level", SetLevels(config)),
+                new DebugAction("Give a talent", GiveTalents(config)),
+                new DebugAction("Reset talents", () => ChangeLevels(() => SavedGame.Talents(config).ForgetAll()), confirm: true, keepOpen: true),
                 new DebugAction("Unlock a building", UnlockBuildings(config)),
                 new DebugAction("Unlock all buildings", () => Unlock(() => SavedGame.Buildings(config).UnlockAll()), confirm: true),
                 new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true),
@@ -89,6 +91,21 @@ namespace Featherguard.Game
             Enumerable.Range(1, config.progression.maxLevel)
                 .Select(level => new DebugAction($"Level {level}", () => ChangeLevels(() => SetEveryLevel(config, level)), keepOpen: true))
                 .ToArray();
+
+        static DebugAction[] GiveTalents(GameConfig config) =>
+            SavedGame.Roster(config).All
+                .SelectMany(h => h.talents.SelectMany(t => t.options).Select(t => new DebugAction($"{h.displayName}: {t.displayName}", () => ChangeLevels(() => GiveTalent(config, h, t)),
+                    available: () => SavedGame.Roster(config).HasJoined(h) && !SavedGame.Talents(config).Active(h).Contains(t), keepOpen: true)))
+                .ToArray();
+
+        static void GiveTalent(GameConfig config, UnitDefinition hero, TalentDefinition talent)
+        {
+            var talents = SavedGame.Talents(config);
+            int needed = talents.LevelOf(talents.TierOf(hero, talent));
+            var levels = SavedGame.Levels(config);
+            if (levels.Level(hero) < needed) levels.SetLevel(hero, needed);
+            talents.Pick(hero, talent);
+        }
 
         static void SetEveryLevel(GameConfig config, int level)
         {

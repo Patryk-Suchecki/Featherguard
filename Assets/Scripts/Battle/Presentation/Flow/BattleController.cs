@@ -78,7 +78,7 @@ namespace Featherguard.Battle.Presentation
                 var timing = TimingResult.Miss;
                 if (prompt != null && Model.IsTimed(command.Hero, command.Ability))
                 {
-                    var gesture = visuals.Abilities.Of(command.Ability).gesture;
+                    var gesture = visuals.LookOf(command.Ability).gesture;
                     var squad = command.Ability.TargetsEnemies ? Model.Enemies : Model.Heroes;
                     yield return prompt.Perform(gesture, PointOf(command.Target, squad), result => timing = result);
                 }
