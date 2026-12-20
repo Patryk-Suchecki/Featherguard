@@ -88,8 +88,9 @@ namespace Featherguard.Game
         void StartBattle(BattleSetup setup)
         {
             setup.AwaitBlocks = config.presentation.timingPrompts;
+            var levels = SavedGame.Levels(config);
             var armoury = SavedGame.Armoury(config);
-            setup.Heroes = setup.Heroes.Select(armoury.Dress).ToList();
+            setup.Heroes = setup.Heroes.Select(levels.Train).Select(armoury.Dress).ToList();
             var model = new BattleModel(setup, config.rules, UnityRandomSource.Shared);
             var bag = SavedGame.Potions(config);
             model.PotionSpent += potion => bag.Remove(potion);

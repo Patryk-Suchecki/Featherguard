@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Featherguard.Feedback;
 using Featherguard.Meta;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace Featherguard.UI
         public string Activity;
         public string Text;
         public FightReward Reward = FightReward.None;
+        public IReadOnlyList<LevelGain> Heroes = Array.Empty<LevelGain>();
         public string UnlockSprite;
         public string Progress;
     }
@@ -18,6 +20,7 @@ namespace Featherguard.UI
     public static class ActivityResultScreen
     {
         const float TileSize = 150f;
+        const float HeroRowHeight = 100f;
         const float FirstReveal = 0.35f;
         const float RevealGap = 0.25f;
 
@@ -27,10 +30,15 @@ namespace Featherguard.UI
         {
             int slots = info.Reward.Slots.Count;
             bool tall = slots > 0 || info.UnlockSprite != null;
-            float height = tall ? 860f : 640f;
+            float height = (tall ? 860f : 640f) + (info.Heroes.Count > 0 ? HeroRowHeight : 0f);
             var box = Open(hud, "Crown", "VICTORY", Ui.GoldColor, info.Activity, height);
             float y = height / 2f - 330f;
             Ui.Label(Ui.Centered("Reward", box, new Vector2(0f, y), new Vector2(1000f, 60f)), info.Text, 44, TextAnchor.MiddleCenter, info.Reward.Exp > 0 ? RewardTile.ExpColor : Ui.GoldColor);
+            if (info.Heroes.Count > 0)
+            {
+                y -= HeroRowHeight - 10f;
+                HeroRow(hud, box, info.Heroes, y);
+            }
             if (tall) y -= 50f + TileSize / 2f;
             if (info.UnlockSprite != null) UnlockTile(box, info.UnlockSprite, y);
             for (int i = 0; i < slots; i++)
@@ -41,6 +49,18 @@ namespace Featherguard.UI
             if (!string.IsNullOrEmpty(info.Progress))
                 Ui.Label(Ui.Centered("Progress", box, new Vector2(0f, -height / 2f + 208f), new Vector2(1000f, 50f)), info.Progress, 30, TextAnchor.MiddleCenter, Color.white);
             Ui.TextButton(box, "World map", new Vector2(0f, -height / 2f + 110f), new Vector2(480f, 120f), Ui.GoColor, () => onContinue());
+        }
+
+        static void HeroRow(BattleHud hud, RectTransform box, IReadOnlyList<LevelGain> heroes, float y)
+        {
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                var gain = heroes[i];
+                float x = (i - (heroes.Count - 1) / 2f) * 345f;
+                var level = Ui.Label(Ui.Centered("Hero", box, new Vector2(x, y + 24f), new Vector2(330f, 40f)), $"{gain.Hero.displayName}   ·   Level {gain.Before.Level}", 28, TextAnchor.MiddleCenter, Color.white);
+                var bar = LevelBar.Create(Ui.Centered("Level", box, new Vector2(x, y - 16f), new Vector2(310f, 34f)), gain.Before);
+                hud.StartCoroutine(LevelBar.Grow(bar, level, gain));
+            }
         }
 
         static void UnlockTile(RectTransform box, string sprite, float y)

@@ -78,22 +78,22 @@ namespace Featherguard.UI
             ClosePotions();
         }
 
-        public void Refresh(IReadOnlyList<(string Name, SeatState State)> states, int inParty, int partySize)
+        public void Refresh(IReadOnlyList<(string Name, int Level, SeatState State)> states, int inParty, int partySize)
         {
             for (int i = 0; i < seats.Count && i < states.Count; i++)
             {
-                var (name, state) = states[i];
+                var (name, level, state) = states[i];
                 var color = state switch { SeatState.InParty => PartyColor, SeatState.Resting => RestingColor, _ => EmptyColor };
                 seats[i].Name.text = state == SeatState.Empty ? "?" : name;
                 seats[i].Name.color = color;
-                seats[i].State.text = state switch { SeatState.InParty => "In party", SeatState.Resting => "Resting", _ => "Not joined yet" };
+                seats[i].State.text = state switch { SeatState.InParty => $"Lv {level} · In party", SeatState.Resting => $"Lv {level} · Resting", _ => "Not joined yet" };
                 seats[i].State.color = color;
             }
             partyCount.text = $"Party {inParty} / {partySize}";
             partyCount.color = inParty == partySize ? Color.white : PartyColor;
         }
 
-        public void ShowDetails(UnitDefinition hero, bool inParty, Armoury armoury, int exp)
+        public void ShowDetails(UnitDefinition hero, bool inParty, Armoury armoury, HeroLevels levels)
         {
             CloseDetails();
             details = Overlay.Create(root, "Hero", 0.6f);
@@ -101,7 +101,7 @@ namespace Featherguard.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(CloseDetails);
 
-            HeroDetailsView.Build(details.Content, hero, inParty, armoury, exp);
+            HeroDetailsView.Build(details.Content, hero, inParty, armoury, levels);
         }
 
         public void CloseDetails()

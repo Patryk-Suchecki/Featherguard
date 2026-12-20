@@ -68,6 +68,7 @@ namespace Featherguard.Meta
             return new HeroLoadout
             {
                 Definition = loadout.Definition,
+                Level = loadout.Level,
                 Health = loadout.Health,
                 Modifiers = loadout.Modifiers.Concat(worn.Select(i => i.Bonus)).ToList(),
                 Traits = loadout.Traits.Concat(worn.SelectMany(i => i.Traits)).ToList(),

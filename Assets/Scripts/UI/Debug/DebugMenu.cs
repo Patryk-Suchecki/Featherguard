@@ -34,11 +34,12 @@ namespace Featherguard.UI
             Children = children;
         }
 
-        public DebugAction(string label, IReadOnlyList<int> amounts, Action<int> runAmount, Sprite icon = null)
+        public DebugAction(string label, IReadOnlyList<int> amounts, Action<int> runAmount, Sprite icon = null, Func<bool> available = null)
         {
             Label = label;
             Amounts = amounts;
             RunAmount = runAmount;
+            this.available = available;
             KeepOpen = true;
             Icon = icon;
         }
@@ -189,6 +190,7 @@ namespace Featherguard.UI
             Disarm();
             status.text = $"Done: +{amount} {action.Label}";
             action.RunAmount(amount);
+            Refresh();
         }
 
         void Refresh()

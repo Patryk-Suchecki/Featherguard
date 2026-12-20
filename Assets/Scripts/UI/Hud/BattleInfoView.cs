@@ -41,6 +41,7 @@ namespace Featherguard.UI
             bool hero = unit.Team == Team.Heroes;
             Open();
             Line(unit.Definition.displayName, 46, hero ? HeroColor : EnemyColor, true);
+            if (hero) Line($"Level {unit.Level}", 30, HeroColor);
             Line($"Health {unit.Health} / {unit.MaxHealth}", 30, Color.white);
             if (unit.StrikesIn > 0)
                 Line($"Charging: strikes {(unit.AimedAt != null ? unit.AimedAt.Definition.displayName : "all")} in {unit.StrikesIn} {(unit.StrikesIn == 1 ? "turn" : "turns")}", 28, EnemyColor);

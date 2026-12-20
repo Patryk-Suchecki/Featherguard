@@ -42,7 +42,7 @@ namespace Featherguard.Game
             }
             bool story = world.IsStoryMission(activity);
             var reward = rewards.Roll(activity, story, world.DaringMultiplier(rating), random);
-            delivery.Give(reward, party);
+            var gains = delivery.Give(reward, party);
             delivery.Unlock(activity);
             world.Win(activity);
             yield return new WaitForSeconds(afterVictory);
@@ -51,6 +51,7 @@ namespace Featherguard.Game
                 Activity = activity.displayName,
                 Text = activity.HasUnlock ? ActivityText.Unlocked(activity) : $"+{reward.Exp} EXP for each hero{(world.IsDaring(rating) ? "   ·   Daring +50%" : "")}",
                 Reward = reward,
+                Heroes = gains,
                 UnlockSprite = UnlockSprite(),
                 Progress = !story ? null : world.IsStoryComplete ? "The story is complete" : $"Story missions {world.StoryWon} / {world.StoryCount}",
             }, () => Load(GameScenes.WorldMap));

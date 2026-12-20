@@ -8,23 +8,23 @@ namespace Featherguard.Meta
         readonly Wallet wallet;
         readonly MaterialStorage storage;
         readonly Armoury armoury;
-        readonly HeroExperience experience;
+        readonly HeroLevels levels;
         readonly RecipeBook recipes;
         readonly HeroRoster roster;
         readonly StrongholdBuildings buildings;
 
-        public RewardDelivery(Wallet wallet, MaterialStorage storage, Armoury armoury, HeroExperience experience, RecipeBook recipes, HeroRoster roster, StrongholdBuildings buildings)
+        public RewardDelivery(Wallet wallet, MaterialStorage storage, Armoury armoury, HeroLevels levels, RecipeBook recipes, HeroRoster roster, StrongholdBuildings buildings)
         {
             this.wallet = wallet;
             this.storage = storage;
             this.armoury = armoury;
-            this.experience = experience;
+            this.levels = levels;
             this.recipes = recipes;
             this.roster = roster;
             this.buildings = buildings;
         }
 
-        public void Give(FightReward reward, IEnumerable<UnitDefinition> fighters)
+        public IReadOnlyList<LevelGain> Give(FightReward reward, IEnumerable<UnitDefinition> fighters)
         {
             int exp = reward.Exp;
             foreach (var slot in reward.Slots)
@@ -37,7 +37,7 @@ namespace Featherguard.Meta
                     case RewardKind.Loot: armoury.Add(slot.Item, slot.Count); break;
                 }
             }
-            experience.Add(fighters, exp);
+            return levels.Add(fighters, exp);
         }
 
         public void Unlock(ActivityDefinition activity)

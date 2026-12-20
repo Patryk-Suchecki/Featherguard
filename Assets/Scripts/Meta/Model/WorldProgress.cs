@@ -11,14 +11,16 @@ namespace Featherguard.Meta
         readonly SaveData data;
         readonly ISaveStore store;
         readonly IRandomSource random;
+        readonly Func<float> partyStrength;
         readonly Dictionary<LandDefinition, List<ActivityDefinition>> sideActivities = new();
 
-        public WorldProgress(WorldDefinition world, SaveData data, ISaveStore store, IRandomSource random)
+        public WorldProgress(WorldDefinition world, SaveData data, ISaveStore store, IRandomSource random, Func<float> partyStrength = null)
         {
             this.world = world;
             this.data = data;
             this.store = store;
             this.random = random;
+            this.partyStrength = partyStrength ?? (() => 1f);
             data.world ??= new WorldSave();
             data.world.storyWon = Math.Clamp(data.world.storyWon, 0, world.storyMissions.Length);
             string chosen = data.world.chosen;
@@ -56,7 +58,7 @@ namespace Featherguard.Meta
 
         public bool IsStoryMission(ActivityDefinition activity) => activity != null && activity == NextStory;
 
-        public ThreatRating Rate(ActivityDefinition activity) => Rate(activity, world.partyStrength);
+        public ThreatRating Rate(ActivityDefinition activity) => Rate(activity, partyStrength());
 
         public ThreatRating Rate(ActivityDefinition activity, float partyStrength) => world.Rate(activity.threat - partyStrength);
 

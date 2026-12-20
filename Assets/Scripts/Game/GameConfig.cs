@@ -21,6 +21,8 @@ namespace Featherguard.Game
         public WorldDefinition world;
         public BattleRules rules;
         public MetaConfig meta;
+        [Tooltip("The level cap, the EXP curve and what a level gives.")]
+        public HeroProgressionConfig progression;
         [Tooltip("What winning a fight gives: EXP and the reward slots.")]
         public RewardConfig rewards;
         [Tooltip("Every material, and how much of them a reward slot holds.")]

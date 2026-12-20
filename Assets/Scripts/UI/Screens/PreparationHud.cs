@@ -62,7 +62,7 @@ namespace Featherguard.UI
             y = Line(panel, info.Daring ? $"Threat: {info.Rating}   ·   Daring +50%" : $"Threat: {info.Rating}", 34, ActivityText.RatingColor(info.Rating), y, 48f);
             y = Reward(panel, info, y);
             y -= 18f;
-            y = Line(panel, "Party", 30, TextColor, y, 40f);
+            y = Line(panel, "Party and levels", 30, TextColor, y, 40f);
             y = Line(panel, info.PartyComplete ? string.Join(", ", info.Party) : "Pick 3 heroes in the Camp", 28, info.PartyComplete ? Color.white : WarningColor, y, 40f);
             potions = Ui.Label(Ui.Rect("Potions", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(32f, y), new Vector2(596f, 40f)), "", 28, TextAnchor.MiddleLeft, TextColor);
             SetPotions(info.Potions);

@@ -230,6 +230,18 @@ namespace Featherguard.Tests
         }
 
         [Test]
+        public void ThreatRating_FollowsThePartyStrength()
+        {
+            float strength = 1f;
+            var progress = meta.CreateWorld(world, new FakeRandom(0f), () => strength);
+            var activity = Activity("A", fields, threat: 5);
+            Assert.AreEqual(ThreatRating.Madness, progress.Rate(activity));
+
+            strength = 5f;
+            Assert.AreEqual(ThreatRating.Even, progress.Rate(activity));
+        }
+
+        [Test]
         public void ThreatRating_FollowsTheThresholds()
         {
             var progress = Create();
