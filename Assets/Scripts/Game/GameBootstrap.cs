@@ -17,6 +17,13 @@ namespace Featherguard.Game
         [SerializeField] GameConfig config;
         [SerializeField] Camera battleCamera;
         [SerializeField] CameraShake cameraShake;
+        [Tooltip("Shown in lands without a backdrop of their own.")]
+        [SerializeField] GameObject defaultBackdrop;
+        [SerializeField] BattleBackdrop[] landBackdrops = new BattleBackdrop[0];
+
+        const float ArrivalTime = 1f;
+
+        static readonly Vector3 AboveTheField = new(-1.2f, 2.4f, -3.5f);
 
         FeedbackHub feedback;
         BattleHud hud;
@@ -59,9 +66,11 @@ namespace Featherguard.Game
         {
             var flow = new ActivityFlow(hud, world, activity, config.presentation.afterVictory, SavedGame.Storage(config), config.materials, UnityRandomSource.Shared, SavedGame.Recipes(config));
             hud.Init(battleCamera, visuals, flow.Abandon, () => true);
+            ShowBackdrop(activity.land);
             var setup = testEncounter != null ? ActivityBattle.CreateSetup(testEncounter, Party()) : ActivityBattle.CreateSetup(activity, Party());
             setup.Potions = SavedGame.Loadout(config).Picked.Select(p => new BattlePotion(p.Potion, p.Count)).ToList();
             StartBattle(setup);
+            if (SceneTravel.Arrive()) yield return ArriveOnTheField();
             yield return battle.Run();
             yield return flow.Conclude(battle.Result);
         }
@@ -76,6 +85,27 @@ namespace Featherguard.Game
                 ActivityResultScreen.ShowVictory(hud, encounter.displayName, "Test encounter", null, null, () => Load(GameScenes.WorldMap));
             else
                 ActivityResultScreen.ShowDefeat(hud, encounter.displayName, "test", () => Load(GameScenes.Battle), () => Load(GameScenes.WorldMap));
+        }
+
+        IEnumerator ArriveOnTheField()
+        {
+            var rig = battleCamera.transform.parent;
+            var view = new Pose(rig.position, rig.rotation);
+            var flight = gameObject.AddComponent<CameraFlight>();
+            flight.Init(rig, ArrivalTime);
+            hud.SetHudVisible(false);
+            flight.Jump(new Pose(view.position + AboveTheField, view.rotation));
+            FogCurtain.Create(covering: true).Clear(SceneTravel.ClearTime);
+            flight.Fly(view, () => hud.SetHudVisible(true));
+            yield return new WaitWhile(() => flight.Flying);
+        }
+
+        void ShowBackdrop(LandDefinition land)
+        {
+            var backdrop = landBackdrops.FirstOrDefault(b => b.Land == land);
+            if (backdrop == null) return;
+            defaultBackdrop.SetActive(false);
+            Instantiate(backdrop).Show(battleCamera);
         }
 
         IReadOnlyList<UnitDefinition> Party()

@@ -92,7 +92,7 @@ MonoBehaviour:
   - {x: 2.3, y: 0, z: 0.45}
   - {x: 3.7, y: 0, z: -0.55}
   - {x: 5, y: 0, z: 0.6}
-  spawnOffset: 6
+  spawnHeight: 8
   heroYaw: 115
   lightKnockback: 0.22
   heavyKnockback: 0.4
@@ -101,6 +101,7 @@ MonoBehaviour:
   afterAction: 0.35
   specialWindup: 0.5
   waveDelay: 0.6
+  dropTime: 0.45
   spawnInterval: 0.18
   summonInterval: 0.25
   afterSpawn: 0.8

@@ -155,7 +155,7 @@ The map has one fixed camera, high above the valley and looking down at about 60
 
 ### Battle preparation
 
-A muddy road through an empty field at night before a fight: the heroes' side on the left lit by a lantern on a post with a blank signpost, the enemies' side further along the road on the right in a cold violet glow from the ground, a wisp between them, dead trees, graves and ground mist. The warm lantern against the cold enemy side is the only colour contrast. Concept: `Art/Concepts/Preparation.png`.
+A muddy road through a harvested field at night before a fight: the heroes' side on the left lit by a lantern on a post with a blank signpost, the enemies' side further along the road on the right in a cold violet glow from the ground, a wisp between them, dead trees, graves and ground mist. The warm lantern against the cold enemy side is the only colour contrast. Concept: `Art/Concepts/Preparation.png`. The details panel covers the left third of the frame, so the lantern and the signpost stand behind the heroes, clear of the panel. A full moon stands over the road, and a hamlet with a few lit windows on the horizon stays a flat, cool silhouette.
 
 ### Sacred Oak Stronghold
 
@@ -208,7 +208,7 @@ The ground, roads, mist, fire and wisps are not models: the scene and its effect
 | Shadow tint | `#6B759E` |
 | Warm neutral light (menus, portraits) | `#F5E4C8` |
 
-The battle scene still uses the bright prototype lighting and sky; matching it to the land palettes is part of the Rye Fields backdrop work.
+Each land's battle backdrop brings its own sky, key light, fog and colour grading in its palette (the Rye Fields so far). Battles in a land without a backdrop still use the bright prototype arena and its lighting.
 
 ## Effects (VFX)
 

@@ -53,6 +53,29 @@ namespace Featherguard.Feedback
             ps.Play();
         }
 
+        public void Dust(Vector3 position, Color color, float radius)
+        {
+            var ps = Create("Dust", position + Vector3.up * 0.15f, null);
+            var main = ps.main;
+            main.duration = 0.5f;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(radius * 1.2f, radius * 2.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(radius * 0.5f, radius);
+            main.startColor = color;
+            main.gravityModifier = -0.05f;
+            main.stopAction = ParticleSystemStopAction.Destroy;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 18) });
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = radius;
+            shape.radiusThickness = 0f;
+            shape.rotation = new Vector3(90f, 0f, 0f);
+            ps.Play();
+        }
+
         public void Rise(Vector3 position, Color color, float radius)
         {
             var ps = Create("Rise", position + Vector3.up * 0.05f, null);
