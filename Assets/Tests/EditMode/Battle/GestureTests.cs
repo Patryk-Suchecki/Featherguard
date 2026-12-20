@@ -236,6 +236,31 @@ namespace Featherguard.Tests
             Assert.AreEqual(TimingResult.Perfect, run.Result);
         }
 
+        [TestCase(0.05f, TimingResult.Good)]
+        [TestCase(0.65f, TimingResult.Perfect)]
+        [TestCase(0.75f, TimingResult.Perfect)]
+        [TestCase(0.95f, TimingResult.Good)]
+        public void Block_AnyTapInTimeIsGoodAndNearTheRingPerfect(float pressAt, TimingResult expected)
+        {
+            var run = new BlockRun(1f, 0.7f, 0.1f);
+            Idle(run, pressAt - Step);
+            run.Tick(Step, GestureSample.Press(Vector2.zero));
+
+            Assert.AreEqual(expected, run.Result);
+        }
+
+        [Test]
+        public void Block_WithoutATapIsAMissWhenTheSlowMotionEnds()
+        {
+            var run = new BlockRun(1f, 0.7f, 0.1f);
+            Idle(run, 0.9f);
+            Assert.IsFalse(run.Finished);
+            Idle(run, 0.2f);
+
+            Assert.IsTrue(run.Finished);
+            Assert.AreEqual(TimingResult.Miss, run.Result);
+        }
+
         [Test]
         public void Aggregate_NeedsEveryPartForPerfectAndMostPartsForGood()
         {

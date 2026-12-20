@@ -12,17 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e08598dafcf7395468855c9b59db31d1, type: 3}
   m_Name: Warrior
   m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.UnitDefinition
-  displayName: Fighter
+  displayName: Egon
   team: 0
   heroClass: 1
   maxHealth: 140
+  slotSize: 1
   extraCritChance: 0
   attack: {fileID: 11400000, guid: 6fcc154d175004540b3f3b36deda8170, type: 2}
   support: {fileID: 11400000, guid: fcaf2ffca64e6e94fa7429def6d31596, type: 2}
   special: {fileID: 11400000, guid: 8ffcde458ad69c042b9e0e3a2a757269, type: 2}
+  talents:
+  - options:
+    - {fileID: 11400000, guid: b18b2146eb93b2c429f85451fadb4df9, type: 2}
+    - {fileID: 11400000, guid: 08cdee34d6f6fa84cab8ca1ee4c2826b, type: 2}
+  - options:
+    - {fileID: 11400000, guid: c7250e23fc2883d41badd866ddbcaea9, type: 2}
+    - {fileID: 11400000, guid: c49b4979fa4c27846bdb78563aada4f4, type: 2}
+  - options:
+    - {fileID: 11400000, guid: bee8e0a21c0a57f48bc343ade4dcc3ba, type: 2}
+    - {fileID: 11400000, guid: 681c4ac09aebf0b47803a9405370d77c, type: 2}
   ai:
     actionsPerTurn: 1
     specialEvery: 0
+    sharedSpecial: 0
     supportChance: 0.45
     healThreshold: 0.6
     healChance: 0.75

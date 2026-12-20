@@ -17,7 +17,9 @@ namespace Featherguard.UI
         public string Land;
         public ThreatRating Rating;
         public bool Daring;
-        public RewardKind Reward;
+        public UnlockKind Unlock;
+        public int Exp;
+        public int RewardSlots;
         public IReadOnlyList<string> Party;
         public bool PartyComplete;
         public string Potions;
@@ -27,6 +29,8 @@ namespace Featherguard.UI
     {
         const float ToastHold = 1.6f;
         const float ToastFade = 0.4f;
+        const float SlotSize = 76f;
+        const float SlotGap = 12f;
 
         static readonly Color TextColor = new(0.9f, 0.86f, 0.78f);
         static readonly Color StoryColor = new(1f, 0.8f, 0.42f);
@@ -45,7 +49,7 @@ namespace Featherguard.UI
             root = ScreenCanvas.Create("PreparationHUD");
             var safe = SafeArea.Create(root);
 
-            var panel = Ui.Rect("Details", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -132f), new Vector2(660f, 580f));
+            var panel = Ui.Rect("Details", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -132f), new Vector2(660f, 672f));
             Ui.Panel(panel, PanelColor);
             float y = -28f;
             if (info.Story)
@@ -56,9 +60,9 @@ namespace Featherguard.UI
             y = Line(panel, info.Land, 34, TextColor, y, 44f);
             y -= 18f;
             y = Line(panel, info.Daring ? $"Threat: {info.Rating}   ·   Daring +50%" : $"Threat: {info.Rating}", 34, ActivityText.RatingColor(info.Rating), y, 48f);
-            y = Line(panel, info.Reward == RewardKind.None ? "No reward" : $"Reward: {ActivityText.RewardName(info.Reward)}", 34, Ui.GoldColor, y, 48f);
+            y = Reward(panel, info, y);
             y -= 18f;
-            y = Line(panel, "Party", 30, TextColor, y, 40f);
+            y = Line(panel, "Party and levels", 30, TextColor, y, 40f);
             y = Line(panel, info.PartyComplete ? string.Join(", ", info.Party) : "Pick 3 heroes in the Camp", 28, info.PartyComplete ? Color.white : WarningColor, y, 40f);
             potions = Ui.Label(Ui.Rect("Potions", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(32f, y), new Vector2(596f, 40f)), "", 28, TextAnchor.MiddleLeft, TextColor);
             SetPotions(info.Potions);
@@ -101,9 +105,25 @@ namespace Featherguard.UI
             yield return Tweens.Fade(toast, ToastFade);
         }
 
-        static float Line(RectTransform panel, string text, int size, Color color, float y, float height)
+        static float Reward(RectTransform panel, PreparationInfo info, float y)
         {
-            Ui.Label(Ui.Rect("Line", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(32f, y), new Vector2(596f, height)), text, size, TextAnchor.MiddleLeft, color);
+            if (info.Unlock != UnlockKind.None)
+            {
+                y = Line(panel, $"Unlock: {ActivityText.UnlockName(info.Unlock)}", 34, Ui.GoldColor, y, 48f, SlotSize + SlotGap);
+                ActivityLook.UnlockBadge(panel, new Vector2(32f + SlotSize / 2f, y + 12f), SlotSize, new Vector2(0f, 1f));
+                return Line(panel, "Nothing else: the fight gives only this", 26, TextColor, y, 44f, SlotSize + SlotGap);
+            }
+            y = Line(panel, $"Reward: {info.Exp} EXP for each hero", 34, RewardTile.ExpColor, y, 48f) - 6f;
+            for (int i = 0; i < info.RewardSlots; i++)
+                RewardTile.Hidden(panel, new Vector2(32f + SlotSize / 2f + i * (SlotSize + SlotGap), y - SlotSize / 2f), SlotSize, new Vector2(0f, 1f));
+            Ui.Wrapped(Ui.Rect("Slots", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(32f + info.RewardSlots * (SlotSize + SlotGap), y), new Vector2(590f - info.RewardSlots * (SlotSize + SlotGap), SlotSize)),
+                "Gold, materials, an EXP boost or, rarely, loot", 22, TextAnchor.MiddleLeft, TextColor);
+            return y - SlotSize;
+        }
+
+        static float Line(RectTransform panel, string text, int size, Color color, float y, float height, float indent = 0f)
+        {
+            Ui.Label(Ui.Rect("Line", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(32f + indent, y), new Vector2(596f - indent, height)), text, size, TextAnchor.MiddleLeft, color);
             return y - height;
         }
 

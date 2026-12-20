@@ -5,9 +5,13 @@ namespace Featherguard.Battle
     public sealed class HeroLoadout
     {
         public UnitDefinition Definition;
+        public int Level = 1;
         public int? Health;
         public IReadOnlyList<StatModifier> Modifiers = System.Array.Empty<StatModifier>();
         public IReadOnlyList<ItemTrait> Traits = System.Array.Empty<ItemTrait>();
+        public IReadOnlyList<TalentDefinition> Talents = System.Array.Empty<TalentDefinition>();
+
+        public HeroLoadout Copy() => (HeroLoadout)MemberwiseClone();
     }
 
     public sealed class BattleSetup

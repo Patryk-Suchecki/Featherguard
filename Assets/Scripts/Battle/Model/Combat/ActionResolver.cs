@@ -10,11 +10,29 @@ namespace Featherguard.Battle
 
         public void Execute(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen, ActionTiming timing = default)
         {
-            var targets = Targeting.Resolve(ability, chosen, state.AlliesOf(actor), state.OpponentsOf(actor));
+            state.InRageAction = actor.Team == Team.Heroes && ability == actor.Special;
+            Perform(actor, ability, chosen, timing, true);
+            while (state.TryTakeOrder(out var order))
+                AttackRandom(order.Unit, order.Timing);
+            state.InRageAction = false;
+        }
+
+        void AttackRandom(BattleUnit unit, ActionTiming timing)
+        {
+            var attack = unit.Attack;
+            if (!unit.IsAlive || attack == null) return;
+            var targets = Targeting.Candidates(unit, attack, state.AlliesOf(unit), state.OpponentsOf(unit)).ToList();
+            if (targets.Count > 0)
+                Perform(unit, attack, targets[state.Random.Range(0, targets.Count)], timing, false);
+        }
+
+        void Perform(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen, ActionTiming timing, bool rewardsTiming)
+        {
+            var targets = Targeting.Resolve(ability, chosen, state.AlliesOf(actor), state.OpponentsOf(actor), state.Random);
             if (targets.Count == 0) return;
             if (!ability.IsDamaging && !ability.alwaysTimed) timing = ActionTiming.None;
 
-            var action = new ActionPerformed { Actor = actor, Ability = ability, Targets = targets, Special = ability == actor.Definition.special, Timing = timing };
+            var action = new ActionPerformed { Actor = actor, Ability = ability, Targets = targets, Special = ability == actor.Special, Timing = timing };
             state.Log.Emit(action);
 
             for (int hit = 0; hit < ability.hits && actor.IsAlive; hit++)
@@ -30,7 +48,7 @@ namespace Featherguard.Battle
             }
 
             state.Log.Push(action.Aftermath);
-            if (timing.AnyPerfect)
+            if (rewardsTiming && timing.AnyPerfect)
                 state.AddRage(state.Rules.perfectTimingRage);
             if (ability.IsDamaging)
                 actor.Statuses.RemoveWhere(s => s.ConsumedOnAttack);

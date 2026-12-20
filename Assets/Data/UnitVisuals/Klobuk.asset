@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e26ca20efb73438c83ba04c71d9a538a, type: 3}
+  m_Name: Klobuk
+  m_EditorClassIdentifier: Featherguard.Battle.Presentation::Featherguard.Battle.Presentation.UnitVisuals
+  unit: {fileID: 11400000, guid: 95d8bdc490a4657419f28e701b67c889, type: 2}
+  model: {fileID: 919132149155446097, guid: d51fbbc9b555d364e93d438195a9a1a3, type: 3}
+  portrait: {fileID: 21300000, guid: 09c9de16325c2ce4490b751826e4d382, type: 3}
+  animator: {fileID: 9100000, guid: df181e0397009514c9f703b844913565, type: 2}
+  modelScale: 1
+  height: 2.4

@@ -1,0 +1,56 @@
+{
+  "clips": [
+    {
+      "name": "Idle",
+      "start": 1,
+      "end": 54,
+      "loop": true,
+      "events": []
+    },
+    {
+      "name": "Attack",
+      "start": 1,
+      "end": 36,
+      "loop": false,
+      "events": [
+        {
+          "name": "OnHitFrame",
+          "frame": 19
+        }
+      ]
+    },
+    {
+      "name": "Cast",
+      "start": 1,
+      "end": 36,
+      "loop": false,
+      "events": [
+        {
+          "name": "OnHitFrame",
+          "frame": 19
+        }
+      ]
+    },
+    {
+      "name": "Hit",
+      "start": 1,
+      "end": 14,
+      "loop": false,
+      "events": []
+    },
+    {
+      "name": "Death",
+      "start": 1,
+      "end": 32,
+      "loop": false,
+      "events": []
+    },
+    {
+      "name": "Victory",
+      "start": 1,
+      "end": 42,
+      "loop": true,
+      "events": []
+    }
+  ]
+}

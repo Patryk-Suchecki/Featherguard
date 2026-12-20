@@ -29,7 +29,7 @@ namespace Featherguard.UI
             this.armoury = armoury;
         }
 
-        public static void Build(RectTransform content, MaterialStorage materials, Armoury armoury, Action onClose)
+        public static void Build(RectTransform content, MaterialStorage materials, Armoury armoury, int gold, Action onClose)
         {
             var panel = Ui.Centered("Storage", content, Vector2.zero, new Vector2(1640f, 920f));
             Ui.Panel(panel, PanelColor, true);
@@ -38,6 +38,7 @@ namespace Featherguard.UI
             var back = Ui.Rect("Back", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -28f), new Vector2(200f, 76f));
             Ui.Button(back, ButtonColor, () => onClose());
             Ui.Label(Ui.Stretch("Label", back), "Back", 32, TextAnchor.MiddleCenter, Color.white);
+            GoldLabel.Create(panel, gold, new Vector2(0f, 1f), new Vector2(252f, -32f));
             new StorageView(panel, materials, armoury).Show(equipment: false);
         }
 
@@ -65,7 +66,7 @@ namespace Featherguard.UI
         void ShowMaterials()
         {
             var owned = materials.Owned;
-            if (owned.Count == 0) Empty("No materials yet. Fights that reward materials fill the Storage.");
+            if (owned.Count == 0) Empty("No materials yet. Winning fights fills the Storage.");
             for (int i = 0; i < owned.Count; i++)
                 Cell(i, owned[i].Material.name, owned[i].Count, owned[i].Material.displayName, MaterialTile.RarityColor(owned[i].Material.rarity), "");
         }

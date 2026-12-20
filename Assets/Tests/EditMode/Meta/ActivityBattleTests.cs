@@ -17,7 +17,6 @@ namespace Featherguard.Tests
             var encounter = ScriptableObject.CreateInstance<EncounterDefinition>();
             encounter.enemyHealth = 1.5f;
             encounter.enemyDamage = 1.2f;
-            encounter.goldReward = 30;
             encounter.waves = new[] { new EncounterDefinition.Wave(), new EncounterDefinition.Wave() };
             activity = ScriptableObject.CreateInstance<ActivityDefinition>();
             activity.encounter = encounter;
@@ -45,11 +44,9 @@ namespace Featherguard.Tests
         }
 
         [Test]
-        public void WavesAndGold_ComeFromTheEncounter()
+        public void Waves_ComeFromTheEncounter()
         {
             Assert.AreEqual(2, ActivityBattle.Waves(activity));
-            Assert.AreEqual(30, ActivityBattle.Gold(activity, 1f));
-            Assert.AreEqual(45, ActivityBattle.Gold(activity, 1.5f));
         }
     }
 }
