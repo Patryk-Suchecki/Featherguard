@@ -47,6 +47,18 @@ namespace Featherguard.UI
         public bool IsAvailable => available == null || available();
     }
 
+    public sealed class DebugSection
+    {
+        public readonly string Title;
+        public readonly IReadOnlyList<DebugAction> Actions;
+
+        public DebugSection(string title, params DebugAction[] actions)
+        {
+            Title = title;
+            Actions = actions;
+        }
+    }
+
     public class DebugMenu : MonoBehaviour
     {
         const int SortingOrder = 1000;
@@ -55,7 +67,9 @@ namespace Featherguard.UI
         const float GridRowHeight = 64f;
         const float RowGap = 12f;
         const int GridFrom = 9;
-        const int WideGridFrom = 25;
+        const float ColumnWidth = 370f;
+        const float ColumnGap = 20f;
+        const float HeaderHeight = 44f;
 
         static readonly Color IconColor = new(1f, 1f, 1f, 0.12f);
         static readonly Color IconTextColor = new(1f, 1f, 1f, 0.35f);
@@ -64,30 +78,31 @@ namespace Featherguard.UI
         static readonly Color ConfirmColor = new(0.62f, 0.18f, 0.14f, 1f);
         static readonly Color TextColor = new(0.9f, 0.86f, 0.78f);
         static readonly Color UnavailableColor = new(0.5f, 0.5f, 0.55f);
+        static readonly Color HeaderColor = new(0.95f, 0.75f, 0.35f);
         static readonly Color StatusColor = new(0.6f, 0.86f, 0.5f);
         static readonly Color RowColor = new(0.1f, 0.11f, 0.15f, 1f);
 
         readonly List<(DebugAction Action, Button Button, Text Label)> rows = new();
         readonly DebugAction back = new("< Back", (Action)null);
-        IReadOnlyList<DebugAction> rootActions;
+        IReadOnlyList<DebugSection>[] columns;
         RectTransform safe;
         GameObject panel;
         Text status;
         DebugAction pending;
 
-        public static DebugMenu Create(IReadOnlyList<DebugAction> actions)
+        public static DebugMenu Create(params IReadOnlyList<DebugSection>[] columns)
         {
             var root = ScreenCanvas.Create("Debug Menu");
             root.GetComponent<Canvas>().sortingOrder = SortingOrder;
             if (Application.isPlaying) DontDestroyOnLoad(root.gameObject);
             var menu = root.gameObject.AddComponent<DebugMenu>();
-            menu.Build(root, actions);
+            menu.Build(root, columns);
             return menu;
         }
 
-        void Build(RectTransform root, IReadOnlyList<DebugAction> actions)
+        void Build(RectTransform root, IReadOnlyList<DebugSection>[] columns)
         {
-            rootActions = actions;
+            this.columns = columns;
             safe = SafeArea.Create(root);
             var icon = Ui.Rect("Debug", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(2f, -2f), Vector2.one * IconSize);
             Ui.Sliced(icon, "RoundRect", IconColor, raycast: true);
@@ -98,7 +113,7 @@ namespace Featherguard.UI
         void Toggle()
         {
             if (panel != null) Close();
-            else Open(null);
+            else OpenRoot();
         }
 
         void Close()
@@ -109,39 +124,65 @@ namespace Featherguard.UI
             rows.Clear();
         }
 
-        void Open(DebugAction group)
+        void OpenRoot()
         {
             Close();
-            var actions = group?.Children ?? rootActions;
-            bool grid = actions.Count >= GridFrom;
-            int columns = actions.Count >= WideGridFrom ? 3 : grid ? 2 : 1;
-            float rowHeight = grid ? GridRowHeight : RowHeight;
-            float width = grid ? (actions.Any(a => a.Amounts != null) ? 1080f : columns * 390f) : 560f;
-            int lines = (actions.Count + columns - 1) / columns + (group != null ? 1 : 0);
+            float HeightOf(IEnumerable<DebugSection> sections) => sections.Sum(s => HeaderHeight + s.Actions.Count * (GridRowHeight + RowGap));
+            float width = 40f + columns.Length * ColumnWidth + (columns.Length - 1) * ColumnGap;
+            var rect = OpenPanel("Debug", width, columns.Max(HeightOf));
+            for (int i = 0; i < columns.Length; i++)
+            {
+                float x = -width / 2f + 20f + ColumnWidth / 2f + i * (ColumnWidth + ColumnGap);
+                float y = -100f;
+                foreach (var section in columns[i])
+                {
+                    Ui.Label(Ui.Rect($"{section.Title} Header", rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(x, y), new Vector2(ColumnWidth, HeaderHeight)),
+                        section.Title, 26, TextAnchor.MiddleLeft, HeaderColor);
+                    y -= HeaderHeight;
+                    foreach (var action in section.Actions)
+                    {
+                        Row(rect, action, x, y, ColumnWidth, GridRowHeight);
+                        y -= GridRowHeight + RowGap;
+                    }
+                }
+            }
+            Refresh();
+        }
 
-            var rect = Ui.Rect("Panel", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(IconSize + 10f, -2f),
-                new Vector2(width, 112f + lines * (rowHeight + RowGap)));
-            Ui.Panel(rect, PanelColor, raycast: true);
-            Ui.Label(Ui.Rect("Title", rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(width - 40f, 50f)),
-                group?.Label ?? "Debug", 36, TextAnchor.MiddleCenter, TextColor);
-            status = Ui.Label(Ui.Rect("Status", rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(width - 40f, 30f)),
-                "", 22, TextAnchor.MiddleCenter, StatusColor);
-            panel = rect.gameObject;
+        void OpenGroup(DebugAction group)
+        {
+            Close();
+            var actions = group.Children;
+            bool grid = actions.Count >= GridFrom;
+            int lineLength = grid ? 2 : 1;
+            float rowHeight = grid ? GridRowHeight : RowHeight;
+            float width = grid ? (actions.Any(a => a.Amounts != null) ? 1080f : 780f) : 560f;
+            int lines = (actions.Count + lineLength - 1) / lineLength + 1;
+            var rect = OpenPanel(group.Label, width, lines * (rowHeight + RowGap));
 
             float y = -100f;
             float inner = width - 40f;
-            if (group != null)
-            {
-                Row(rect, back, 0f, y, inner, rowHeight);
-                y -= rowHeight + RowGap;
-            }
-            float cell = (inner - (columns - 1) * RowGap) / columns;
+            Row(rect, back, 0f, y, inner, rowHeight);
+            y -= rowHeight + RowGap;
+            float cell = (inner - (lineLength - 1) * RowGap) / lineLength;
             for (int i = 0; i < actions.Count; i++)
             {
-                float x = -inner / 2f + cell / 2f + i % columns * (cell + RowGap);
-                Row(rect, actions[i], x, y - i / columns * (rowHeight + RowGap), cell, rowHeight);
+                float x = -inner / 2f + cell / 2f + i % lineLength * (cell + RowGap);
+                Row(rect, actions[i], x, y - i / lineLength * (rowHeight + RowGap), cell, rowHeight);
             }
             Refresh();
+        }
+
+        RectTransform OpenPanel(string title, float width, float contentHeight)
+        {
+            var rect = Ui.Rect("Panel", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(IconSize + 10f, -2f), new Vector2(width, 112f + contentHeight));
+            Ui.Panel(rect, PanelColor, raycast: true);
+            Ui.Label(Ui.Rect("Title", rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(width - 40f, 50f)),
+                title, 36, TextAnchor.MiddleCenter, TextColor);
+            status = Ui.Label(Ui.Rect("Status", rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(width - 40f, 30f)),
+                "", 22, TextAnchor.MiddleCenter, StatusColor);
+            panel = rect.gameObject;
+            return rect;
         }
 
         void Row(RectTransform parent, DebugAction action, float x, float y, float width, float height)
@@ -208,13 +249,13 @@ namespace Featherguard.UI
         {
             if (action == back)
             {
-                Open(null);
+                OpenRoot();
                 return;
             }
             if (!action.IsAvailable) return;
             if (action.Children != null)
             {
-                Open(action);
+                OpenGroup(action);
                 return;
             }
             if (action.Confirm && pending != action)

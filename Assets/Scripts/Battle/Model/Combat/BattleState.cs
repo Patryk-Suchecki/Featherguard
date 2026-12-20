@@ -281,6 +281,13 @@ namespace Featherguard.Battle
 
         static int Received(BattleUnit target, float healing) => (int)Math.Round(healing * target.Stat(StatType.HealingTaken));
 
+        public void Fell(BattleUnit unit)
+        {
+            if (!unit.IsAlive) return;
+            unit.SetHealth(0);
+            KillIfDead(unit);
+        }
+
         void KillIfDead(BattleUnit unit)
         {
             if (unit.IsAlive) return;
