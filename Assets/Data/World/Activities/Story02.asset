@@ -18,4 +18,4 @@ MonoBehaviour:
   encounter: {fileID: 11400000, guid: ae2251767b314caaa386637a017dc04a, type: 2}
   threat: 1
   availableAfter: 0
-  reward: 1
+  unlock: 0
