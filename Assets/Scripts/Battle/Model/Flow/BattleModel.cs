@@ -58,7 +58,7 @@ namespace Featherguard.Battle
             for (int i = 0; i < setup.Heroes.Count && i < State.Rules.heroSlotCount; i++)
             {
                 var loadout = setup.Heroes[i];
-                State.Spawn(loadout.Definition, i, loadout.Modifiers, loadout.Health, traits: loadout.Traits);
+                State.Spawn(loadout.Definition, i, loadout.Modifiers, loadout.Health, traits: loadout.Traits, level: loadout.Level, talents: loadout.Talents);
             }
             waves.SpawnNext();
             BeginPlayerTurn();
@@ -69,10 +69,9 @@ namespace Featherguard.Battle
 
         public IEnumerable<AbilityDefinition> AbilitiesOf(BattleUnit hero)
         {
-            var definition = hero.Definition;
-            if (definition.attack != null) yield return definition.attack;
-            if (definition.support != null) yield return definition.support;
-            if (definition.special != null && Rage.Ready) yield return definition.special;
+            if (hero.Attack != null) yield return hero.Attack;
+            if (hero.Support != null) yield return hero.Support;
+            if (hero.Special != null && Rage.Ready) yield return hero.Special;
         }
 
         public bool CanCommand(BattleUnit hero) => AwaitingInput && hero != null && hero.Team == Team.Heroes && hero.CanAct;
@@ -90,14 +89,14 @@ namespace Featherguard.Battle
             Targeting.Candidates(hero, ability, State.AlliesOf(hero), State.OpponentsOf(hero));
 
         public bool IsTimed(BattleUnit hero, AbilityDefinition ability) =>
-            hero != null && ability != null && (ability.alwaysTimed || ability.IsDamaging && ability != hero.Definition.special);
+            hero != null && ability != null && (ability.alwaysTimed || ability.IsDamaging && ability != hero.Special);
 
         public IReadOnlyList<BattleEvent> Act(BattleUnit hero, AbilityDefinition ability, BattleUnit target, TimingResult timing = TimingResult.Miss)
         {
             if (!CanUse(hero, ability, target)) return Array.Empty<BattleEvent>();
-            if (ability == hero.Definition.special)
+            if (ability == hero.Special)
                 State.ConsumeRage();
-            hero.HasActed = true;
+            hero.SpendAction();
             resolver.Execute(hero, ability, target, IsTimed(hero, ability) ? ActionTiming.ForAttack(timing) : ActionTiming.None);
             bosses.Check();
             Advance();
@@ -125,6 +124,15 @@ namespace Featherguard.Battle
         {
             if (!AwaitingBlock) return Array.Empty<BattleEvent>();
             enemyTurn.Block(timing);
+            Advance();
+            return log.Flush();
+        }
+
+        public IReadOnlyList<BattleEvent> SkipWave()
+        {
+            if (!AwaitingInput) return Array.Empty<BattleEvent>();
+            foreach (var enemy in Enemies.Living.ToList())
+                State.Fell(enemy);
             Advance();
             return log.Flush();
         }
@@ -180,7 +188,7 @@ namespace Featherguard.Battle
             log.Emit(new TurnStarted { Team = Team.Heroes });
             ticker.BeginTurn(Heroes);
             foreach (var hero in Heroes)
-                hero.HasActed = hero.SkipsTurn;
+                hero.BeginTurn();
         }
 
         bool CheckFinished()

@@ -113,6 +113,54 @@ namespace Featherguard.Tests
         }
 
         [Test]
+        public void SkipWave_KillsTheWaveAndBringsTheNextOne()
+        {
+            var hero = Unit("Hero", Team.Heroes, 100, Strike(10));
+            var enemy = Unit("Enemy", Team.Enemies, 50, Strike(5));
+            var model = Create(Encounter(new[] { enemy, enemy }, new[] { enemy }), 0f, hero);
+            int killed = 0;
+            model.EnemyKilled += _ => killed++;
+            Assert.IsEmpty(model.SkipWave());
+            model.Start();
+
+            var events = model.SkipWave();
+
+            Assert.AreEqual(2, events.OfType<Died>().Count());
+            Assert.AreEqual(2, killed);
+            Assert.AreEqual(1, events.OfType<WaveStarted>().Single().Wave);
+            Assert.AreEqual(50, model.Enemies.Living.Single().Health);
+            Assert.AreEqual(100, model.Heroes[0].Health);
+            Assert.IsTrue(model.CanCommand(model.Heroes[0]));
+        }
+
+        [Test]
+        public void SkipWave_WinsTheBattleAfterTheLastWave()
+        {
+            var hero = Unit("Hero", Team.Heroes, 100, Strike(10));
+            var model = Create(Encounter(new[] { Unit("Enemy", Team.Enemies, 50, Strike(5)) }), 0f, hero);
+            model.Start();
+
+            model.SkipWave();
+
+            Assert.IsTrue(model.IsFinished);
+            Assert.IsTrue(model.Result.Victory);
+            Assert.IsEmpty(model.SkipWave());
+        }
+
+        [Test]
+        public void SkipWave_IsRefusedWhileAnAttackWaitsForABlock()
+        {
+            var hero = Unit("Hero", Team.Heroes, 100, Strike(10));
+            var model = CreateWithBlocks(Encounter(new[] { Unit("Enemy", Team.Enemies, 50, Strike(5)) }), hero);
+            model.Start();
+            model.Act(model.Heroes[0], hero.attack, model.Enemies[0]);
+
+            Assert.IsTrue(model.AwaitingBlock);
+            Assert.IsEmpty(model.SkipWave());
+            Assert.AreEqual(40, model.Enemies[0].Health);
+        }
+
+        [Test]
         public void Act_RejectsInvalidCommands()
         {
             var hero = Unit("Hero", Team.Heroes, 100, Strike(10));

@@ -1,5 +1,5 @@
-using System;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 namespace Featherguard.Battle.Presentation
@@ -9,33 +9,48 @@ namespace Featherguard.Battle.Presentation
     {
         Animator animator;
 
-        public event Action HitFrame;
+        bool struck;
+        float swingEnds;
 
         void Awake() => animator = GetComponent<Animator>();
 
         public void Play(string state, float fade = 0.06f) => animator.CrossFadeInFixedTime(state, fade);
 
-        public void OnHitFrame() => HitFrame?.Invoke();
+        public void OnHitFrame() => struck = true;
 
         public float ClipLength(string state)
         {
-            foreach (var clip in animator.runtimeAnimatorController.animationClips)
-                if (clip.name == state)
-                    return clip.length;
-            return 0.8f;
+            var clip = Clip(state);
+            return clip != null ? clip.length : 0.8f;
         }
 
-        public IEnumerator PlayUntilHitFrame(string state)
+        float HitTime(string state)
         {
-            bool fired = false;
-            void OnFired() => fired = true;
+            var hit = Clip(state)?.events.FirstOrDefault(e => e.functionName == nameof(OnHitFrame));
+            return hit?.time ?? 0f;
+        }
 
-            HitFrame += OnFired;
+        AnimationClip Clip(string state) => animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c.name == state);
+
+        public void Swing(string state)
+        {
+            struck = false;
+            swingEnds = Time.time + ClipLength(state) + 0.2f;
             Play(state);
-            float timeout = ClipLength(state) + 0.2f;
-            for (float t = 0f; !fired && t < timeout; t += Time.deltaTime)
+        }
+
+        public IEnumerator UntilHitFrame()
+        {
+            while (!struck && Time.time < swingEnds)
                 yield return null;
-            HitFrame -= OnFired;
+        }
+
+        public IEnumerator SwingUntilBeforeHit(string state, float lead)
+        {
+            Swing(state);
+            float stop = Time.time + HitTime(state) - lead;
+            while (!struck && Time.time < stop)
+                yield return null;
         }
     }
 }

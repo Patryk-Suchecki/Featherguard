@@ -5,25 +5,34 @@ namespace Featherguard.UI
 {
     public static class ActivityText
     {
-        public static string Describe(ActivityType type, int waves) => type switch
+        public static string TypeName(ActivityType type) => type switch
         {
             ActivityType.SingleFight => "Single fight",
-            ActivityType.WavesFight => $"Waves fight   ·   {waves} waves",
+            ActivityType.WavesFight => "Waves fight",
             ActivityType.PuzzleFight => "Puzzle fight",
             ActivityType.EliteFight => "Elite fight",
             _ => "Boss fight",
         };
 
-        public static string RewardName(RewardKind reward) => reward switch
+        public static string Describe(ActivityType type, int waves) => type == ActivityType.WavesFight ? $"{TypeName(type)}   ·   {waves} waves" : TypeName(type);
+
+        public static string UnlockName(UnlockKind unlock) => unlock switch
         {
-            RewardKind.Exp => "EXP",
-            RewardKind.Gold => "Gold",
-            RewardKind.Materials => "Materials",
-            RewardKind.Loot => "Loot",
-            RewardKind.Schematic => "Schematic",
-            RewardKind.Unlock => "Unlock",
+            UnlockKind.Schematic => "Schematic",
+            UnlockKind.Hero => "New hero",
+            UnlockKind.Building => "Stronghold building",
             _ => "",
         };
+
+        public static string Unlocked(ActivityDefinition activity) => activity.unlock switch
+        {
+            UnlockKind.Schematic => $"Schematic learned: {activity.schematic.product.displayName}",
+            UnlockKind.Hero => $"{activity.hero.displayName} joins you",
+            UnlockKind.Building => $"Rebuilt: {BuildingName(activity.building)}",
+            _ => null,
+        };
+
+        public static string BuildingName(Building building) => building == Building.WiseWomansHut ? "Wise Woman's Hut" : building.ToString();
 
         public static Color RatingColor(ThreatRating rating) => rating switch
         {

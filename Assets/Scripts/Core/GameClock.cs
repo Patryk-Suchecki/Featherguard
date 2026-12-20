@@ -5,6 +5,7 @@ namespace Featherguard.Core
     public static class GameClock
     {
         static bool paused;
+        static float speed = 1f;
 
         public static bool Paused
         {
@@ -12,13 +13,27 @@ namespace Featherguard.Core
             set
             {
                 paused = value;
-                Time.timeScale = value ? 0f : 1f;
+                Time.timeScale = Scale;
             }
         }
 
-        public static float Scale => paused ? 0f : 1f;
+        public static float Speed
+        {
+            get => speed;
+            set
+            {
+                speed = value;
+                Time.timeScale = Scale;
+            }
+        }
+
+        public static float Scale => paused ? 0f : speed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Reset() => paused = false;
+        static void Reset()
+        {
+            paused = false;
+            speed = 1f;
+        }
     }
 }

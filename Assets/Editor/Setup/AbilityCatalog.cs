@@ -32,7 +32,7 @@ namespace Featherguard.EditorTools
             var visuals = new List<AbilityVisuals>();
 
             void Add(string id, string name, AbilityTarget target, System.Func<AbilityDelivery> delivery, string state, Color color, SfxId cast, SfxId impact,
-                int hits = 1, bool heavy = false, ImpactEffect impactEffect = null, TimingGesture gesture = null, bool alwaysTimed = false, params AbilityEffect[] effects)
+                int hits = 1, bool heavy = false, ImpactEffect impactEffect = null, TimingGesture gesture = null, bool alwaysTimed = false, int charge = 0, params AbilityEffect[] effects)
             {
                 var ability = seeder.Seed<AbilityDefinition>($"{ContentPaths.Abilities}/{id}.asset", a =>
                 {
@@ -41,6 +41,7 @@ namespace Featherguard.EditorTools
                     a.hits = hits;
                     a.effects = effects.ToArray();
                     a.alwaysTimed = alwaysTimed;
+                    a.chargeTurns = charge;
                 });
                 abilities[id] = ability;
                 visuals.Add(seeder.Seed<AbilityVisuals>($"{ContentPaths.AbilityVisuals}/{id}.asset", v =>
@@ -184,8 +185,9 @@ namespace Featherguard.EditorTools
             Add("ChieftainAttack", "Chieftain's Wrath", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Smash, heavy: true, effects: new[] { Damage(34), Status("Stun", chance: 0.35f) });
             Add("BiesAttack", "Rending Claws", AbilityTarget.Enemy, Melee, "Attack", Ember, SfxId.Slash, SfxId.Smash, heavy: true, impactEffect: new ClawSlashEffect(), effects: new[] { Damage(24), Status("Bleed", 3, 6) });
             Add("BiesSpecial", "Howl", AbilityTarget.AllEnemies, Instant, "Cast", Ember, SfxId.Rage, SfxId.Magic, heavy: true, effects: Status("Weaken"));
-            Add("WolfAttack", "Bite", AbilityTarget.Enemy, Melee, "Attack", Ember, SfxId.Slash, SfxId.Hit, effects: Damage(14));
+            Add("WolfAttack", "Bite", AbilityTarget.Enemy, Melee, "Attack", Ember, SfxId.Slash, SfxId.Hit, effects: Damage(42));
             Add("WolfSpecial", "Pack Howl", AbilityTarget.AllAllies, Instant, "Cast", Ember, SfxId.Rage, SfxId.Buff, effects: Status("Empower"));
+            Add("KlobukAttack", "Grain Thresher", AbilityTarget.Enemy, Melee, "Attack", new Color(1f, 0.72f, 0.2f), SfxId.Rage, SfxId.Smash, heavy: true, charge: 3, effects: Damage(150));
             AddHeroes();
             return (abilities, visuals.ToArray());
         }

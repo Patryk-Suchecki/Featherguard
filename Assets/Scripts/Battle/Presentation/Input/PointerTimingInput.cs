@@ -6,19 +6,12 @@ namespace Featherguard.Battle.Presentation
 {
     public sealed class PointerTimingInput : ITimingInput
     {
-        public float FrameTime => Time.unscaledDeltaTime * GameClock.Scale;
-
-        public bool Pressed()
-        {
-            if (GameClock.Paused) return false;
-            bool tap = Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
-            bool space = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
-            return tap || space;
-        }
+        public float FrameTime => GameClock.Paused ? 0f : Time.unscaledDeltaTime;
+        public Vector2 Pointer => UnityEngine.InputSystem.Pointer.current?.position.ReadValue() ?? Vector2.zero;
 
         public GestureSample Sample()
         {
-            var pointer = Pointer.current;
+            var pointer = UnityEngine.InputSystem.Pointer.current;
             var space = Keyboard.current?.spaceKey;
             var position = pointer != null ? GestureSpace.FromScreen(pointer.position.ReadValue(), new Vector2(Screen.width, Screen.height)) : Vector2.zero;
             if (GameClock.Paused) return GestureSample.Idle(position);

@@ -27,6 +27,8 @@ namespace Featherguard.Battle
             this.brain = brain;
             this.log = log;
             this.awaitBlocks = awaitBlocks;
+            state.UnitKilled += _ => Reaim();
+            state.UnitHid += _ => Reaim();
         }
 
         public bool Active { get; private set; }
@@ -58,6 +60,7 @@ namespace Featherguard.Battle
                 actionsLeft--;
                 acting.ActionsLeftThisTurn = actionsLeft;
                 var decision = brain.Decide(acting, state);
+                if (StillCharging(ref decision)) continue;
                 bool hasTarget = decision.Ability.TargetsAll || decision.Target != null;
                 if (awaitBlocks && decision.Ability.IsDamaging && hasTarget)
                 {
@@ -65,7 +68,7 @@ namespace Featherguard.Battle
                     log.Emit(new EnemyWindup { Actor = acting, Ability = decision.Ability, Target = decision.Target });
                     return true;
                 }
-                resolver.Execute(acting, decision.Ability, decision.Target);
+                Execute(decision, ActionTiming.None);
                 bosses.Check();
             }
         }
@@ -75,8 +78,44 @@ namespace Featherguard.Battle
             if (pending == null) throw new InvalidOperationException("No enemy action awaits a block.");
             var decision = pending.Value;
             pending = null;
-            resolver.Execute(acting, decision.Ability, decision.Target, ActionTiming.ForBlock(timing));
+            Execute(decision, ActionTiming.ForBlock(timing));
             bosses.Check();
+        }
+
+        bool StillCharging(ref EnemyDecision decision)
+        {
+            var ability = decision.Ability;
+            if (ability.chargeTurns == 0) return false;
+            var aimedAt = acting.AimedAt;
+            if (acting.FinishCharging(ability))
+            {
+                if (aimedAt != null) decision = new EnemyDecision(ability, aimedAt);
+                return false;
+            }
+            if (acting.StrikesIn == ability.chargeTurns)
+                acting.AimAt(brain.ChooseTarget(acting, ability, state));
+            log.Emit(new Charging { Unit = acting, Ability = ability, Target = acting.AimedAt, StrikesIn = acting.StrikesIn });
+            actionsLeft = 0;
+            return true;
+        }
+
+        void Reaim()
+        {
+            foreach (var enemy in state.Enemies.Living.Where(e => e.StrikesIn > 0).ToList())
+                enemy.AimAt(enemy.ChosenTarget is { Hidden: false } target ? target : brain.ChooseTarget(enemy, enemy.Charged, state));
+        }
+
+        void Execute(EnemyDecision decision, ActionTiming timing)
+        {
+            if (decision.Ability == acting.Special) WaitForSpecial();
+            resolver.Execute(acting, decision.Ability, decision.Target, timing);
+        }
+
+        void WaitForSpecial()
+        {
+            var special = acting.Special;
+            foreach (var enemy in state.Enemies.Where(e => e == acting || acting.Definition.ai.sharedSpecial && e.Special == special))
+                enemy.SpecialWait = enemy.Definition.ai.specialEvery;
         }
 
         bool NextActing()
@@ -96,6 +135,7 @@ namespace Featherguard.Battle
         {
             acting.ActionsLeftThisTurn = 0;
             acting.TurnsTaken++;
+            acting.SpecialWait--;
             acting = null;
         }
     }

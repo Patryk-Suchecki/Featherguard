@@ -11,14 +11,16 @@ namespace Featherguard.Meta
         readonly SaveData data;
         readonly ISaveStore store;
         readonly IRandomSource random;
+        readonly Func<float> partyStrength;
         readonly Dictionary<LandDefinition, List<ActivityDefinition>> sideActivities = new();
 
-        public WorldProgress(WorldDefinition world, SaveData data, ISaveStore store, IRandomSource random)
+        public WorldProgress(WorldDefinition world, SaveData data, ISaveStore store, IRandomSource random, Func<float> partyStrength = null)
         {
             this.world = world;
             this.data = data;
             this.store = store;
             this.random = random;
+            this.partyStrength = partyStrength ?? (() => 1f);
             data.world ??= new WorldSave();
             data.world.storyWon = Math.Clamp(data.world.storyWon, 0, world.storyMissions.Length);
             string chosen = data.world.chosen;
@@ -56,7 +58,7 @@ namespace Featherguard.Meta
 
         public bool IsStoryMission(ActivityDefinition activity) => activity != null && activity == NextStory;
 
-        public ThreatRating Rate(ActivityDefinition activity) => Rate(activity, world.partyStrength);
+        public ThreatRating Rate(ActivityDefinition activity) => Rate(activity, partyStrength());
 
         public ThreatRating Rate(ActivityDefinition activity, float partyStrength) => world.Rate(activity.threat - partyStrength);
 
@@ -119,10 +121,15 @@ namespace Featherguard.Meta
             string.IsNullOrEmpty(id) ? null : world.lands.Where(IsOpen).SelectMany(ActivitiesIn).FirstOrDefault(a => a.name == id);
 
         IEnumerable<ActivityDefinition> Drawable(LandDefinition land) =>
-            land.sideActivities.Where(a => a != null && a.availableAfter <= StoryWon && (a.type != ActivityType.BossFight || IsBossBeaten(land)) && !IsSchematicLearned(a));
+            land.sideActivities.Where(a => a != null && a.availableAfter <= StoryWon && (a.type != ActivityType.BossFight || IsBossBeaten(land)) && !IsUnlocked(a));
 
-        bool IsSchematicLearned(ActivityDefinition activity) =>
-            activity.reward == RewardKind.Schematic && (activity.schematic == null || RecipeBook.IsKnown(activity.schematic, data));
+        bool IsUnlocked(ActivityDefinition activity) => activity.unlock switch
+        {
+            UnlockKind.Schematic => activity.schematic == null || RecipeBook.IsKnown(activity.schematic, data),
+            UnlockKind.Hero => activity.hero == null || HeroRoster.HasJoined(activity.hero, data),
+            UnlockKind.Building => StrongholdBuildings.IsUnlocked(activity.building, data),
+            _ => false,
+        };
 
         bool RestoreSideActivities()
         {
