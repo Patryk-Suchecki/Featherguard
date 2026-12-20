@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Battle;
 using Featherguard.Feedback;
 using Featherguard.Meta;
@@ -23,23 +24,27 @@ namespace Featherguard.UI
         readonly UnitDefinition hero;
         readonly bool inParty;
         readonly Armoury armoury;
-        readonly int exp;
+        readonly HeroLevels levels;
+        readonly TalentBook talents;
+        readonly Action onTalentPicked;
         RectTransform body;
 
-        HeroDetailsView(RectTransform panel, UnitDefinition hero, bool inParty, Armoury armoury, int exp)
+        HeroDetailsView(RectTransform panel, UnitDefinition hero, bool inParty, Armoury armoury, HeroLevels levels, TalentBook talents, Action onTalentPicked)
         {
             this.panel = panel;
             this.hero = hero;
             this.inParty = inParty;
             this.armoury = armoury;
-            this.exp = exp;
+            this.levels = levels;
+            this.talents = talents;
+            this.onTalentPicked = onTalentPicked;
         }
 
-        public static void Build(RectTransform content, UnitDefinition hero, bool inParty, Armoury armoury, int exp)
+        public static void Build(RectTransform content, UnitDefinition hero, bool inParty, Armoury armoury, HeroLevels levels, TalentBook talents, Action onTalentPicked)
         {
             var panel = Ui.Centered("Panel", content, Vector2.zero, new Vector2(1240f, 800f));
             Ui.Panel(panel, PanelColor, true);
-            new HeroDetailsView(panel, hero, inParty, armoury, exp).ShowHero();
+            new HeroDetailsView(panel, hero, inParty, armoury, levels, talents, onTalentPicked).ShowHero();
         }
 
         void ShowHero()
@@ -48,13 +53,74 @@ namespace Featherguard.UI
             Ui.Label(Ui.Rect("Name", body, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -32f), new Vector2(800f, 70f)), hero.displayName, 60, TextAnchor.MiddleLeft, NameColor);
             Ui.Label(Ui.Rect("Party", body, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -46f), new Vector2(300f, 44f)),
                 inParty ? "In party" : "Resting", 32, TextAnchor.MiddleRight, inParty ? NameColor : LabelColor);
-            Line(0, "Level", $"coming soon   ·   {exp} EXP", MutedColor);
+            ShowLevel();
             Line(1, "Attack", Name(hero.attack), Color.white);
             Line(2, "Support", Name(hero.support), Color.white);
             Line(3, "Rage", Name(hero.special), Color.white);
+            if (talents.TierCount(hero) > 0) TalentButton();
             Slot(EquipmentSlot.Weapon, -400f);
             Slot(EquipmentSlot.Artifact, -560f);
             Ui.Label(Ui.Rect("Close", body, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(900f, 36f)), "Tap outside to close", 26, TextAnchor.MiddleCenter, MutedColor);
+        }
+
+        void ShowLevel()
+        {
+            var progress = levels.Progress(hero);
+            var bonuses = levels.Bonuses(hero);
+            Line(0, "Level", progress.Level.ToString(), NameColor);
+            LevelBar.Create(Ui.Rect("Exp", body, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(430f, -124f), new Vector2(400f, 44f)), progress);
+            if (bonuses.Count > 0)
+                Ui.Label(Ui.Rect("Bonuses", body, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -122f), new Vector2(330f, 48f)),
+                    string.Join("\n", bonuses.Select(b => b.Summary)), 23, TextAnchor.MiddleRight, LabelColor);
+        }
+
+        void TalentButton()
+        {
+            int unpicked = talents.Unpicked(hero);
+            var rect = Ui.Rect("Talents", body, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -226f), new Vector2(260f, 100f));
+            Ui.Button(rect, unpicked > 0 ? WornColor : ButtonColor, () =>
+            {
+                FeedbackHub.Ui(SfxId.Click);
+                ShowTalents();
+            });
+            Ui.Label(Ui.Stretch("Label", rect), "Talents", 34, TextAnchor.MiddleCenter, Color.white);
+            if (unpicked > 0) ActivityLook.UnlockBadge(rect, new Vector2(-8f, -8f), 56f, new Vector2(1f, 1f));
+        }
+
+        void ShowTalents()
+        {
+            Clear();
+            Ui.Label(Ui.Rect("Title", body, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(700f, 70f)), $"{hero.displayName}: Talents", 44, TextAnchor.MiddleCenter, NameColor);
+            Button(body, "Back", "Back", new Vector2(0f, 1f), new Vector2(28f, -28f), ShowHero);
+            for (int tier = 0; tier < talents.TierCount(hero); tier++)
+                Tier(tier, -130f - tier * 204f);
+            Ui.Label(Ui.Rect("Hint", body, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(1100f, 34f)), "One talent for each level. You can change them here at any time.", 24, TextAnchor.MiddleCenter, MutedColor);
+        }
+
+        void Tier(int tier, float y)
+        {
+            bool open = talents.IsOpen(hero, tier);
+            Ui.Label(Ui.Rect("Level", body, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, y), new Vector2(150f, 190f)), $"Level {talents.LevelOf(tier)}", 32, TextAnchor.MiddleLeft, open ? NameColor : MutedColor);
+            var picked = talents.Picked(hero, tier);
+            var options = hero.talents[tier].options;
+            for (int i = 0; i < options.Length; i++)
+                Talent(options[i], options[i] == picked, open, new Vector2(196f + i * 510f, y));
+        }
+
+        void Talent(TalentDefinition talent, bool picked, bool open, Vector2 position)
+        {
+            var cell = Ui.Rect(talent.name, body, new Vector2(0f, 1f), new Vector2(0f, 1f), position, new Vector2(496f, 190f));
+            Ui.Button(cell, picked && open ? WornColor : CellColor, () =>
+            {
+                if (!talents.Pick(hero, talent)) return;
+                FeedbackHub.Ui(SfxId.Buff);
+                onTalentPicked();
+                ShowTalents();
+            }).interactable = open;
+            Ui.Label(Ui.Rect("Name", cell, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(300f, 40f)), talent.displayName, 30, TextAnchor.MiddleLeft, open ? NameColor : MutedColor);
+            if (picked && open)
+                Ui.Label(Ui.Rect("Picked", cell, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -16f), new Vector2(150f, 40f)), "Picked", 24, TextAnchor.MiddleRight, NameColor);
+            Ui.Wrapped(Ui.Rect("Text", cell, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -62f), new Vector2(448f, 116f)), talent.description, 24, TextAnchor.UpperLeft, open ? Color.white : MutedColor);
         }
 
         void Slot(EquipmentSlot slot, float y)

@@ -28,6 +28,8 @@ namespace Featherguard.Tests
 
         MaterialStorage Storage(MetaProgression from) => new(new[] { flax }, from.Data, store);
 
+        static HeroLevels Levels(MetaProgression from) => from.CreateLevels(ScriptableObject.CreateInstance<HeroProgressionConfig>());
+
         HeroRoster Roster(MetaProgression from) => from.CreateRoster(heroes, 3, 4);
 
         [SetUp]
@@ -39,7 +41,7 @@ namespace Featherguard.Tests
             sword = Named<EquipmentDefinition>("Sword");
             recipe = Named<RecipeDefinition>("Recipe");
             meta = Load();
-            delivery = new RewardDelivery(meta.CreateWallet(), Storage(meta), Armoury(meta), meta.CreateExperience(), new RecipeBook(new[] { recipe }, meta.Data, store), Roster(meta), meta.CreateBuildings());
+            delivery = new RewardDelivery(meta.CreateWallet(), Storage(meta), Armoury(meta), Levels(meta), new RecipeBook(new[] { recipe }, meta.Data, store), Roster(meta), meta.CreateBuildings());
         }
 
         [Test]
@@ -59,10 +61,10 @@ namespace Featherguard.Tests
             delivery.Give(new FightReward(10, new[] { RewardSlot.ExpBoost(20) }), heroes[..3]);
             delivery.Give(new FightReward(10, new RewardSlot[0]), heroes[..1]);
 
-            var experience = Load().CreateExperience();
-            Assert.AreEqual(40, experience.Of(heroes[0]));
-            Assert.AreEqual(30, experience.Of(heroes[2]));
-            Assert.AreEqual(0, experience.Of(heroes[3]));
+            var levels = Levels(Load());
+            Assert.AreEqual(40, levels.Progress(heroes[0]).Exp);
+            Assert.AreEqual(30, levels.Progress(heroes[2]).Exp);
+            Assert.AreEqual(0, levels.Progress(heroes[3]).Exp);
         }
 
         [Test]

@@ -16,7 +16,7 @@ namespace Featherguard.UI
         static readonly Color EmptyColor = new(0.55f, 0.56f, 0.6f);
         static readonly Color ButtonColor = new(0.1f, 0.1f, 0.13f, 0.92f);
 
-        readonly List<(Transform Anchor, Text Name, Text State)> seats = new();
+        readonly List<(Transform Anchor, Text Name, Text State, Image NewTalent)> seats = new();
         Camera sceneCamera;
         Canvas canvas;
         RectTransform root;
@@ -51,7 +51,8 @@ namespace Featherguard.UI
                     "", 34, TextAnchor.MiddleCenter, RestingColor);
                 var state = Ui.Label(Ui.Rect("State", label, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(360f, 36f)),
                     "", 26, TextAnchor.MiddleCenter, RestingColor);
-                seats.Add((anchor, name, state));
+                var star = Ui.Icon(label, ActivityLook.UnlockSprite, new Vector2(0f, 24f), 48f, anchor: new Vector2(0.5f, 1f));
+                seats.Add((anchor, name, state, star));
             }
 
             var safe = SafeArea.Create(root);
@@ -78,22 +79,23 @@ namespace Featherguard.UI
             ClosePotions();
         }
 
-        public void Refresh(IReadOnlyList<(string Name, SeatState State)> states, int inParty, int partySize)
+        public void Refresh(IReadOnlyList<(string Name, int Level, bool NewTalent, SeatState State)> states, int inParty, int partySize)
         {
             for (int i = 0; i < seats.Count && i < states.Count; i++)
             {
-                var (name, state) = states[i];
+                var (name, level, newTalent, state) = states[i];
                 var color = state switch { SeatState.InParty => PartyColor, SeatState.Resting => RestingColor, _ => EmptyColor };
                 seats[i].Name.text = state == SeatState.Empty ? "?" : name;
                 seats[i].Name.color = color;
-                seats[i].State.text = state switch { SeatState.InParty => "In party", SeatState.Resting => "Resting", _ => "Not joined yet" };
+                seats[i].State.text = state switch { SeatState.InParty => $"Lv {level} · In party", SeatState.Resting => $"Lv {level} · Resting", _ => "Not joined yet" };
                 seats[i].State.color = color;
+                seats[i].NewTalent.enabled = newTalent;
             }
             partyCount.text = $"Party {inParty} / {partySize}";
             partyCount.color = inParty == partySize ? Color.white : PartyColor;
         }
 
-        public void ShowDetails(UnitDefinition hero, bool inParty, Armoury armoury, int exp)
+        public void ShowDetails(UnitDefinition hero, bool inParty, Armoury armoury, HeroLevels levels, TalentBook talents, Action onTalentPicked)
         {
             CloseDetails();
             details = Overlay.Create(root, "Hero", 0.6f);
@@ -101,7 +103,7 @@ namespace Featherguard.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(CloseDetails);
 
-            HeroDetailsView.Build(details.Content, hero, inParty, armoury, exp);
+            HeroDetailsView.Build(details.Content, hero, inParty, armoury, levels, talents, onTalentPicked);
         }
 
         public void CloseDetails()
@@ -146,7 +148,7 @@ namespace Featherguard.UI
         {
             if (sceneCamera == null || group.alpha < 0.5f) return;
             float scale = canvas.scaleFactor;
-            foreach (var (anchor, name, _) in seats)
+            foreach (var (anchor, name, _, _) in seats)
             {
                 var label = (RectTransform)name.transform.parent;
                 var screen = sceneCamera.WorldToScreenPoint(anchor.position);

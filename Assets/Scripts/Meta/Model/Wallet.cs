@@ -19,5 +19,11 @@ namespace Featherguard.Meta
             data.gold += gold;
             store.Save(data);
         }
+
+        public void Clear()
+        {
+            data.gold = 0;
+            store.Save(data);
+        }
     }
 }

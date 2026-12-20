@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Battle;
 using Featherguard.Core;
 using Featherguard.Meta;
@@ -18,9 +19,10 @@ namespace Featherguard.Game
         readonly float afterVictory;
         readonly RewardTable rewards;
         readonly RewardDelivery delivery;
+        readonly TalentBook talents;
         readonly IRandomSource random;
 
-        public ActivityFlow(BattleHud hud, WorldProgress world, ActivityDefinition activity, IReadOnlyList<UnitDefinition> party, float afterVictory, RewardTable rewards, RewardDelivery delivery, IRandomSource random)
+        public ActivityFlow(BattleHud hud, WorldProgress world, ActivityDefinition activity, IReadOnlyList<UnitDefinition> party, float afterVictory, RewardTable rewards, RewardDelivery delivery, TalentBook talents, IRandomSource random)
         {
             this.hud = hud;
             this.world = world;
@@ -29,6 +31,7 @@ namespace Featherguard.Game
             this.afterVictory = afterVictory;
             this.rewards = rewards;
             this.delivery = delivery;
+            this.talents = talents;
             this.random = random;
         }
 
@@ -42,7 +45,7 @@ namespace Featherguard.Game
             }
             bool story = world.IsStoryMission(activity);
             var reward = rewards.Roll(activity, story, world.DaringMultiplier(rating), random);
-            delivery.Give(reward, party);
+            var gains = delivery.Give(reward, party);
             delivery.Unlock(activity);
             world.Win(activity);
             yield return new WaitForSeconds(afterVictory);
@@ -51,6 +54,8 @@ namespace Featherguard.Game
                 Activity = activity.displayName,
                 Text = activity.HasUnlock ? ActivityText.Unlocked(activity) : $"+{reward.Exp} EXP for each hero{(world.IsDaring(rating) ? "   ·   Daring +50%" : "")}",
                 Reward = reward,
+                Heroes = gains,
+                NewTalents = gains.Where(talents.OpensTier).Select(g => g.Hero).ToList(),
                 UnlockSprite = UnlockSprite(),
                 Progress = !story ? null : world.IsStoryComplete ? "The story is complete" : $"Story missions {world.StoryWon} / {world.StoryCount}",
             }, () => Load(GameScenes.WorldMap));

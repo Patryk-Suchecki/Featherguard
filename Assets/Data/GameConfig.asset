@@ -25,6 +25,7 @@ MonoBehaviour:
   world: {fileID: 11400000, guid: 25c7db4aef7e110468b43315f3f1c4fe, type: 2}
   rules: {fileID: 11400000, guid: 7a0991bee5cbeae4d81833ee3347dd32, type: 2}
   meta: {fileID: 11400000, guid: 37228b4d9e980d24baf325b02f23db28, type: 2}
+  progression: {fileID: 11400000, guid: e79dba8dbc0551aef9812f54a7d21169, type: 2}
   rewards: {fileID: 11400000, guid: d875212517ab69446b6ab515d9ea84d4, type: 2}
   materials: {fileID: 11400000, guid: 9c702d17526b32549812a250aba73c99, type: 2}
   potions: {fileID: 11400000, guid: ab8e6b919b179b54ea6b7b87779b8790, type: 2}

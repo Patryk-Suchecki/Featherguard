@@ -51,6 +51,8 @@ namespace Featherguard.Battle
         public AbilityDefinition attack;
         public AbilityDefinition support;
         public AbilityDefinition special;
+        [Tooltip("The talent choices of a hero, one tier for every talent level.")]
+        public TalentTier[] talents = new TalentTier[0];
         public EnemyAiProfile ai = new();
         public BossProfile boss = new();
     }
