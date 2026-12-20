@@ -28,6 +28,7 @@ namespace Featherguard.Battle
             this.log = log;
             this.awaitBlocks = awaitBlocks;
             state.UnitKilled += _ => Reaim();
+            state.UnitHid += _ => Reaim();
         }
 
         public bool Active { get; private set; }
@@ -101,19 +102,19 @@ namespace Featherguard.Battle
         void Reaim()
         {
             foreach (var enemy in state.Enemies.Living.Where(e => e.StrikesIn > 0).ToList())
-                enemy.AimAt(enemy.ChosenTarget ?? brain.ChooseTarget(enemy, enemy.Charged, state));
+                enemy.AimAt(enemy.ChosenTarget is { Hidden: false } target ? target : brain.ChooseTarget(enemy, enemy.Charged, state));
         }
 
         void Execute(EnemyDecision decision, ActionTiming timing)
         {
-            if (decision.Ability == acting.Definition.special) WaitForSpecial();
+            if (decision.Ability == acting.Special) WaitForSpecial();
             resolver.Execute(acting, decision.Ability, decision.Target, timing);
         }
 
         void WaitForSpecial()
         {
-            var special = acting.Definition.special;
-            foreach (var enemy in state.Enemies.Where(e => e == acting || acting.Definition.ai.sharedSpecial && e.Definition.special == special))
+            var special = acting.Special;
+            foreach (var enemy in state.Enemies.Where(e => e == acting || acting.Definition.ai.sharedSpecial && e.Special == special))
                 enemy.SpecialWait = enemy.Definition.ai.specialEvery;
         }
 
