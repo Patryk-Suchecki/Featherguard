@@ -16,7 +16,6 @@ MonoBehaviour:
   boss: 0
   enemyHealth: 1.1
   enemyDamage: 1.05
-  goldReward: 18
   waves:
   - enemies:
     - {fileID: 11400000, guid: 8c984f75003cbd94e87b527f39d1f401, type: 2}

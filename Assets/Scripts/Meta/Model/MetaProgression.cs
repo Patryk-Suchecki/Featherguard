@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Battle;
@@ -19,9 +20,17 @@ namespace Featherguard.Meta
             Data = store.Load();
         }
 
-        public WorldProgress CreateWorld(WorldDefinition world, IRandomSource random) => new(world, Data, store, random);
+        public WorldProgress CreateWorld(WorldDefinition world, IRandomSource random, Func<float> partyStrength = null) => new(world, Data, store, random, partyStrength);
 
-        public HeroRoster CreateRoster(IReadOnlyList<UnitDefinition> heroes, int seats) => new(heroes, seats, Data, store);
+        public HeroRoster CreateRoster(IReadOnlyList<UnitDefinition> heroes, int starting, int seats) => new(heroes, starting, seats, Data, store);
+
+        public StrongholdBuildings CreateBuildings() => new(Data, store);
+
+        public Wallet CreateWallet() => new(Data, store);
+
+        public HeroLevels CreateLevels(HeroProgressionConfig progression) => new(progression, Data, store);
+
+        public TalentBook CreateTalents(HeroProgressionConfig progression) => new(progression, CreateLevels(progression), Data, store);
 
         public MaterialStorage CreateStorage(MaterialConfig materials) => new(materials != null ? materials.materials : new MaterialDefinition[0], Data, store);
 
