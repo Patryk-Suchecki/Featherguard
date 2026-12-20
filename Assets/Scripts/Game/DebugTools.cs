@@ -21,34 +21,48 @@ namespace Featherguard.Game
         public static void Install(GameConfig config)
         {
             if (menu != null || !Debug.isDebugBuild) return;
-            menu = DebugMenu.Create(new[]
-            {
-                new DebugAction("Win battle", () => battle.End(true), available: InBattle),
-                new DebugAction("Add materials", AddMaterials(config)),
-                new DebugAction("Add 100 gold", () => SavedGame.Wallet(config).Add(100), keepOpen: true),
-                new DebugAction("Empty the wallet", () => SavedGame.Wallet(config).Clear(), confirm: true, keepOpen: true),
-                new DebugAction("Wipe storage", () => SavedGame.Storage(config).Clear(), confirm: true, keepOpen: true),
-                new DebugAction("Add potions", AddPotions(config)),
-                new DebugAction("Learn a potion schematic", LearnSchematics(() => SavedGame.Recipes(config))),
-                new DebugAction("Learn an item schematic", LearnSchematics(() => SavedGame.ItemRecipes(config))),
-                new DebugAction("Learn all schematics", () => LearnAll(config), confirm: true, keepOpen: true),
-                new DebugAction("Reset schematics", () => SavedGame.Recipes(config).ForgetAll(), confirm: true, keepOpen: true),
-                new DebugAction("Empty potion bag", () => SavedGame.Potions(config).Clear(), confirm: true, keepOpen: true),
-                new DebugAction("Add equipment", AddEquipment(config)),
-                new DebugAction("Empty the armoury", () => SavedGame.Armoury(config).Clear(), confirm: true, keepOpen: true),
-                new DebugAction("Reroll side activities", () => RerollSideActivities(config)),
-                new DebugAction("Open all lands", () => OpenAllLands(config), confirm: true),
-                new DebugAction("Unlock a hero", UnlockHeroes(config)),
-                new DebugAction("Unlock all heroes", () => Unlock(() => SavedGame.Roster(config).JoinAll()), confirm: true),
-                new DebugAction("Add hero EXP", AddExp(config)),
-                new DebugAction("Level up a hero", LevelUp(config)),
-                new DebugAction("Set every hero's level", SetLevels(config)),
-                new DebugAction("Give a talent", GiveTalents(config)),
-                new DebugAction("Reset talents", () => ChangeLevels(() => SavedGame.Talents(config).ForgetAll()), confirm: true, keepOpen: true),
-                new DebugAction("Unlock a building", UnlockBuildings(config)),
-                new DebugAction("Unlock all buildings", () => Unlock(() => SavedGame.Buildings(config).UnlockAll()), confirm: true),
-                new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true),
-            });
+            menu = DebugMenu.Create(
+                new[]
+                {
+                    new DebugSection("Battle",
+                        new DebugAction("Win battle", () => battle.End(true), available: InBattle),
+                        new DebugAction("Skip turn", () => battle.SkipTurn(), available: () => InBattle() && battle.CanSkipTurn)),
+                    new DebugSection("Heroes",
+                        new DebugAction("Unlock a hero", UnlockHeroes(config)),
+                        new DebugAction("Unlock all heroes", () => Unlock(() => SavedGame.Roster(config).JoinAll()), confirm: true),
+                        new DebugAction("Add hero EXP", AddExp(config)),
+                        new DebugAction("Level up a hero", LevelUp(config)),
+                        new DebugAction("Set every hero's level", SetLevels(config)),
+                        new DebugAction("Give a talent", GiveTalents(config)),
+                        new DebugAction("Reset talents", () => ChangeLevels(() => SavedGame.Talents(config).ForgetAll()), confirm: true, keepOpen: true)),
+                },
+                new[]
+                {
+                    new DebugSection("Items",
+                        new DebugAction("Add 100 gold", () => SavedGame.Wallet(config).Add(100), keepOpen: true),
+                        new DebugAction("Empty the wallet", () => SavedGame.Wallet(config).Clear(), confirm: true, keepOpen: true),
+                        new DebugAction("Add materials", AddMaterials(config)),
+                        new DebugAction("Wipe storage", () => SavedGame.Storage(config).Clear(), confirm: true, keepOpen: true),
+                        new DebugAction("Add potions", AddPotions(config)),
+                        new DebugAction("Empty potion bag", () => SavedGame.Potions(config).Clear(), confirm: true, keepOpen: true),
+                        new DebugAction("Add equipment", AddEquipment(config)),
+                        new DebugAction("Empty the armoury", () => SavedGame.Armoury(config).Clear(), confirm: true, keepOpen: true)),
+                },
+                new[]
+                {
+                    new DebugSection("Schematics",
+                        new DebugAction("Learn a potion schematic", LearnSchematics(() => SavedGame.Recipes(config))),
+                        new DebugAction("Learn an item schematic", LearnSchematics(() => SavedGame.ItemRecipes(config))),
+                        new DebugAction("Learn all schematics", () => LearnAll(config), confirm: true, keepOpen: true),
+                        new DebugAction("Reset schematics", () => SavedGame.Recipes(config).ForgetAll(), confirm: true, keepOpen: true)),
+                    new DebugSection("World",
+                        new DebugAction("Reroll side activities", () => RerollSideActivities(config)),
+                        new DebugAction("Open all lands", () => OpenAllLands(config), confirm: true),
+                        new DebugAction("Unlock a building", UnlockBuildings(config)),
+                        new DebugAction("Unlock all buildings", () => Unlock(() => SavedGame.Buildings(config).UnlockAll()), confirm: true)),
+                    new DebugSection("Save",
+                        new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true)),
+                });
         }
 
         static DebugAction[] AddMaterials(GameConfig config) =>

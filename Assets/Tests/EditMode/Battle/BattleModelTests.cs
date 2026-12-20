@@ -113,6 +113,58 @@ namespace Featherguard.Tests
         }
 
         [Test]
+        public void SkipTurn_PassesEveryHeroAndLetsTheEnemiesAct()
+        {
+            var hero = Unit("Hero", Team.Heroes, 100, Strike(10));
+            var enemy = Unit("Enemy", Team.Enemies, 50, Strike(5, AbilityTarget.AllEnemies));
+            var model = Create(Encounter(new[] { enemy }), 0f, hero, hero);
+            Assert.IsEmpty(model.SkipTurn());
+            model.Start();
+            model.Act(model.Heroes[0], hero.attack, model.Enemies[0]);
+
+            Assert.IsNotEmpty(model.SkipTurn());
+
+            Assert.AreEqual(2, model.Turn);
+            Assert.IsTrue(model.Heroes.All(model.CanCommand));
+            Assert.IsTrue(model.Heroes.All(h => h.Health == 95));
+            Assert.AreEqual(40, model.Enemies[0].Health);
+        }
+
+        [Test]
+        public void SkipTurn_DropsAnExtraAction()
+        {
+            var extra = ScriptableObject.CreateInstance<AbilityDefinition>();
+            extra.target = AbilityTarget.Ally;
+            extra.effects = new AbilityEffect[] { new ExtraTurnEffect() };
+            var hero = Unit("Hero", Team.Heroes, 100, Strike(10), extra);
+            var model = Create(Encounter(new[] { Unit("Enemy", Team.Enemies, 50, Strike(5)) }), 0f, hero, hero);
+            model.Start();
+            model.Act(model.Heroes[0], extra, model.Heroes[1]);
+
+            model.SkipTurn();
+            model.Act(model.Heroes[1], hero.attack, model.Enemies[0]);
+
+            Assert.AreEqual(2, model.Turn);
+            Assert.IsFalse(model.CanCommand(model.Heroes[1]));
+        }
+
+        [Test]
+        public void SkipTurn_IsRefusedWhileAnAttackWaitsForABlock()
+        {
+            var hero = Unit("Hero", Team.Heroes, 100, Strike(10));
+            var model = CreateWithBlocks(Encounter(new[] { Unit("Enemy", Team.Enemies, 50, Strike(5)) }), hero);
+            model.Start();
+            model.SkipTurn();
+
+            Assert.IsTrue(model.AwaitingBlock);
+            Assert.IsEmpty(model.SkipTurn());
+
+            model.Block(TimingResult.Miss);
+            Assert.IsTrue(model.AwaitingInput);
+            Assert.AreEqual(95, model.Heroes[0].Health);
+        }
+
+        [Test]
         public void Act_RejectsInvalidCommands()
         {
             var hero = Unit("Hero", Team.Heroes, 100, Strike(10));
