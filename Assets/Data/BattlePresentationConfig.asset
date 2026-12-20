@@ -26,6 +26,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 43472a2820f1f884d8589c329990bb67, type: 2}
   - {fileID: 11400000, guid: 85b531df43ae43942bb2c8a84416dc68, type: 2}
   - {fileID: 11400000, guid: 99bf127b935f8c34480bed7612cb7e4f, type: 2}
+  - {fileID: 11400000, guid: 71a7adc36654bfb4792d8ba883b2c290, type: 2}
   - {fileID: 11400000, guid: 8f53a944a6d0286479337ee585c29479, type: 2}
   - {fileID: 11400000, guid: 76b7c25a2299e5845baf122008164528, type: 2}
   - {fileID: 11400000, guid: 6dd94e5f40a41314db18943a118685c9, type: 2}
@@ -63,6 +64,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8bf3fd112318bee49bd283ea79f9799b, type: 2}
   - {fileID: 11400000, guid: 1d8a09e73e51dec428c91657a67463ec, type: 2}
   - {fileID: 11400000, guid: 6228fb3bad9470c4caddc516902de376, type: 2}
+  - {fileID: 11400000, guid: b63b66849894f034eaf2cecd42e35ef9, type: 2}
   statuses:
   - {fileID: 11400000, guid: 9ddf30180fd616e48ba015120f4722fe, type: 2}
   - {fileID: 11400000, guid: 94a12508b60dabd4aa55ceee0ef730a6, type: 2}
@@ -84,16 +86,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fa91cbb004b28f649bddf25cb31f122b, type: 2}
   - {fileID: 11400000, guid: 69e38623b56637044ba98ca1f83f4eb5, type: 2}
   - {fileID: 11400000, guid: 4b94380c701b7164bb236ddc541c3a6c, type: 2}
+  - {fileID: 11400000, guid: 7f9f3a8f42b0f3c4ea6b25ebc4577601, type: 2}
+  - {fileID: 11400000, guid: 2b1a12958ca520e41a0bfb712f1c32e0, type: 2}
+  - {fileID: 11400000, guid: a96609afd21a61c4eaa83b8ee8696bda, type: 2}
+  - {fileID: 11400000, guid: 98bfb3c1af857124e985cc6658794e92, type: 2}
   heroSlots:
   - {x: -2.3, y: 0, z: 0.45}
   - {x: -3.7, y: 0, z: -0.55}
   - {x: -5, y: 0, z: 0.6}
   enemySlots:
-  - {x: 1.2, y: 0, z: 1.2}
-  - {x: 2, y: 0, z: -0.6}
-  - {x: 3.4, y: 0, z: 1.2}
-  - {x: 3.9, y: 0, z: -0.6}
-  - {x: 5.6, y: 0, z: 1.2}
+  - {x: 1.2, y: 0, z: 2.2}
+  - {x: 0.8, y: 0, z: -1.3}
+  - {x: 4.2, y: 0, z: 0.6}
+  - {x: 2.9, y: 0, z: -2}
+  - {x: 4.2, y: 0, z: 3.3}
   spawnOffset: 6
   heroYaw: 115
   lightKnockback: 0.22
@@ -109,13 +115,15 @@ MonoBehaviour:
   statusTickInterval: 0.35
   stunnedInterval: 0.25
   enrageHold: 0.9
+  chargeHold: 1.1
   endDelay: 0.6
   afterVictory: 0.8
   timingPrompts: 1
   attackRingTime: 0.8
-  windupMin: 0.4
-  windupMax: 1.2
-  blockLead: 0.25
+  blockTime: 0.6
+  blockLead: 0.09
+  blockPerfectAt: 0.42
+  blockPerfectWindow: 0.07
   warriorBase: {r: 1, g: 0.82, b: 0.15, a: 1}
   defenderBase: {r: 0.3, g: 0.55, b: 1, a: 1}
   mageBase: {r: 0.68, g: 0.38, b: 1, a: 1}

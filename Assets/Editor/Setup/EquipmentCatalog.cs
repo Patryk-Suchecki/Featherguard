@@ -44,7 +44,7 @@ namespace Featherguard.EditorTools
                 new Row { Id = "OakCudgel", Name = "Oak Cudgel", Class = HeroClass.Defender, Rarity = MaterialRarity.Common, Recipe = Cost(("Flax", 1), ("WolfPelt", 2)) },
                 new Row { Id = "BrambleClub", Name = "Bramble Club", Class = HeroClass.Defender, Rarity = MaterialRarity.Uncommon, Traits = With(Start("Thorns", 2, 8)),
                     Recipe = Cost(("YewWood", 3), ("TinderFungus", 1)), Land = "OldForest", AvailableAfter = 11, Fight = "Thicket Gate" },
-                new Row { Id = "BellMace", Name = "Bell Mace", Class = HeroClass.Defender, Rarity = MaterialRarity.Rare, Traits = With(Attack("Stun", 1, chance: 0.15f), new LongerStatusTrait { status = statuses["Taunt"] }),
+                new Row { Id = "BellMace", Name = "Bell Mace", Class = HeroClass.Defender, Rarity = MaterialRarity.Rare, Traits = With(Attack("Stun", 1, chance: 0.15f), new LongerStatusTrait { status = statuses["Taunted"] }),
                     Recipe = Cost(("MountainOre", 3), ("Brimstone", 2)), Land = "BaldMountain", AvailableAfter = 7, Fight = "Broken Stair" },
                 new Row { Id = "MountainMaul", Name = "Mountain Maul", Class = HeroClass.Defender, Rarity = MaterialRarity.Epic, Traits = With(new TauntShieldTrait { shield = statuses["Shield"] }),
                     Recipe = Cost(("SerpentKingsCrown", 1), ("MountainOre", 4)), Land = "BaldMountain", AvailableAfter = 22, Fight = "Giant's Table" },

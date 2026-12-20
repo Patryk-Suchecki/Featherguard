@@ -27,6 +27,7 @@ The meter fills from these sources only, each counted after Shield soaks its par
 | Damage the party takes (enemy hits and damage over time from an enemy's status) | 0.25 per point of health a hero loses |
 | A perfect attack or a perfect block | +10, once per action ([timing](timing.md)) |
 
+- A hero's Rage action does not refill the meter: its damage gives no Rage, and neither does damage over time from a status it applied. The +10 for a Perfect is for the timing and still counts.
 - Healing, Shields, statuses that deal no damage, and damage soaked by a Shield give no Rage.
 - Damage beyond the target's remaining health counts only up to that health.
 - The meter never goes above its maximum; Rage earned while it is full is lost.
@@ -87,6 +88,7 @@ These become EditMode tests on the model:
 - a hero's hit adds 0.45 per point of health removed × its `RageGain`; damage soaked by a Shield adds nothing;
 - damage the party takes adds 0.25 per point of health lost;
 - damage over time adds Rage like a hit from its source side;
+- damage of a Rage action, and damage over time it applied, adds nothing;
 - the meter never goes above its maximum;
 - a Rage action needs a full meter, empties it, and does not use up the hero's move;
 - a hero that has already acted can use the Rage action;

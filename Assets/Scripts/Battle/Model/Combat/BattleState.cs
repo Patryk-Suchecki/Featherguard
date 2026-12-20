@@ -13,10 +13,12 @@ namespace Featherguard.Battle
         public IRandomSource Random { get; }
         public BattleLog Log { get; }
         public RageMeter Rage { get; }
+        internal bool InRageAction { get; set; }
         public Squad Heroes { get; } = new(Team.Heroes);
         public Squad Enemies { get; } = new(Team.Enemies);
 
         public event Action<BattleUnit> UnitKilled;
+        public event Action<BattleUnit> UnitHid;
 
         public BattleState(BattleRules rules, IRandomSource random, BattleLog log, float startRage)
         {
@@ -29,13 +31,15 @@ namespace Featherguard.Battle
         public Squad AlliesOf(BattleUnit unit) => unit.Team == Team.Heroes ? Heroes : Enemies;
         public Squad OpponentsOf(BattleUnit unit) => unit.Team == Team.Heroes ? Enemies : Heroes;
 
-        public BattleUnit Spawn(UnitDefinition definition, int slot, IEnumerable<StatModifier> modifiers, int? health, bool summoned = false, IEnumerable<ItemTrait> traits = null)
+        public BattleUnit Spawn(UnitDefinition definition, int slot, IEnumerable<StatModifier> modifiers, int? health, bool summoned = false, IEnumerable<ItemTrait> traits = null, int level = 1, IReadOnlyList<TalentDefinition> talents = null)
         {
             var unit = new BattleUnit(definition, new StatBlock(definition.maxHealth, Rules.baseCritChance, Rules.baseCritDamage), slot);
             foreach (var modifier in modifiers)
                 unit.AddModifier(modifier);
             if (definition.extraCritChance > 0f) unit.AddModifier(new StatModifier(StatType.CritChance, add: definition.extraCritChance));
+            unit.Level = level;
             if (traits != null) unit.AddTraits(traits);
+            if (talents != null) unit.Learn(talents);
             unit.SetHealth(health ?? unit.MaxHealth);
             unit.Changed += () => Log.Emit(new UnitChanged { Unit = unit, State = unit.Snapshot() });
             (unit.Team == Team.Heroes ? Heroes : Enemies).Add(unit);
@@ -85,13 +89,13 @@ namespace Featherguard.Battle
                 target.Statuses.RemoveWhere(s => s.Evades);
                 return 0;
             }
-            float multiplier = actor.Stat(StatType.Damage) * timing.DamageMultiplier(Rules);
+            float multiplier = (ability != null ? ability.hitDamage : 1f) * actor.Stat(StatType.Damage) * timing.DamageMultiplier(Rules);
             var roll = DamageCalculator.Roll(power, multiplier, sureCrit ? 1f : actor.Stat(StatType.CritChance) + target.Stat(StatType.CritChanceTaken), actor.Stat(StatType.CritDamage), Rules.damageVariance, Random);
             var shattering = target.Statuses.Shattering;
             var outcome = target.TakeDamage(roll.Amount);
             int dealt = outcome.Dealt;
             Log.Emit(new Damaged { Source = actor, Target = target, Ability = ability, Amount = dealt, Absorbed = outcome.Absorbed, Critical = roll.Critical });
-            AddRage(dealt * (actor.Team == Team.Heroes ? Rules.heroRagePerDamage * actor.Stat(StatType.RageGain) : Rules.enemyRagePerDamage));
+            if (!InRageAction) AddRage(dealt * (actor.Team == Team.Heroes ? Rules.heroRagePerDamage * actor.Stat(StatType.RageGain) : Rules.enemyRagePerDamage));
             if (roll.Critical && target.IsAlive)
                 target.Statuses.RemoveWhere(s => s.ConsumedByCriticalHit);
 
@@ -132,8 +136,11 @@ namespace Featherguard.Battle
             int extra = actor.Traits.Sum(t => t.ExtraTurns(application.status));
             if (extra > 0) application = application.Longer(extra);
             int points = application.status.AbsorbsDamage ? (int)Math.Round(application.potency * actor.Stat(StatType.Healing) * timing.SupportMultiplier(Rules)) : 0;
-            target.Statuses.Apply(application, target.Team == actor.Team, actor.Team, points);
+            target.Statuses.Apply(application, target.Team == actor.Team, actor.Team, points, actor, InRageAction);
             Log.Emit(new StatusApplied { Target = target, Status = application.status });
+            if (application.status.Hides) UnitHid?.Invoke(target);
+            foreach (var trait in actor.Traits)
+                trait.OnStatusGiven(this, actor, target, application.status);
         }
 
         public void GrantShield(BattleUnit actor, BattleUnit target, StatusDefinition shield, int turns, int points) =>
@@ -159,7 +166,7 @@ namespace Featherguard.Battle
             if (!target.IsAlive) return;
             var outcome = target.TakeDamage(power);
             Log.Emit(new Damaged { Target = target, Amount = outcome.Dealt, Absorbed = outcome.Absorbed });
-            AddRage(outcome.Dealt * (source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
+            if (!InRageAction) AddRage(outcome.Dealt * (source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
             KillIfDead(target);
         }
 
@@ -200,12 +207,32 @@ namespace Featherguard.Battle
             var outcome = attacker.TakeDamage(power);
             Log.Emit(new Damaged { Source = holder, Target = attacker, Amount = outcome.Dealt, Absorbed = outcome.Absorbed });
             foreach (var application in holder.Statuses.RetaliationStatuses)
-            {
-                if (!attacker.IsAlive || application.status == null || attacker.Statuses.Blocks(application.status) || Random.Value > application.chance || Resists(attacker, application.status)) continue;
-                attacker.Statuses.Apply(application, true, holder.Team);
-                Log.Emit(new StatusApplied { Target = attacker, Status = application.status });
-            }
+                if (Random.Value <= application.chance)
+                    StrikeBack(holder, attacker, application);
+            foreach (var status in holder.ActiveStatuses.Where(s => s.Definition.Retaliates && s.SourceUnit != null && s.SourceUnit.IsAlive).ToList())
+            foreach (var trait in status.SourceUnit.Traits)
+                trait.OnRetaliated(this, status.SourceUnit, attacker, status.Definition, Math.Min(outcome.Dealt, status.DamagePerTurn));
             KillIfDead(attacker);
+        }
+
+        public void StrikeBack(BattleUnit source, BattleUnit attacker, StatusApplication application)
+        {
+            if (!attacker.IsAlive || application.status == null || attacker.Statuses.Blocks(application.status) || Resists(attacker, application.status)) return;
+            attacker.Statuses.Apply(application, true, source.Team, sourceUnit: source);
+            Log.Emit(new StatusApplied { Target = attacker, Status = application.status });
+        }
+
+        public void GiveAction(BattleUnit unit)
+        {
+            if (!unit.IsAlive || unit.SkipsTurn) return;
+            unit.GiveAction();
+            Log.Emit(new ActionGiven { Unit = unit });
+        }
+
+        public void Wake(BattleUnit unit, StatusDefinition status)
+        {
+            RemoveStatus(unit, status);
+            unit.RegainTurn();
         }
 
         void Shatter(BattleUnit holder, BattleUnit attacker, IEnumerable<StatusDefinition> before)
@@ -222,7 +249,7 @@ namespace Featherguard.Battle
             if (!unit.IsAlive) return;
             var outcome = unit.TakeDamage(status.DamagePerTurn);
             Log.Emit(new StatusTicked { Unit = unit, Status = status.Definition, Amount = outcome.Dealt, Absorbed = outcome.Absorbed });
-            AddRage(outcome.Dealt * (status.Source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
+            if (!status.FromRage) AddRage(outcome.Dealt * (status.Source == Team.Heroes ? Rules.heroRagePerDamage : Rules.enemyRagePerDamage));
             KillIfDead(unit);
         }
 
@@ -244,8 +271,8 @@ namespace Featherguard.Battle
         {
             if (actor.Team == target.Team || !target.IsAlive) return;
             foreach (var trait in target.Traits)
-                trait.OnHitTaken(this, target);
-            if (!actor.IsAlive || ability == null || ability != actor.Definition.attack) return;
+                trait.OnHitTaken(this, target, actor);
+            if (!actor.IsAlive || ability == null || ability != actor.Attack) return;
             foreach (var trait in actor.Traits)
                 trait.OnAttackHit(this, actor, target);
         }
@@ -253,6 +280,13 @@ namespace Featherguard.Battle
         static bool Resists(BattleUnit target, StatusDefinition status) => target.Traits.Any(t => t.Resists(target, status));
 
         static int Received(BattleUnit target, float healing) => (int)Math.Round(healing * target.Stat(StatType.HealingTaken));
+
+        public void Fell(BattleUnit unit)
+        {
+            if (!unit.IsAlive) return;
+            unit.SetHealth(0);
+            KillIfDead(unit);
+        }
 
         void KillIfDead(BattleUnit unit)
         {

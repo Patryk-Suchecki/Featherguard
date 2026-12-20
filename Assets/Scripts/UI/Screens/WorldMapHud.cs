@@ -22,7 +22,7 @@ namespace Featherguard.UI
         public ActivityType Type;
         public bool Story;
         public ThreatRating Rating;
-        public RewardKind Reward;
+        public bool Unlock;
         public Action Select;
     }
 
@@ -31,6 +31,7 @@ namespace Featherguard.UI
         const float ButtonSize = 92f;
         const float ButtonGap = 16f;
         const float Border = 7f;
+        const float BadgeSize = 46f;
         const float PopTime = 0.2f;
         const float PopFrom = 0.75f;
         const float RefuseFrom = 1.15f;
@@ -41,7 +42,8 @@ namespace Featherguard.UI
         static readonly Color ButtonColor = new(0.1f, 0.1f, 0.13f, 0.92f);
         static readonly Color FillColor = new(0.08f, 0.085f, 0.11f, 1f);
         static readonly Color LegendColor = new(0.05f, 0.05f, 0.08f, 0.8f);
-        static readonly RewardKind[] LegendOrder = { RewardKind.Exp, RewardKind.Gold, RewardKind.Materials, RewardKind.Loot, RewardKind.Schematic, RewardKind.Unlock };
+        static readonly Color FrameColor = new(0.62f, 0.53f, 0.38f);
+        static readonly ActivityType[] Types = (ActivityType[])Enum.GetValues(typeof(ActivityType));
 
         readonly List<(Transform Anchor, RectTransform Rect)> pinned = new();
         readonly List<RectTransform> labels = new();
@@ -49,7 +51,7 @@ namespace Featherguard.UI
         Camera sceneCamera;
         Canvas canvas;
 
-        public void Init(Camera camera, IReadOnlyList<MapLand> lands, int selected, int storyWon, int storyCount, Action onBack)
+        public void Init(Camera camera, IReadOnlyList<MapLand> lands, int selected, int storyWon, int storyCount, int gold, Action onBack)
         {
             sceneCamera = camera;
             var root = ScreenCanvas.Create("WorldMapHUD");
@@ -67,6 +69,7 @@ namespace Featherguard.UI
             Button(safe, "Back", new Vector2(0f, 1f), new Vector2(24f, -24f), onBack);
             Ui.Label(Ui.Rect("Story", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(900f, 50f)),
                 storyWon >= storyCount ? "The story is complete" : $"Story missions {storyWon} / {storyCount}", 34, TextAnchor.MiddleCenter, StoryColor);
+            GoldLabel.Create(safe, gold, Vector2.one, new Vector2(-24f, -24f));
             Legend(safe);
             LateUpdate();
         }
@@ -124,33 +127,35 @@ namespace Featherguard.UI
 
         static void ActivityButton(RectTransform row, MapActivity activity, float x)
         {
-            var color = activity.Story ? ActivityLook.StoryColor : ActivityLook.RewardColor(activity.Reward);
             var button = Ui.Rect(activity.Name, row, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(x, 0f), Vector2.one * ButtonSize);
-            Ui.Button(button, color, () => activity.Select());
+            Ui.Button(button, FrameColor, () => activity.Select());
             Ui.Panel(Ui.Stretch("Fill", button, Border), FillColor);
-            ActivityLook.TypeIcon(button, activity.Story ? null : activity.Type, color, ButtonSize * 0.55f);
+            Ui.Icon(button, ActivityLook.TypeSprite(activity.Type), Vector2.zero, ButtonSize * 0.72f);
+            if (activity.Story) Ui.Icon(button, ActivityLook.StorySprite, new Vector2(4f, -4f), BadgeSize, anchor: new Vector2(0f, 1f));
+            if (activity.Unlock) ActivityLook.UnlockBadge(button, new Vector2(-4f, -4f), BadgeSize, Vector2.one);
             Ui.Label(Ui.Rect("Rating", row, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(x, -ButtonSize - 2f), new Vector2(ButtonSize + ButtonGap, 30f)),
                 activity.Rating.ToString(), 20, TextAnchor.MiddleCenter, ActivityText.RatingColor(activity.Rating));
         }
 
         static void Legend(RectTransform parent)
         {
-            const float rowHeight = 32f;
-            var panel = Ui.Rect("Legend", parent, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 24f), new Vector2(250f, rowHeight * (LegendOrder.Length + 1) + 20f));
+            const float rowHeight = 40f;
+            var panel = Ui.Rect("Legend", parent, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 24f), new Vector2(250f, rowHeight * (Types.Length + 2) + 20f));
             Ui.Panel(panel, LegendColor);
             float y = -10f;
-            foreach (var reward in LegendOrder)
+            foreach (var type in Types)
             {
-                Entry(panel, ActivityLook.RewardColor(reward), ActivityText.RewardName(reward), y, rowHeight);
+                Entry(panel, ActivityLook.TypeSprite(type), ActivityText.TypeName(type), y, rowHeight);
                 y -= rowHeight;
             }
-            Entry(panel, ActivityLook.StoryColor, "Main quest", y, rowHeight);
+            Entry(panel, ActivityLook.StorySprite, "Main quest", y, rowHeight);
+            Entry(panel, ActivityLook.UnlockSprite, "Unlock", y - rowHeight, rowHeight);
         }
 
-        static void Entry(RectTransform panel, Color color, string text, float y, float height)
+        static void Entry(RectTransform panel, string sprite, string text, float y, float height)
         {
-            Ui.Panel(Ui.Rect("Swatch", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, y - 6f), new Vector2(20f, 20f)), color);
-            Ui.Label(Ui.Rect(text, panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(50f, y), new Vector2(190f, height)), text, 22, TextAnchor.MiddleLeft, TextColor);
+            Ui.Icon(panel, sprite, new Vector2(34f, y - height / 2f), 34f, anchor: new Vector2(0f, 1f));
+            Ui.Label(Ui.Rect(text, panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(62f, y), new Vector2(180f, height)), text, 22, TextAnchor.MiddleLeft, TextColor);
         }
 
         RectTransform Pin(RectTransform layer, Transform anchor, Vector2 size)

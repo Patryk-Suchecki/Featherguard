@@ -26,7 +26,7 @@ Equipment is where most of a hero's power comes from, and it should change how a
     | Class | Common | Uncommon | Rare | Epic |
     |---|---|---|---|---|
     | Warrior | Iron Sabre | Wolf-Tooth Sabre: attacks have a 20% chance to apply Bleed | Harvest Sickle: +8% crit chance, +25% crit damage | Brimstone Axe: every attack applies Burn |
-    | Defender | Oak Cudgel | Bramble Club: starts the battle with Thorns for 2 turns | Bell Mace: attacks have a 15% chance to Stun; Taunt lasts a turn longer | Mountain Maul: a hit taken under Taunt gives a Shield of 5% of max health |
+    | Defender | Oak Cudgel | Bramble Club: starts the battle with Thorns for 2 turns | Bell Mace: attacks have a 15% chance to Stun; Taunt lasts a turn longer | Mountain Maul: a hit from an enemy taunted by the wearer gives a Shield of 5% of max health |
     | Mage | Yew Staff | Wisp Lantern: attacks have a 20% chance to apply Mark | Thunderstone Rod: +10% damage; attacks strip the target's Shield | Firebird Wand: every attack applies Burn |
     | Support | Linden Censer | Herb Censer: +10% healing; a heal removes one harmful status | Amber Rosary: healing past full health becomes a Shield | Dead Water Phial: once per battle, the first ally to fall returns with 20% of max health |
     | Any (artifacts) | Clay Amulet, Linen Charm | Wolf-Pelt Cloak: −5% damage taken. Straw Doll: the first Stun does not work | Amber Necklace: +10% Rage gain, +5% crit chance. Rosette Pendant: +15% healing received, +5% max health | Serpent Ring: 10% lifesteal. Kupala Wreath: starts the battle with Warded for 1 turn |

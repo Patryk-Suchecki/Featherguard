@@ -17,7 +17,7 @@ namespace Featherguard.EditorTools
                 a.type = ActivityType.SingleFight;
                 a.threat = Math.Min(10, 1 + availableAfter * 9 / Math.Max(1, world.storyMissions.Length - 1));
                 a.availableAfter = availableAfter;
-                a.reward = RewardKind.Schematic;
+                a.unlock = UnlockKind.Schematic;
             }, a =>
             {
                 a.land = land;

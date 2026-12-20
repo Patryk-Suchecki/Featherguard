@@ -14,6 +14,8 @@ namespace Featherguard.Battle
         [Min(1)] public int actionsPerTurn = 1;
         [Tooltip("Use the special ability every N turns (0 = never). With several actions it replaces the last one.")]
         [Min(0)] public int specialEvery;
+        [Tooltip("Allies with the same special share its wait: once one uses it, none of them does for that many turns.")]
+        public bool sharedSpecial;
         [Range(0f, 1f)] public float supportChance = 0.45f;
         [Tooltip("Allies below this health fraction are healing candidates.")]
         [Range(0f, 1f)] public float healThreshold = 0.6f;
@@ -49,6 +51,8 @@ namespace Featherguard.Battle
         public AbilityDefinition attack;
         public AbilityDefinition support;
         public AbilityDefinition special;
+        [Tooltip("The talent choices of a hero, one tier for every talent level.")]
+        public TalentTier[] talents = new TalentTier[0];
         public EnemyAiProfile ai = new();
         public BossProfile boss = new();
     }

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e1ab7e93681cfd419c4898d26d11c04, type: 3}
+  m_Name: RewardConfig
+  m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.RewardConfig
+  slotsByType: 0200000003000000020000000300000004000000i
+  goldWeight: 47
+  materialsWeight: 38
+  expBoostWeight: 13
+  lootWeight: 2
+  gold: 10
+  goldPerThreat: 5
+  expByType: 0a0000000f0000000a000000140000001e000000i
+  expPerThreat: 0.2
+  storyExp: 4
+  expBoost: 2
+  lootByRarity:
+  - 70
+  - 24
+  - 5
+  - 1
+  - 0
+  rarestOrdinaryLoot: 2
