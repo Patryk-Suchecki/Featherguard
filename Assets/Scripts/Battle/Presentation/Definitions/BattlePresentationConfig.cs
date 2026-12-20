@@ -16,7 +16,8 @@ namespace Featherguard.Battle.Presentation
         [Header("Formation")]
         public Vector3[] heroSlots = { new(-2.3f, 0f, 0.45f), new(-3.7f, 0f, -0.55f), new(-5.0f, 0f, 0.6f) };
         public Vector3[] enemySlots = { new(2.3f, 0f, 0.45f), new(3.7f, 0f, -0.55f), new(5.0f, 0f, 0.6f) };
-        public float spawnOffset = 6f;
+        [Tooltip("How high above its place a unit starts falling when it enters.")]
+        [Min(0f)] public float spawnHeight = 8f;
         public float heroYaw = 115f;
 
         [Header("Hits")]
@@ -29,6 +30,8 @@ namespace Featherguard.Battle.Presentation
         public float afterAction = 0.35f;
         public float specialWindup = 0.5f;
         public float waveDelay = 0.6f;
+        [Tooltip("Seconds a unit falls when it enters.")]
+        [Min(0.05f)] public float dropTime = 0.45f;
         public float spawnInterval = 0.18f;
         public float summonInterval = 0.25f;
         public float afterSpawn = 0.8f;

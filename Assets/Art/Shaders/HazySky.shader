@@ -10,6 +10,7 @@ Shader "Featherguard/Hazy Sky"
         _SunDirection("Sun Direction", Vector) = (0, 0.06, 1, 0)
         [HDR] _SunColor("Sun Color", Color) = (1, 0.95, 0.78, 1)
         _SunRadius("Sun Radius (radians)", Range(0, 0.2)) = 0.024
+        [NoScaleOffset] _DiscMap("Disc", 2D) = "white" {}
         _GlowRadius("Glow Radius (radians)", Range(0.01, 1)) = 0.26
         _GlowStrength("Glow Strength", Range(0, 1)) = 0.6
     }
@@ -27,6 +28,9 @@ Shader "Featherguard/Hazy Sky"
             #pragma fragment Frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            TEXTURE2D(_DiscMap);
+            SAMPLER(sampler_DiscMap);
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _HorizonColor;
@@ -57,12 +61,17 @@ Shader "Featherguard/Hazy Sky"
             {
                 float3 direction = normalize(input.directionWS);
                 half3 color = lerp(_HorizonColor.rgb, _TopColor.rgb, saturate(direction.y / _TopHeight));
-                float angle = length(direction - normalize(_SunDirection.xyz));
+                float3 toSun = normalize(_SunDirection.xyz);
+                float3 offset = direction - toSun;
+                float angle = length(offset);
                 half glow = saturate(1.0 - angle / _GlowRadius);
                 half edge = max(fwidth(angle), 0.0001);
                 half disc = 1.0h - smoothstep(_SunRadius - edge, _SunRadius + edge, angle);
                 color = lerp(color, _SunColor.rgb, glow * glow * glow * _GlowStrength);
-                return half4(lerp(color, _SunColor.rgb, disc), 1.0h);
+                float3 right = normalize(cross(float3(0.0, 1.0, 0.001), toSun));
+                float2 discUV = float2(dot(offset, right), dot(offset, cross(toSun, right))) / max(_SunRadius, 0.0001) * 0.5 + 0.5;
+                half3 face = SAMPLE_TEXTURE2D_LOD(_DiscMap, sampler_DiscMap, discUV, 0).rgb * _SunColor.rgb;
+                return half4(lerp(color, face, disc), 1.0h);
             }
             ENDHLSL
         }

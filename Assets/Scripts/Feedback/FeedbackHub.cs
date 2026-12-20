@@ -81,6 +81,7 @@ namespace Featherguard.Feedback
 
         public void Shake(float strength, float seconds) => shake.Shake(strength, seconds);
         public void Burst(Vector3 position, Color color, int count, float speed, float size) => vfx.Burst(position, color, count, speed, size);
+        public void Dust(Vector3 position, Color color, float radius) => vfx.Dust(position, color, radius);
         public void Rise(Vector3 position, Color color, float radius) => vfx.Rise(position, color, radius);
         public ParticleSystem Trail(Transform parent, Color color) => vfx.Trail(parent, color);
         public void Release(ParticleSystem trail) => vfx.Release(trail);
