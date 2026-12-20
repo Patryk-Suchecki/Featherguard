@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Battle;
 using Featherguard.Battle.Presentation;
 using UnityEngine;
@@ -113,7 +114,6 @@ namespace Featherguard.UI
 
         public void ShowGesture(GestureSketch sketch) => timingCue.ShowGesture(sketch);
 
-        public void ShowBlockCue(Vector3 world) => timingCue.ShowBlockCue(world);
 
         public void HideTimingCue() => timingCue.Hide();
 
@@ -134,6 +134,7 @@ namespace Featherguard.UI
                 pauseMenu.Toggle();
 
             banners.Update();
+            ShowThreats();
 
             if (commands == null) return;
             rageButton.Update(rage, commands);
@@ -141,6 +142,12 @@ namespace Featherguard.UI
             potionBelt?.Update();
             info.Update(commands, potionPouch);
             hint.text = HintText();
+        }
+
+        void ShowThreats()
+        {
+            foreach (var (unit, bar) in bars)
+                bar.ShowThreat(bars.Keys.Where(v => v.IsAlive && v.AimedAt == unit.Unit).Select(v => v.StrikesIn).DefaultIfEmpty().Min());
         }
 
         string HintText()
@@ -152,12 +159,11 @@ namespace Featherguard.UI
             var selected = commands.Selected;
             if (selected == null)
                 return commands.SpecialArmed ? "Rage: drag or tap a glowing hero" : "Drag a glowing hero: enemy = attack, ally or tap = skill";
-            var definition = selected.Definition;
             if (commands.SpecialArmed)
-                return definition.special.TargetsAll ? $"{definition.special.displayName}: let go" : $"{definition.special.displayName}: drop on a target";
-            if (definition.support == null)
-                return $"Enemy: {definition.attack.displayName}";
-            return $"Enemy: {definition.attack.displayName}  ·  Ally or tap: {definition.support.displayName}";
+                return selected.Special.TargetsAll ? $"{selected.Special.displayName}: let go" : $"{selected.Special.displayName}: drop on a target";
+            if (selected.Support == null)
+                return $"Enemy: {selected.Attack.displayName}";
+            return $"Enemy: {selected.Attack.displayName}  ·  Ally or tap: {selected.Support.displayName}";
         }
     }
 }

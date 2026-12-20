@@ -11,15 +11,21 @@ namespace Featherguard.Game
     public class GameConfig : ScriptableObject
     {
         [Header("Content")]
-        [Tooltip("Heroes who have joined, in the order of their seats at the campfire.")]
+        [Tooltip("Every hero of the game. The first ones are there from the start; the others are locked until they join.")]
         public UnitDefinition[] heroes;
+        [Tooltip("How many heroes of the list have joined when a new game starts.")]
+        [Min(3)] public int startingHeroes = 3;
         [Tooltip("Fixed seats at the campfire; seats without a hero stay empty until one joins.")]
         [Min(3)] public int campSeats = 12;
         [Tooltip("Lands, story order and side activities of the world map.")]
         public WorldDefinition world;
         public BattleRules rules;
         public MetaConfig meta;
-        [Tooltip("Every material, and how fights reward them.")]
+        [Tooltip("The level cap, the EXP curve and what a level gives.")]
+        public HeroProgressionConfig progression;
+        [Tooltip("What winning a fight gives: EXP and the reward slots.")]
+        public RewardConfig rewards;
+        [Tooltip("Every material, and how much of them a reward slot holds.")]
         public MaterialConfig materials;
         [Tooltip("Every potion recipe, brewing and how many potions go into a battle.")]
         public PotionConfig potions;

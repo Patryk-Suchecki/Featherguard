@@ -12,5 +12,7 @@ namespace Featherguard.Battle.Presentation
             Units = new(config.units);
             Statuses = new(config.statuses);
         }
+
+        public AbilityVisuals LookOf(AbilityDefinition ability) => Abilities.Of(ability != null ? ability.Original : null);
     }
 }
