@@ -26,7 +26,7 @@ namespace Featherguard.Game
                 {
                     new DebugSection("Battle",
                         new DebugAction("Win battle", () => battle.End(true), available: InBattle),
-                        new DebugAction("Skip turn", () => battle.SkipTurn(), available: () => InBattle() && battle.CanSkipTurn)),
+                        new DebugAction("Skip wave", () => battle.SkipWave(), available: () => InBattle() && battle.CanSkipWave)),
                     new DebugSection("Heroes",
                         new DebugAction("Unlock a hero", UnlockHeroes(config)),
                         new DebugAction("Unlock all heroes", () => Unlock(() => SavedGame.Roster(config).JoinAll()), confirm: true),

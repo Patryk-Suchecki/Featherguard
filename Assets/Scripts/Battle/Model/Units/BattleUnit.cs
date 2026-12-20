@@ -106,12 +106,6 @@ namespace Featherguard.Battle
             else HasActed = true;
         }
 
-        internal void Pass()
-        {
-            ExtraActions = 0;
-            HasActed = true;
-        }
-
         internal void GiveAction()
         {
             if (HasActed) HasActed = false;

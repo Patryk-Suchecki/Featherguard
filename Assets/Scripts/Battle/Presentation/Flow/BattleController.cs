@@ -34,7 +34,7 @@ namespace Featherguard.Battle.Presentation
         public IPlayerCommands Commands => commands;
         public IPotionCommands Potions => commands;
         public BattleResult Result => Model.Result;
-        public bool CanSkipTurn => Model.AwaitingInput && commands.AcceptingInput;
+        public bool CanSkipWave => Model.AwaitingInput && commands.AcceptingInput;
 
         public BattleController(BattleModel model, BattleServices services)
         {
@@ -55,7 +55,7 @@ namespace Featherguard.Battle.Presentation
             if (!Model.IsFinished) forcedEnd = Model.End(victory);
         }
 
-        public void SkipTurn() => skipping = CanSkipTurn;
+        public void SkipWave() => skipping = CanSkipWave;
 
         public IEnumerator Run()
         {
@@ -76,7 +76,7 @@ namespace Featherguard.Battle.Presentation
                 if (skipping)
                 {
                     commands.Close();
-                    yield return Play(Model.SkipTurn());
+                    yield return Play(Model.SkipWave());
                     continue;
                 }
                 if (commands.ChosenPotion != null)

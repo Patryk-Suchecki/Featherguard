@@ -128,11 +128,11 @@ namespace Featherguard.Battle
             return log.Flush();
         }
 
-        public IReadOnlyList<BattleEvent> SkipTurn()
+        public IReadOnlyList<BattleEvent> SkipWave()
         {
             if (!AwaitingInput) return Array.Empty<BattleEvent>();
-            foreach (var hero in Heroes)
-                hero.Pass();
+            foreach (var enemy in Enemies.Living.ToList())
+                State.Fell(enemy);
             Advance();
             return log.Flush();
         }
