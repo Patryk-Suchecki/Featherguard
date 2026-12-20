@@ -1,4 +1,3 @@
-using System.Linq;
 using Featherguard.Meta;
 using NUnit.Framework;
 using UnityEngine;
@@ -41,42 +40,30 @@ namespace Featherguard.Tests
             activity.land = land;
             activity.type = ActivityType.SingleFight;
             activity.threat = 1;
-            activity.reward = RewardKind.Materials;
         }
 
         [Test]
-        public void AFightWithAnotherReward_GivesNoMaterials()
+        public void ASlot_HoldsOneMaterialOfTheLandInItsRarityAmount()
         {
-            activity.reward = RewardKind.Gold;
+            var stack = MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0.5f));
 
-            Assert.IsEmpty(MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0.5f)));
-        }
-
-        [Test]
-        public void AWin_GivesTheTypesAmountOfTheLandsMaterials()
-        {
-            var drops = MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0.5f));
-
-            Assert.AreEqual(1, drops.Count);
-            Assert.AreSame(common, drops[0].Material);
-            Assert.AreEqual(config.amountByType[(int)ActivityType.SingleFight], drops[0].Count);
+            Assert.AreSame(common, stack.Material);
+            Assert.AreEqual(config.amountByRarity[(int)MaterialRarity.Common], stack.Count);
         }
 
         [Test]
         public void Daring_MultipliesTheAmount()
         {
-            var drops = MaterialRewards.Roll(activity, 1.5f, config, new FakeRandom(0.5f));
-
-            Assert.AreEqual(3, drops.Sum(d => d.Count));
+            Assert.AreEqual(5, MaterialRewards.Roll(activity, 1.5f, config, new FakeRandom(0.5f)).Count);
         }
 
         [Test]
         public void AHighRoll_GivesTheLandsRareMaterial()
         {
-            var drops = MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0.5f, 0.99f, 0f, 0.99f, 0f));
+            var stack = MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0.99f));
 
-            Assert.AreSame(rare, drops.Single().Material);
-            Assert.AreEqual(2, drops.Single().Count);
+            Assert.AreSame(rare, stack.Material);
+            Assert.AreEqual(1, stack.Count);
         }
 
         [Test]
@@ -88,12 +75,10 @@ namespace Featherguard.Tests
         }
 
         [Test]
-        public void ALowUniversalRoll_AddsAnEpicMaterial()
+        public void ALowUniversalRoll_GivesAnEpicOrLegendaryMaterialInstead()
         {
-            var drops = MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0.5f, 0.5f, 0f, 0.5f, 0f, 0f, 0f));
-
-            CollectionAssert.AreEquivalent(new[] { common, epic }, drops.Select(d => d.Material));
-            Assert.IsFalse(drops.Any(d => d.Material == otherLand || d.Material == legendary));
+            Assert.AreSame(legendary, MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0f)).Material);
+            Assert.AreSame(epic, MaterialRewards.Roll(activity, 1f, config, new FakeRandom(0f, 0.5f)).Material);
         }
     }
 }

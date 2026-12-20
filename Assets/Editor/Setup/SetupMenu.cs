@@ -41,6 +41,7 @@ namespace Featherguard.EditorTools
             EncounterCatalog.Build(seeder, units);
             var world = WorldCatalog.Build(seeder);
             var materials = MaterialCatalog.Build(seeder, world);
+            var rewards = seeder.Seed<RewardConfig>($"{ContentPaths.Data}/RewardConfig.asset", null);
             var potions = PotionCatalog.Build(seeder, statuses, materials, world);
             var equipment = EquipmentCatalog.Build(seeder, statuses, materials, world);
             var meta = seeder.Seed<MetaConfig>($"{ContentPaths.Data}/MetaConfig.asset", null);
@@ -54,6 +55,7 @@ namespace Featherguard.EditorTools
                 c.presentation = presentation;
                 c.meta = meta;
                 c.world = world;
+                c.rewards = rewards;
                 c.materials = materials;
                 c.potions = potions;
                 c.equipment = equipment;

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Battle.Presentation;
 using Featherguard.Core;
@@ -14,14 +13,6 @@ namespace Featherguard.Game
     {
         static readonly int[] ItemAmounts = { 1, 5, 10 };
 
-        static readonly Dictionary<Building, string> BuildingNames = new()
-        {
-            [Building.Forge] = "Forge",
-            [Building.WiseWomansHut] = "Wise Woman's Hut",
-            [Building.Tavern] = "Tavern",
-            [Building.Shop] = "Shop",
-        };
-
         static DebugMenu menu;
         static BattleController battle;
 
@@ -32,6 +23,7 @@ namespace Featherguard.Game
             {
                 new DebugAction("Win battle", () => battle.End(true), available: InBattle),
                 new DebugAction("Add materials", AddMaterials(config)),
+                new DebugAction("Add 100 gold", () => SavedGame.Wallet(config).Add(100), keepOpen: true),
                 new DebugAction("Wipe storage", () => SavedGame.Storage(config).Clear(), confirm: true, keepOpen: true),
                 new DebugAction("Add potions", AddPotions(config)),
                 new DebugAction("Learn a potion schematic", LearnSchematics(() => SavedGame.Recipes(config))),
@@ -79,7 +71,7 @@ namespace Featherguard.Game
 
         static DebugAction[] UnlockBuildings(GameConfig config) =>
             SavedGame.Buildings(config).All
-                .Select(b => new DebugAction(BuildingNames[b], () => Unlock(() => SavedGame.Buildings(config).Unlock(b)), available: () => !SavedGame.Buildings(config).IsUnlocked(b), keepOpen: true))
+                .Select(b => new DebugAction(ActivityText.BuildingName(b), () => Unlock(() => SavedGame.Buildings(config).Unlock(b)), available: () => !SavedGame.Buildings(config).IsUnlocked(b), keepOpen: true))
                 .ToArray();
 
         static void LearnAll(GameConfig config)

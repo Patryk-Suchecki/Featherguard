@@ -93,7 +93,7 @@ namespace Featherguard.UI
             partyCount.color = inParty == partySize ? Color.white : PartyColor;
         }
 
-        public void ShowDetails(UnitDefinition hero, bool inParty, Armoury armoury)
+        public void ShowDetails(UnitDefinition hero, bool inParty, Armoury armoury, int exp)
         {
             CloseDetails();
             details = Overlay.Create(root, "Hero", 0.6f);
@@ -101,7 +101,7 @@ namespace Featherguard.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(CloseDetails);
 
-            HeroDetailsView.Build(details.Content, hero, inParty, armoury);
+            HeroDetailsView.Build(details.Content, hero, inParty, armoury, exp);
         }
 
         public void CloseDetails()
@@ -110,14 +110,14 @@ namespace Featherguard.UI
             details = null;
         }
 
-        public void ShowStorage(MaterialStorage materials, Armoury armoury)
+        public void ShowStorage(MaterialStorage materials, Armoury armoury, int gold)
         {
             CloseStorage();
             storage = Overlay.Create(root, "Storage", 0.75f);
             var close = storage.Dim.gameObject.AddComponent<Button>();
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(CloseStorage);
-            StorageView.Build(storage.Content, materials, armoury, CloseStorage);
+            StorageView.Build(storage.Content, materials, armoury, gold, CloseStorage);
         }
 
         public void CloseStorage()

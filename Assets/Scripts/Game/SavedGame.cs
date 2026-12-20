@@ -18,6 +18,15 @@ namespace Featherguard.Game
 
         public static StrongholdBuildings Buildings(GameConfig config) => Meta(config).CreateBuildings();
 
+        public static Wallet Wallet(GameConfig config) => Meta(config).CreateWallet();
+
+        public static HeroExperience Experience(GameConfig config) => Meta(config).CreateExperience();
+
+        public static RewardTable Rewards(GameConfig config) => new(config.rewards, config.materials, Armoury(config).All);
+
+        public static RewardDelivery Delivery(GameConfig config) =>
+            new(Wallet(config), Storage(config), Armoury(config), Experience(config), Recipes(config), Roster(config), Buildings(config));
+
         public static MaterialStorage Storage(GameConfig config) => Meta(config).CreateStorage(config.materials);
 
         public static PotionBag Potions(GameConfig config) => Meta(config).CreatePotionBag(config.potions);

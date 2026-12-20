@@ -18,7 +18,9 @@ namespace Featherguard.Meta
             this.store = store;
         }
 
-        public bool IsUnlocked(Building building) => data.buildings.Contains(building.ToString());
+        public static bool IsUnlocked(Building building, SaveData data) => data.buildings.Contains(building.ToString());
+
+        public bool IsUnlocked(Building building) => IsUnlocked(building, data);
 
         public bool Unlock(Building building)
         {

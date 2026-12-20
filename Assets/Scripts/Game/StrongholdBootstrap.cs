@@ -59,7 +59,7 @@ namespace Featherguard.Game
             hud = gameObject.AddComponent<StrongholdHud>();
             hud.Init(sceneCamera, places.Select(p => (p.LabelAnchor, p.DisplayName)), () => hud.ComingSoon("Settings"));
             campHud = gameObject.AddComponent<CampHud>();
-            campHud.Init(sceneCamera, seats.Select(s => s.LabelAnchor).ToList(), LeaveCamp, () => campHud.ShowStorage(SavedGame.Storage(config), SavedGame.Armoury(config)), () => campHud.ShowPotions(SavedGame.Potions(config).Owned));
+            campHud.Init(sceneCamera, seats.Select(s => s.LabelAnchor).ToList(), LeaveCamp, () => campHud.ShowStorage(SavedGame.Storage(config), SavedGame.Armoury(config), SavedGame.Wallet(config).Gold), () => campHud.ShowPotions(SavedGame.Potions(config).Owned));
             ShowSeats();
             fromPreparation = SavedGame.World(config).Chosen != null;
             if (fromPreparation) EnterCamp(instant: true);
@@ -117,7 +117,7 @@ namespace Featherguard.Game
         {
             var seat = SeatAt(position);
             var hero = seat != null ? roster.AtSeat(seat.Index) : null;
-            if (hero != null) campHud.ShowDetails(hero, roster.InParty(hero), SavedGame.Armoury(config));
+            if (hero != null) campHud.ShowDetails(hero, roster.InParty(hero), SavedGame.Armoury(config), SavedGame.Experience(config).Of(hero));
         }
 
         void TapInStronghold(Vector2 position)

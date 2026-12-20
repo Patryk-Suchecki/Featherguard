@@ -1,4 +1,5 @@
 using System.Linq;
+using Featherguard.Battle;
 using Featherguard.Meta;
 using NUnit.Framework;
 using UnityEngine;
@@ -143,7 +144,7 @@ namespace Featherguard.Tests
             var recipe = ScriptableObject.CreateInstance<RecipeDefinition>();
             recipe.name = "Recipe";
             var fight = Activity("Schematic", fields);
-            fight.reward = RewardKind.Schematic;
+            fight.unlock = UnlockKind.Schematic;
             fight.schematic = recipe;
             fields.sideActivities = new[] { fight };
             var config = ScriptableObject.CreateInstance<PotionConfig>();
@@ -155,6 +156,28 @@ namespace Featherguard.Tests
             progress.Reroll();
 
             CollectionAssert.DoesNotContain(progress.ActivitiesIn(fields).ToList(), fight);
+        }
+
+        [Test]
+        public void AHeroOrBuildingFight_LeavesThePoolOnceItsUnlockIsOwned()
+        {
+            var hero = ScriptableObject.CreateInstance<UnitDefinition>();
+            hero.name = "Hero";
+            var heroFight = Activity("HeroFight", fields);
+            heroFight.unlock = UnlockKind.Hero;
+            heroFight.hero = hero;
+            var buildingFight = Activity("BuildingFight", fields);
+            buildingFight.unlock = UnlockKind.Building;
+            buildingFight.building = Building.Tavern;
+            fields.sideActivities = new[] { heroFight, buildingFight };
+            var progress = meta.CreateWorld(world, new FakeRandom(0.99f));
+            CollectionAssert.IsSubsetOf(fields.sideActivities, progress.ActivitiesIn(fields).ToList());
+
+            meta.Data.heroes.Add(hero.name);
+            meta.CreateBuildings().Unlock(Building.Tavern);
+            progress.Reroll();
+
+            CollectionAssert.AreEqual(new[] { progress.NextStory }, progress.ActivitiesIn(fields).ToList());
         }
 
         [Test]

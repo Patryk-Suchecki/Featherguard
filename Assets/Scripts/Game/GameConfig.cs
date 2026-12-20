@@ -21,7 +21,9 @@ namespace Featherguard.Game
         public WorldDefinition world;
         public BattleRules rules;
         public MetaConfig meta;
-        [Tooltip("Every material, and how fights reward them.")]
+        [Tooltip("What winning a fight gives: EXP and the reward slots.")]
+        public RewardConfig rewards;
+        [Tooltip("Every material, and how much of them a reward slot holds.")]
         public MaterialConfig materials;
         [Tooltip("Every potion recipe, brewing and how many potions go into a battle.")]
         public PotionConfig potions;

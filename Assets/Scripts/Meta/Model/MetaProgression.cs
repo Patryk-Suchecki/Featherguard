@@ -25,6 +25,10 @@ namespace Featherguard.Meta
 
         public StrongholdBuildings CreateBuildings() => new(Data, store);
 
+        public Wallet CreateWallet() => new(Data, store);
+
+        public HeroExperience CreateExperience() => new(Data, store);
+
         public MaterialStorage CreateStorage(MaterialConfig materials) => new(materials != null ? materials.materials : new MaterialDefinition[0], Data, store);
 
         public PotionBag CreatePotionBag(PotionConfig potions) => new(Recipes(potions).Select(r => r.product).OfType<PotionDefinition>().ToList(), Data, store);

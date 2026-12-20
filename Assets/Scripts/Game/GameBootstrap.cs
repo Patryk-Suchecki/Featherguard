@@ -58,7 +58,7 @@ namespace Featherguard.Game
 
         IEnumerator FightActivity(WorldProgress world, ActivityDefinition activity, EncounterDefinition testEncounter)
         {
-            var flow = new ActivityFlow(hud, world, activity, config.presentation.afterVictory, SavedGame.Storage(config), config.materials, UnityRandomSource.Shared, SavedGame.Recipes(config));
+            var flow = new ActivityFlow(hud, world, activity, Party(), config.presentation.afterVictory, SavedGame.Rewards(config), SavedGame.Delivery(config), UnityRandomSource.Shared);
             hud.Init(battleCamera, visuals, flow.Abandon, () => true);
             var setup = testEncounter != null ? ActivityBattle.CreateSetup(testEncounter, Party()) : ActivityBattle.CreateSetup(activity, Party());
             setup.Potions = SavedGame.Loadout(config).Picked.Select(p => new BattlePotion(p.Potion, p.Count)).ToList();
@@ -74,7 +74,7 @@ namespace Featherguard.Game
             yield return battle.Run();
             yield return new WaitForSeconds(config.presentation.afterVictory);
             if (battle.Result.Victory)
-                ActivityResultScreen.ShowVictory(hud, encounter.displayName, "Test encounter", null, null, () => Load(GameScenes.WorldMap));
+                ActivityResultScreen.ShowVictory(hud, new VictoryInfo { Activity = encounter.displayName, Text = "Test encounter" }, () => Load(GameScenes.WorldMap));
             else
                 ActivityResultScreen.ShowDefeat(hud, encounter.displayName, "test", () => Load(GameScenes.Battle), () => Load(GameScenes.WorldMap));
         }

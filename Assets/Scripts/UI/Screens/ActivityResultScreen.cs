@@ -1,30 +1,61 @@
 using System;
-using System.Collections.Generic;
+using System.Collections;
+using Featherguard.Feedback;
 using Featherguard.Meta;
 using UnityEngine;
 
 namespace Featherguard.UI
 {
+    public sealed class VictoryInfo
+    {
+        public string Activity;
+        public string Text;
+        public FightReward Reward = FightReward.None;
+        public string UnlockSprite;
+        public string Progress;
+    }
+
     public static class ActivityResultScreen
     {
+        const float TileSize = 150f;
+        const float FirstReveal = 0.35f;
+        const float RevealGap = 0.25f;
+
         static readonly Color DefeatColor = new(1f, 0.38f, 0.32f);
 
-        public static void ShowVictory(BattleHud hud, string activity, string reward, string progress, IReadOnlyList<MaterialStack> materials, Action onContinue)
+        public static void ShowVictory(BattleHud hud, VictoryInfo info, Action onContinue)
         {
-            bool items = materials != null && materials.Count > 0;
-            float height = items ? 800f : 640f;
-            var box = Open(hud, "Crown", "VICTORY", Ui.GoldColor, activity, height);
+            int slots = info.Reward.Slots.Count;
+            bool tall = slots > 0 || info.UnlockSprite != null;
+            float height = tall ? 860f : 640f;
+            var box = Open(hud, "Crown", "VICTORY", Ui.GoldColor, info.Activity, height);
             float y = height / 2f - 330f;
-            Ui.Label(Ui.Centered("Reward", box, new Vector2(0f, y), new Vector2(1000f, 60f)), reward, 44, TextAnchor.MiddleCenter, Ui.GoldColor);
-            if (items)
+            Ui.Label(Ui.Centered("Reward", box, new Vector2(0f, y), new Vector2(1000f, 60f)), info.Text, 44, TextAnchor.MiddleCenter, info.Reward.Exp > 0 ? RewardTile.ExpColor : Ui.GoldColor);
+            if (tall) y -= 50f + TileSize / 2f;
+            if (info.UnlockSprite != null) UnlockTile(box, info.UnlockSprite, y);
+            for (int i = 0; i < slots; i++)
             {
-                y -= 110f;
-                MaterialTile.Row(box, materials, new Vector2(0f, y), 112f);
-                y -= 40f;
+                var tile = RewardTile.Create(box, info.Reward.Slots[i], new Vector2((i - (slots - 1) / 2f) * TileSize * 1.6f, y), TileSize);
+                hud.StartCoroutine(Reveal(tile, FirstReveal + i * RevealGap));
             }
-            if (!string.IsNullOrEmpty(progress))
-                Ui.Label(Ui.Centered("Progress", box, new Vector2(0f, y - 70f), new Vector2(1000f, 50f)), progress, 34, TextAnchor.MiddleCenter, Color.white);
+            if (!string.IsNullOrEmpty(info.Progress))
+                Ui.Label(Ui.Centered("Progress", box, new Vector2(0f, -height / 2f + 208f), new Vector2(1000f, 50f)), info.Progress, 30, TextAnchor.MiddleCenter, Color.white);
             Ui.TextButton(box, "World map", new Vector2(0f, -height / 2f + 110f), new Vector2(480f, 120f), Ui.GoColor, () => onContinue());
+        }
+
+        static void UnlockTile(RectTransform box, string sprite, float y)
+        {
+            Ui.Icon(box, sprite, new Vector2(0f, y - 20f), TileSize * 1.25f);
+            if (sprite != ActivityLook.UnlockSprite) ActivityLook.UnlockBadge(box, new Vector2(TileSize * 0.6f, y + TileSize * 0.45f), 70f);
+        }
+
+        static IEnumerator Reveal(RectTransform tile, float delay)
+        {
+            tile.localScale = Vector3.zero;
+            yield return new WaitForSecondsRealtime(delay);
+            if (tile == null) yield break;
+            FeedbackHub.Ui(SfxId.Click);
+            yield return Tweens.Pop(tile);
         }
 
         public static void ShowDefeat(BattleHud hud, string activity, string rating, Action onRetry, Action onMap)

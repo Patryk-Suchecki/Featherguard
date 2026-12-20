@@ -23,21 +23,23 @@ namespace Featherguard.UI
         readonly UnitDefinition hero;
         readonly bool inParty;
         readonly Armoury armoury;
+        readonly int exp;
         RectTransform body;
 
-        HeroDetailsView(RectTransform panel, UnitDefinition hero, bool inParty, Armoury armoury)
+        HeroDetailsView(RectTransform panel, UnitDefinition hero, bool inParty, Armoury armoury, int exp)
         {
             this.panel = panel;
             this.hero = hero;
             this.inParty = inParty;
             this.armoury = armoury;
+            this.exp = exp;
         }
 
-        public static void Build(RectTransform content, UnitDefinition hero, bool inParty, Armoury armoury)
+        public static void Build(RectTransform content, UnitDefinition hero, bool inParty, Armoury armoury, int exp)
         {
             var panel = Ui.Centered("Panel", content, Vector2.zero, new Vector2(1240f, 800f));
             Ui.Panel(panel, PanelColor, true);
-            new HeroDetailsView(panel, hero, inParty, armoury).ShowHero();
+            new HeroDetailsView(panel, hero, inParty, armoury, exp).ShowHero();
         }
 
         void ShowHero()
@@ -46,7 +48,7 @@ namespace Featherguard.UI
             Ui.Label(Ui.Rect("Name", body, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -32f), new Vector2(800f, 70f)), hero.displayName, 60, TextAnchor.MiddleLeft, NameColor);
             Ui.Label(Ui.Rect("Party", body, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -46f), new Vector2(300f, 44f)),
                 inParty ? "In party" : "Resting", 32, TextAnchor.MiddleRight, inParty ? NameColor : LabelColor);
-            Line(0, "Level", "coming soon", MutedColor);
+            Line(0, "Level", $"coming soon   ·   {exp} EXP", MutedColor);
             Line(1, "Attack", Name(hero.attack), Color.white);
             Line(2, "Support", Name(hero.support), Color.white);
             Line(3, "Rage", Name(hero.special), Color.white);

@@ -16,6 +16,8 @@ namespace Featherguard.Meta
         public List<ItemCount> battlePotions = new();
         public List<ItemCount> equipment = new();
         public List<HeroGear> gear = new();
+        public int gold;
+        public List<ItemCount> experience = new();
     }
 
     [Serializable]

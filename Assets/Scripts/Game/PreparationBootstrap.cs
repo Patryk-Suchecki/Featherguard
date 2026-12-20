@@ -41,17 +41,21 @@ namespace Featherguard.Game
             PlaceUnits(activity);
 
             var rating = world.Rate(activity);
+            bool story = world.IsStoryMission(activity);
+            var rewards = SavedGame.Rewards(config);
             hud = gameObject.AddComponent<PreparationHud>();
             hud.Init(new PreparationInfo
             {
                 Name = activity.displayName,
-                Story = world.IsStoryMission(activity),
+                Story = story,
                 Type = activity.type,
                 Waves = ActivityBattle.Waves(activity),
                 Land = activity.land.displayName,
                 Rating = rating,
-                Daring = world.IsDaring(rating),
-                Reward = activity.reward,
+                Daring = world.IsDaring(rating) && !activity.HasUnlock,
+                Unlock = activity.unlock,
+                Exp = rewards.Exp(activity, story, world.DaringMultiplier(rating)),
+                RewardSlots = rewards.Slots(activity),
                 Party = roster.Party.Select(h => h.displayName).ToList(),
                 PartyComplete = roster.IsPartyComplete,
                 Potions = PotionText(),
