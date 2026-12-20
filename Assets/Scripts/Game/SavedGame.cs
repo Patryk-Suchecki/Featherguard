@@ -22,6 +22,8 @@ namespace Featherguard.Game
 
         public static HeroLevels Levels(GameConfig config) => Meta(config).CreateLevels(config.progression);
 
+        public static TalentBook Talents(GameConfig config) => Meta(config).CreateTalents(config.progression);
+
         public static RewardTable Rewards(GameConfig config) => new(config.rewards, config.materials, Armoury(config).All);
 
         public static RewardDelivery Delivery(GameConfig config) =>

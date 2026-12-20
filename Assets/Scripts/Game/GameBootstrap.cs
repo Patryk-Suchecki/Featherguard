@@ -58,7 +58,7 @@ namespace Featherguard.Game
 
         IEnumerator FightActivity(WorldProgress world, ActivityDefinition activity, EncounterDefinition testEncounter)
         {
-            var flow = new ActivityFlow(hud, world, activity, Party(), config.presentation.afterVictory, SavedGame.Rewards(config), SavedGame.Delivery(config), UnityRandomSource.Shared);
+            var flow = new ActivityFlow(hud, world, activity, Party(), config.presentation.afterVictory, SavedGame.Rewards(config), SavedGame.Delivery(config), SavedGame.Talents(config), UnityRandomSource.Shared);
             hud.Init(battleCamera, visuals, flow.Abandon, () => true);
             var setup = testEncounter != null ? ActivityBattle.CreateSetup(testEncounter, Party()) : ActivityBattle.CreateSetup(activity, Party());
             setup.Potions = SavedGame.Loadout(config).Picked.Select(p => new BattlePotion(p.Potion, p.Count)).ToList();
@@ -89,8 +89,9 @@ namespace Featherguard.Game
         {
             setup.AwaitBlocks = config.presentation.timingPrompts;
             var levels = SavedGame.Levels(config);
+            var talents = SavedGame.Talents(config);
             var armoury = SavedGame.Armoury(config);
-            setup.Heroes = setup.Heroes.Select(levels.Train).Select(armoury.Dress).ToList();
+            setup.Heroes = setup.Heroes.Select(levels.Train).Select(talents.Teach).Select(armoury.Dress).ToList();
             var model = new BattleModel(setup, config.rules, UnityRandomSource.Shared);
             var bag = SavedGame.Potions(config);
             model.PotionSpent += potion => bag.Remove(potion);

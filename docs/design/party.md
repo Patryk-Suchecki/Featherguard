@@ -1,6 +1,6 @@
 # Party
 
-System 1 of the other systems (see [`README.md`](README.md)). The GDD covers it in "Characters and party" and the Camp in "Loop and screen flow". This spec covers what is built now: the roster, the seats at the campfire and picking the party of 3. Character levels are described in [`GAME_DESIGN.md`](../GAME_DESIGN.md); talents come later.
+System 1 of the other systems (see [`README.md`](README.md)). The GDD covers it in "Characters and party" and the Camp in "Loop and screen flow". This spec covers what is built now: the roster, the seats at the campfire and picking the party of 3. Levels and talents are described in [`GAME_DESIGN.md`](../GAME_DESIGN.md).
 
 ## 1. Goal
 
@@ -41,14 +41,13 @@ The player builds a party for each fight from the heroes they have collected. Th
 - **Battles:** every activity battle takes the party (`ActivityBattle.CreateSetup`); the preparation screen leads to the Camp to change it.
 - **Save:** the party lives in the same `SaveData` as the world progress (`MetaProgression.CreateRoster`), so one save file holds everything. All scenes share one `MetaProgression` (`SavedGame`).
 - **Stronghold:** only party members stand at the fire in the Stronghold view; all joined heroes sit in the Camp view.
-- **Later:** talents plug into the hero details and the Camp buttons.
 
 ## 6. Feedback
 
 - In the Stronghold, tapping the campfire (or a hero at it) flies the camera to the fire; **Back** flies back.
 - Each seat shows the hero's name, level and *In party* or *Resting* as text, with the party in warm gold; an empty seat shows "?" and *Not joined yet*. The words carry the state, not only the colour.
 - The header shows *Party n / 3*.
-- Holding a hero opens the details: name, party state, abilities (attack, support, Rage), the level with its EXP and bonuses, and the equipment. Tapping outside closes them.
+- Holding a hero opens the details: name, party state, abilities (attack, support, Rage), the level with its EXP and bonuses, the talents and the equipment. Tapping outside closes them.
 - Sounds: joining plays the buff sound, leaving a click; entering and leaving the Camp a whoosh.
 
 ## 7. Starting numbers
@@ -77,7 +76,6 @@ These are covered by `HeroRosterTests`:
 ## 9. Open questions
 
 - Which story missions and side activities reward which hero (GDD).
-- Talents at levels 3, 6 and 9.
 - Whether resting heroes, or heroes who join late, need a way to catch up in levels.
 - Whether a party can be smaller than 3 for some activities, or larger later.
 - Whether the party order matters in battle (formation), and how the player changes it.

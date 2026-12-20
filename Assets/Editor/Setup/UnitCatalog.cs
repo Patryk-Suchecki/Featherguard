@@ -8,7 +8,7 @@ namespace Featherguard.EditorTools
 {
     public static class UnitCatalog
     {
-        public static (Dictionary<string, UnitDefinition> Units, UnitVisuals[] Visuals) Build(Seeder seeder, IReadOnlyDictionary<string, AbilityDefinition> abilities, PresentationAssets art)
+        public static (Dictionary<string, UnitDefinition> Units, UnitVisuals[] Visuals) Build(Seeder seeder, IReadOnlyDictionary<string, AbilityDefinition> abilities, IReadOnlyDictionary<string, TalentTier[]> talents, PresentationAssets art)
         {
             var units = new Dictionary<string, UnitDefinition>();
             var visuals = new List<UnitVisuals>();
@@ -28,6 +28,7 @@ namespace Featherguard.EditorTools
                     u.special = special != null ? abilities[special] : null;
                     u.ai = new EnemyAiProfile();
                     u.boss = new BossProfile();
+                    u.talents = talents.TryGetValue(id, out var tiers) ? tiers : new TalentTier[0];
                     extra?.Invoke(u);
                 });
                 units[id] = unit;

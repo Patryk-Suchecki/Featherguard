@@ -92,14 +92,13 @@ namespace Featherguard.Meta
                 : new[] { new StatModifier(StatType.MaxHealth, multiply: steps * config.healthPerLevel), new StatModifier(StatType.Damage, multiply: steps * config.damagePerLevel) };
         }
 
-        public HeroLoadout Train(HeroLoadout loadout) => new()
+        public HeroLoadout Train(HeroLoadout loadout)
         {
-            Definition = loadout.Definition,
-            Level = Level(loadout.Definition),
-            Health = loadout.Health,
-            Modifiers = loadout.Modifiers.Concat(Bonuses(loadout.Definition)).ToList(),
-            Traits = loadout.Traits,
-        };
+            var trained = loadout.Copy();
+            trained.Level = Level(loadout.Definition);
+            trained.Modifiers = loadout.Modifiers.Concat(Bonuses(loadout.Definition)).ToList();
+            return trained;
+        }
 
         void SetExp(UnitDefinition hero, int total)
         {

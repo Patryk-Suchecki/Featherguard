@@ -11,6 +11,7 @@ namespace Featherguard.Battle.Presentation
         const string StunnedText = "Stunned";
         const string CleansedText = "Cleansed";
         const string EvadedText = "Dodged!";
+        const string ActionGivenText = "Acts again!";
 
         readonly BattlePresentationConfig config;
         readonly BattleVisuals visuals;
@@ -42,14 +43,15 @@ namespace Featherguard.Battle.Presentation
             router.On<Stunned>(Stun);
             router.OnInstant<Cleansed>(ShowCleanse);
             router.OnInstant<Evaded>(ShowEvade);
+            router.OnInstant<ActionGiven>(ShowActionGiven);
         }
 
         public IEnumerator WindUp(EnemyWindup e, IEnumerable<BattleUnit> targets)
         {
             var actor = stage.ViewOf(e.Actor);
-            var look = visuals.Abilities.Of(e.Ability);
+            var look = visuals.LookOf(e.Ability);
             if (actor == null || look.delivery == null) yield break;
-            if (e.Ability == e.Actor.Definition.special) yield return Announce(e.Ability);
+            if (e.Ability == e.Actor.Special) yield return Announce(e.Ability);
             windup = ContextOf(actor, e.Ability, look, targets);
             yield return look.delivery.WindUp(windup, config.blockLead);
         }
@@ -75,7 +77,7 @@ namespace Featherguard.Battle.Presentation
         {
             var actor = stage.ViewOf(e.Actor);
             var ability = e.Ability;
-            var look = visuals.Abilities.Of(ability);
+            var look = visuals.LookOf(ability);
             var context = windup;
             windup = null;
             if (context == null || context.Actor != actor || context.Ability != ability)
@@ -123,7 +125,7 @@ namespace Featherguard.Battle.Presentation
             var target = stage.ViewOf(e.Target);
             var source = stage.ViewOf(e.Source);
             if (target == null) return;
-            var look = visuals.Abilities.Of(e.Ability);
+            var look = visuals.LookOf(e.Ability);
             bool heavy = look.heavy || e.Critical;
             var facing = source != null ? source.Facing : -target.Facing;
             var contact = target.Center - facing * target.Radius * 0.7f + Vector3.back * target.Radius;
@@ -143,7 +145,7 @@ namespace Featherguard.Battle.Presentation
             if (target == null) return;
             if (e.Ability != null)
             {
-                var look = visuals.Abilities.Of(e.Ability);
+                var look = visuals.LookOf(e.Ability);
                 feedback.Rise(target.transform.position, look.fxColor, target.Radius);
                 feedback.Play(look.impactSound);
             }
@@ -190,6 +192,13 @@ namespace Featherguard.Battle.Presentation
             if (unit == null) return;
             feedback.Play(SfxId.Whoosh);
             view.Popup(unit.Top, EvadedText, PopupKind.Buff);
+        }
+
+        void ShowActionGiven(ActionGiven e)
+        {
+            var unit = stage.ViewOf(e.Unit);
+            if (unit != null)
+                view.Popup(unit.Top + Vector3.up * 0.35f, ActionGivenText, PopupKind.Buff);
         }
 
         void ShowCleanse(Cleansed e)

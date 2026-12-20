@@ -13,6 +13,9 @@ namespace Featherguard.Meta
         [Tooltip("Extra share of damage for every level above 1.")]
         [Min(0f)] public float damagePerLevel = 0.06f;
 
+        [Tooltip("The levels at which a hero picks one of two talents, one for each tier of the hero.")]
+        public int[] talentLevels = { 3, 6, 9 };
+
         public int ExpToNext(int level) => level < maxLevel ? expStep * level : 0;
     }
 }

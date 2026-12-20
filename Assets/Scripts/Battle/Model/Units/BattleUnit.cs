@@ -20,6 +20,7 @@ namespace Featherguard.Battle
     {
         readonly StatBlock stats;
         readonly HashSet<ItemTrait> spent = new();
+        AbilitySet learned;
         BattleUnit chosenTarget;
         int turnsCharged;
 
@@ -32,7 +33,13 @@ namespace Featherguard.Battle
         public int MaxHealth => Math.Max(1, (int)Math.Round(Stat(StatType.MaxHealth)));
         public float HealthFraction => (float)Health / MaxHealth;
         public bool IsAlive => Health > 0;
+        public AbilityDefinition Attack => learned != null ? learned.Attack : Definition.attack;
+        public AbilityDefinition Support => learned != null ? learned.Support : Definition.support;
+        public AbilityDefinition Special => learned != null ? learned.Special : Definition.special;
+        public IReadOnlyList<TalentDefinition> Talents { get; private set; } = Array.Empty<TalentDefinition>();
         public bool HasActed { get; internal set; }
+        public int ExtraActions { get; internal set; }
+        public bool LostTurn { get; private set; }
         public int TurnsTaken { get; internal set; }
         public int SpecialWait { get; internal set; }
         public int ActionsLeftThisTurn { get; internal set; }
@@ -47,6 +54,7 @@ namespace Featherguard.Battle
         public bool SkipsTurn => Statuses.Any(s => s.SkipsTurn);
         public bool ForcesTargeting => Statuses.Any(s => s.ForcesTargeting);
         public BattleUnit TauntedBy => Statuses.All.Where(s => s.Definition.AimsAtSource).Select(s => s.SourceUnit).FirstOrDefault(u => u != null && u.IsAlive);
+        public bool Hidden => Statuses.Any(s => s.Hides);
         public bool ActsLast => Statuses.Any(s => s.ActsLast);
         public bool CanAct => IsAlive && !HasActed;
 
@@ -75,6 +83,40 @@ namespace Featherguard.Battle
             Traits = traits.Where(t => t != null).ToList();
             foreach (var modifier in Traits.SelectMany(t => t.Modifiers))
                 AddModifier(modifier);
+        }
+
+        internal void Learn(IReadOnlyList<TalentDefinition> talents)
+        {
+            if (talents.Count == 0) return;
+            Talents = talents;
+            learned = new AbilitySet(Definition, talents);
+            AddTraits(Traits.Concat(talents.SelectMany(t => t.traits)));
+        }
+
+        internal void BeginTurn()
+        {
+            ExtraActions = 0;
+            LostTurn = SkipsTurn;
+            HasActed = LostTurn;
+        }
+
+        internal void SpendAction()
+        {
+            if (ExtraActions > 0) ExtraActions--;
+            else HasActed = true;
+        }
+
+        internal void GiveAction()
+        {
+            if (HasActed) HasActed = false;
+            else ExtraActions++;
+        }
+
+        internal void RegainTurn()
+        {
+            if (!LostTurn || SkipsTurn) return;
+            LostTurn = false;
+            HasActed = false;
         }
 
         public bool Spend(ItemTrait trait) => spent.Add(trait);
