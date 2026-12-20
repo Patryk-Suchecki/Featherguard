@@ -113,6 +113,11 @@ namespace Featherguard.Battle
         public BattleUnit Unit;
     }
 
+    public sealed class ActionGiven : BattleEvent
+    {
+        public BattleUnit Unit;
+    }
+
     public sealed class Died : BattleEvent
     {
         public BattleUnit Unit;

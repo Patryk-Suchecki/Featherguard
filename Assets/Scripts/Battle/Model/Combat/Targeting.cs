@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Featherguard.Core;
 
 namespace Featherguard.Battle
 {
@@ -13,10 +14,10 @@ namespace Featherguard.Battle
 
         public static IEnumerable<BattleUnit> Candidates(BattleUnit actor, AbilityDefinition ability, Squad allies, Squad opponents)
         {
-            if (!ability.TargetsEnemies) return allies.Living;
+            if (!ability.TargetsEnemies) return ability.othersOnly ? allies.Living.Where(u => u != actor) : allies.Living;
             if (ability.TargetsAll) return opponents.Living;
             var forced = Forced(actor, opponents);
-            return forced.Count > 0 ? forced : opponents.Living;
+            return forced.Count > 0 ? forced : opponents.Targetable;
         }
 
         public static bool IsValid(BattleUnit actor, AbilityDefinition ability, BattleUnit target, Squad allies, Squad opponents) =>
@@ -29,10 +30,15 @@ namespace Featherguard.Battle
             return forced.Count > 0 && !forced.Contains(target);
         }
 
-        public static List<BattleUnit> Resolve(AbilityDefinition ability, BattleUnit chosen, Squad allies, Squad opponents)
+        public static List<BattleUnit> Resolve(AbilityDefinition ability, BattleUnit chosen, Squad allies, Squad opponents, IRandomSource random)
         {
             if (ability.TargetsAll)
-                return (ability.TargetsEnemies ? opponents : allies).Living.ToList();
+            {
+                var all = (ability.TargetsEnemies ? opponents : allies).Living.ToList();
+                while (ability.randomTargets > 0 && all.Count > ability.randomTargets)
+                    all.RemoveAt(random.Range(0, all.Count));
+                return all;
+            }
             return chosen != null && chosen.IsAlive ? new List<BattleUnit> { chosen } : new List<BattleUnit>();
         }
     }

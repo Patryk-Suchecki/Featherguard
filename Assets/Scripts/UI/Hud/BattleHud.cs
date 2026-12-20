@@ -114,7 +114,6 @@ namespace Featherguard.UI
 
         public void ShowGesture(GestureSketch sketch) => timingCue.ShowGesture(sketch);
 
-        public void ShowBlockCue(Vector3 world) => timingCue.ShowBlockCue(world);
 
         public void HideTimingCue() => timingCue.Hide();
 
@@ -160,12 +159,11 @@ namespace Featherguard.UI
             var selected = commands.Selected;
             if (selected == null)
                 return commands.SpecialArmed ? "Rage: drag or tap a glowing hero" : "Drag a glowing hero: enemy = attack, ally or tap = skill";
-            var definition = selected.Definition;
             if (commands.SpecialArmed)
-                return definition.special.TargetsAll ? $"{definition.special.displayName}: let go" : $"{definition.special.displayName}: drop on a target";
-            if (definition.support == null)
-                return $"Enemy: {definition.attack.displayName}";
-            return $"Enemy: {definition.attack.displayName}  ·  Ally or tap: {definition.support.displayName}";
+                return selected.Special.TargetsAll ? $"{selected.Special.displayName}: let go" : $"{selected.Special.displayName}: drop on a target";
+            if (selected.Support == null)
+                return $"Enemy: {selected.Attack.displayName}";
+            return $"Enemy: {selected.Attack.displayName}  ·  Ally or tap: {selected.Support.displayName}";
         }
     }
 }

@@ -47,7 +47,7 @@ namespace Featherguard.Battle
         }
 
         public BattleUnit ChooseTarget(BattleUnit enemy, AbilityDefinition ability, BattleState state) =>
-            WeighVictims(enemy, ability, state.OpponentsOf(enemy).Living.ToList());
+            WeighVictims(enemy, ability, state.OpponentsOf(enemy).Targetable.ToList());
 
         BattleUnit ChooseVictim(BattleUnit enemy, AbilityDefinition ability, IReadOnlyList<BattleUnit> targets, Squad opponents) =>
             Targeting.Forced(enemy, opponents).Count > 0 ? WeightedRandom.PickUniform(targets, random) : WeighVictims(enemy, ability, targets);

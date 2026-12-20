@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49a22a347cbcc86fe6fcb57147527303, type: 3}
+  m_Name: ThornWardenBarbedThorns
+  m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.TalentDefinition
+  displayName: Barbed Thorns
+  description: His Thorns have a 20% chance to Bleed or Stun the attacker.
+  changes: []
+  traits:
+  - rid: 9156028504400461843
+  references:
+    version: 2
+    RefIds:
+    - rid: 9156028504400461843
+      type: {class: RetaliationStatusTrait, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        status: {fileID: 11400000, guid: f3b94a66168cc694b9056ec5f32cf69b, type: 2}
+        chance: 0.2
+        applications:
+        - status: {fileID: 11400000, guid: 948a89bd2d2954e4dbfb9990258ac000, type: 2}
+          turns: 3
+          potency: 5
+          chance: 1
+          onSelf: 0
+          condition: 0
+        - status: {fileID: 11400000, guid: 9ed2d30f57628cf47a79c05b0c8892b2, type: 2}
+          turns: 1
+          potency: 0
+          chance: 1
+          onSelf: 0
+          condition: 0

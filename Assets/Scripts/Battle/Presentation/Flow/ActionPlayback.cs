@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Feedback;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Featherguard.Battle.Presentation
         const string StunnedText = "Stunned";
         const string CleansedText = "Cleansed";
         const string EvadedText = "Dodged!";
+        const string ActionGivenText = "Acts again!";
 
         readonly BattlePresentationConfig config;
         readonly BattleVisuals visuals;
@@ -18,6 +20,7 @@ namespace Featherguard.Battle.Presentation
         readonly MonoBehaviour host;
         readonly UnitStage stage;
         readonly BattleEventRouter router;
+        DeliveryContext windup;
 
         public ActionPlayback(BattlePresentationConfig config, BattleVisuals visuals, IBattleView view, ICombatFeedback feedback, MonoBehaviour host, UnitStage stage, BattleEventRouter router)
         {
@@ -40,18 +43,47 @@ namespace Featherguard.Battle.Presentation
             router.On<Stunned>(Stun);
             router.OnInstant<Cleansed>(ShowCleanse);
             router.OnInstant<Evaded>(ShowEvade);
+            router.OnInstant<ActionGiven>(ShowActionGiven);
         }
+
+        public IEnumerator WindUp(EnemyWindup e, IEnumerable<BattleUnit> targets)
+        {
+            var actor = stage.ViewOf(e.Actor);
+            var look = visuals.LookOf(e.Ability);
+            if (actor == null || look.delivery == null) yield break;
+            if (e.Ability == e.Actor.Special) yield return Announce(e.Ability);
+            windup = ContextOf(actor, e.Ability, look, targets);
+            yield return look.delivery.WindUp(windup, config.blockLead);
+        }
+
+        IEnumerator Announce(AbilityDefinition ability)
+        {
+            view.Callout(ability.displayName);
+            feedback.Play(SfxId.Rage);
+            yield return BattleEventRouter.Wait(config.specialWindup);
+        }
+
+        DeliveryContext ContextOf(UnitView actor, AbilityDefinition ability, AbilityVisuals look, IEnumerable<BattleUnit> targets) => new()
+        {
+            Actor = actor,
+            Targets = targets.Select(stage.ViewOf).Where(v => v != null).ToList(),
+            Ability = ability,
+            Visuals = look,
+            Feedback = feedback,
+            Host = host,
+        };
 
         IEnumerator Perform(ActionPerformed e)
         {
             var actor = stage.ViewOf(e.Actor);
             var ability = e.Ability;
-            var look = visuals.Abilities.Of(ability);
-            if (e.Special)
+            var look = visuals.LookOf(ability);
+            var context = windup;
+            windup = null;
+            if (context == null || context.Actor != actor || context.Ability != ability)
             {
-                view.Callout(ability.displayName);
-                feedback.Play(SfxId.Rage);
-                yield return BattleEventRouter.Wait(config.specialWindup);
+                if (e.Special) yield return Announce(ability);
+                context = null;
             }
 
             var pending = e.Impacts.ToList();
@@ -72,16 +104,9 @@ namespace Featherguard.Battle.Presentation
 
             if (actor != null && look.delivery != null)
             {
-                yield return look.delivery.Deliver(new DeliveryContext
-                {
-                    Actor = actor,
-                    Targets = e.Targets.Select(stage.ViewOf).Where(v => v != null).ToList(),
-                    Ability = ability,
-                    Visuals = look,
-                    Feedback = feedback,
-                    Host = host,
-                    Impact = Land,
-                });
+                context ??= ContextOf(actor, ability, look, e.Targets);
+                context.Impact = Land;
+                yield return look.delivery.Deliver(context);
             }
             foreach (var impact in pending.ToList())
             {
@@ -100,7 +125,7 @@ namespace Featherguard.Battle.Presentation
             var target = stage.ViewOf(e.Target);
             var source = stage.ViewOf(e.Source);
             if (target == null) return;
-            var look = visuals.Abilities.Of(e.Ability);
+            var look = visuals.LookOf(e.Ability);
             bool heavy = look.heavy || e.Critical;
             var facing = source != null ? source.Facing : -target.Facing;
             var contact = target.Center - facing * target.Radius * 0.7f + Vector3.back * target.Radius;
@@ -120,7 +145,7 @@ namespace Featherguard.Battle.Presentation
             if (target == null) return;
             if (e.Ability != null)
             {
-                var look = visuals.Abilities.Of(e.Ability);
+                var look = visuals.LookOf(e.Ability);
                 feedback.Rise(target.transform.position, look.fxColor, target.Radius);
                 feedback.Play(look.impactSound);
             }
@@ -167,6 +192,13 @@ namespace Featherguard.Battle.Presentation
             if (unit == null) return;
             feedback.Play(SfxId.Whoosh);
             view.Popup(unit.Top, EvadedText, PopupKind.Buff);
+        }
+
+        void ShowActionGiven(ActionGiven e)
+        {
+            var unit = stage.ViewOf(e.Unit);
+            if (unit != null)
+                view.Popup(unit.Top + Vector3.up * 0.35f, ActionGivenText, PopupKind.Buff);
         }
 
         void ShowCleanse(Cleansed e)
