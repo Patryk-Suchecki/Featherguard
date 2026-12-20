@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: ThornWarden
   m_EditorClassIdentifier: Featherguard.Battle.Presentation::Featherguard.Battle.Presentation.UnitVisuals
   unit: {fileID: 11400000, guid: 83dd99c2d0b2aeb4488b9425829468a5, type: 2}
-  model: {fileID: 919132149155446097, guid: 239e222d431a4824581a9144f99934b7, type: 3}
-  portrait: {fileID: 21300000, guid: 8a01ba47bb8b0b04d8e5b4bd8ddf7a53, type: 3}
-  animator: {fileID: 9100000, guid: f886f18b6fe038645a0716d4339a621e, type: 2}
-  modelScale: 1.15
-  height: 1.4
+  model: {fileID: 919132149155446097, guid: 7801fa899cd10884b8fb7da18b38b47d, type: 3}
+  portrait: {fileID: 21300000, guid: 61a0763f738c6a0449693bf18c4dba64, type: 3}
+  animator: {fileID: 9100000, guid: a23d0e38495f4c94d8741a641b2ba7d9, type: 2}
+  modelScale: 1
+  height: 1.6

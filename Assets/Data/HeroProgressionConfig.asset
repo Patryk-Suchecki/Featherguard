@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb7e85438b6e32e3306e722cbb2e5141, type: 3}
+  m_Name: HeroProgressionConfig
+  m_EditorClassIdentifier: Featherguard.Meta::Featherguard.Meta.HeroProgressionConfig
+  maxLevel: 9
+  expStep: 100
+  healthPerLevel: 0.06
+  damagePerLevel: 0.06
+  talentLevels: 030000000600000009000000i

@@ -13,6 +13,7 @@ namespace Featherguard.Battle
         public int Points { get; internal set; }
         public Team Source { get; internal set; }
         public BattleUnit SourceUnit { get; internal set; }
+        public bool FromRage { get; internal set; }
         internal bool Fresh { get; set; }
 
         public ActiveStatus(StatusDefinition definition, int turns, int potency, bool fresh)
@@ -44,7 +45,7 @@ namespace Featherguard.Battle
         public IEnumerable<StatModifier> Modifiers => statuses.SelectMany(s => s.Definition.Modifiers);
         public IEnumerable<StatusApplication> RetaliationStatuses => statuses.SelectMany(s => s.Definition.RetaliationStatuses).ToList();
 
-        public void Apply(StatusApplication application, bool duringOwnTurn, Team source = Team.Heroes, int points = 0, BattleUnit sourceUnit = null)
+        public void Apply(StatusApplication application, bool duringOwnTurn, Team source = Team.Heroes, int points = 0, BattleUnit sourceUnit = null, bool fromRage = false)
         {
             var definition = application.status;
             var existing = statuses.FirstOrDefault(s => s.Definition == definition);
@@ -57,10 +58,11 @@ namespace Featherguard.Battle
                 existing.Fresh |= duringOwnTurn;
                 existing.Source = source;
                 existing.SourceUnit = sourceUnit;
+                existing.FromRage = fromRage;
             }
             else
             {
-                statuses.Add(new ActiveStatus(definition, application.turns, application.potency, duringOwnTurn) { Points = points, Source = source, SourceUnit = sourceUnit });
+                statuses.Add(new ActiveStatus(definition, application.turns, application.potency, duringOwnTurn) { Points = points, Source = source, SourceUnit = sourceUnit, FromRage = fromRage });
             }
             Changed?.Invoke();
         }

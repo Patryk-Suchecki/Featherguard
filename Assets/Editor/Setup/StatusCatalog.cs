@@ -60,6 +60,9 @@ namespace Featherguard.EditorTools
             Add("Shadow", "Shadow", "In shadow", new Color(0.35f, 0.25f, 0.5f), "Defense", false, new Evade(), new Retaliate());
             Add("IronWall", "Iron Wall", "Iron Wall!", new Color(0.6f, 0.68f, 0.8f), "Shield", false, new AbsorbDamage(), new ShatterBack { damage = 20 });
             Add("Taunted", "Taunted", "Taunted!", new Color(1f, 0.45f, 0.3f), "Taunt", true, new AimAtSource());
+            Add("Inspired", "Inspired", "Inspired!", new Color(1f, 0.68f, 0.2f), "Empower", false, Modify(StatType.Damage, multiply: 0.6f));
+            Add("Broken", "Broken", "Broken!", new Color(0.85f, 0.35f, 0.3f), "Weaken", true, Modify(StatType.DamageTaken, multiply: 0.25f));
+            Add("Veiled", "Veiled", "Veiled", new Color(0.6f, 0.72f, 0.95f), "Defense", false, new Hide());
             return (statuses, visuals.ToArray());
         }
     }
