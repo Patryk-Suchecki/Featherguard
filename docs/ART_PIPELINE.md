@@ -71,7 +71,7 @@ Up to six characters are on screen on a phone at once.
 | Clip | Loops | Typical length | Notes |
 |---|---|---|---|
 | `Idle` | yes | 40–60 frames | first and last pose identical |
-| `AttackWindup` | yes | 8–16 frames | the held wind-up pose before the strike; the game loops it for a random time so the player cannot learn the block rhythm. Optional for now; required for enemies once blocking exists (#18, #19) |
+| `AttackWindup` | yes | 8–16 frames | the held wind-up pose before the strike. Optional and not played now: the block slows down the `Attack` clip just before its `OnHitFrame` instead |
 | `Attack` | no | 20–30 frames | starts from the `AttackWindup` pose when there is one; needs the `OnHitFrame` marker |
 | `Cast` | no | 25–35 frames | the special ability; needs the `OnHitFrame` marker |
 | `Hit` | no | 10–15 frames | returns to the idle pose |
@@ -124,7 +124,7 @@ The model name is the concept sheet's name: `Forge`, `SacredOak`, `Palisade`. On
 | Texture | `Assets/Art/Environment/<Place>/Textures/<Name>_Albedo.png`, one per `.blend` |
 
 Inside the `.blend`:
-- a building and its ruined variant are two objects, `<Name>` and `<Name>Ruined` (`Forge`, `ForgeRuined`), with the same origin and footprint, so the scene swaps one for the other in place;
+- a building and its ruined variant are two objects, `<Name>` and `<Name>Ruined` (`Forge`, `ForgeRuined`), with the same origin and footprint, so the scene swaps one for the other in place. In `Stronghold.layout.json` the lights and effects of a building carry its `group` (`Forge`, `Hut`, `Tavern`, `Shop`), so they go out while it is in ruins;
 - a kit names each piece after the kit: `PalisadeStraight`, `PalisadeBroken`, `PalisadeEnd`; `GraveCross`, `GraveMarker`, `Headstone`, `GraveMound`, `Bones`;
 - separate props drawn with a building (the Forge's anvil and trough) are their own objects in its `.blend`: `ForgeAnvil`, `ForgeTrough`.
 

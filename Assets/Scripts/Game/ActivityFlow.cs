@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Battle;
 using Featherguard.Core;
 using Featherguard.Meta;
@@ -13,53 +15,58 @@ namespace Featherguard.Game
         readonly BattleHud hud;
         readonly WorldProgress world;
         readonly ActivityDefinition activity;
+        readonly IReadOnlyList<UnitDefinition> party;
         readonly float afterVictory;
-        readonly MaterialStorage storage;
-        readonly MaterialConfig materials;
+        readonly RewardTable rewards;
+        readonly RewardDelivery delivery;
+        readonly TalentBook talents;
         readonly IRandomSource random;
-        readonly RecipeBook recipes;
 
-        public ActivityFlow(BattleHud hud, WorldProgress world, ActivityDefinition activity, float afterVictory, MaterialStorage storage, MaterialConfig materials, IRandomSource random, RecipeBook recipes)
+        public ActivityFlow(BattleHud hud, WorldProgress world, ActivityDefinition activity, IReadOnlyList<UnitDefinition> party, float afterVictory, RewardTable rewards, RewardDelivery delivery, TalentBook talents, IRandomSource random)
         {
             this.hud = hud;
             this.world = world;
             this.activity = activity;
+            this.party = party;
             this.afterVictory = afterVictory;
-            this.storage = storage;
-            this.materials = materials;
+            this.rewards = rewards;
+            this.delivery = delivery;
+            this.talents = talents;
             this.random = random;
-            this.recipes = recipes;
         }
 
         public IEnumerator Conclude(BattleResult result)
         {
+            var rating = world.Rate(activity);
             if (!result.Victory)
             {
-                ActivityResultScreen.ShowDefeat(hud, activity.displayName, world.Rate(activity).ToString(), Retry, Abandon);
+                ActivityResultScreen.ShowDefeat(hud, activity.displayName, rating.ToString(), Retry, Abandon);
                 yield break;
             }
-            var rating = world.Rate(activity);
-            var drops = MaterialRewards.Roll(activity, world.DaringMultiplier(rating), materials, random);
-            storage.Add(drops);
-            if (activity.reward == RewardKind.Schematic) recipes.Learn(activity.schematic);
-            string reward = Reward(rating);
             bool story = world.IsStoryMission(activity);
+            var reward = rewards.Roll(activity, story, world.DaringMultiplier(rating), random);
+            var gains = delivery.Give(reward, party);
+            delivery.Unlock(activity);
             world.Win(activity);
             yield return new WaitForSeconds(afterVictory);
-            string progress = !story ? null : world.IsStoryComplete ? "The story is complete" : $"Story missions {world.StoryWon} / {world.StoryCount}";
-            ActivityResultScreen.ShowVictory(hud, activity.displayName, reward, progress, drops, ReturnToMap);
+            ActivityResultScreen.ShowVictory(hud, new VictoryInfo
+            {
+                Activity = activity.displayName,
+                Text = activity.HasUnlock ? ActivityText.Unlocked(activity) : $"+{reward.Exp} EXP for each hero{(world.IsDaring(rating) ? "   ·   Daring +50%" : "")}",
+                Reward = reward,
+                Heroes = gains,
+                NewTalents = gains.Where(talents.OpensTier).Select(g => g.Hero).ToList(),
+                UnlockSprite = UnlockSprite(),
+                Progress = !story ? null : world.IsStoryComplete ? "The story is complete" : $"Story missions {world.StoryWon} / {world.StoryCount}",
+            }, ReturnToMap);
         }
 
-        string Reward(ThreatRating rating)
+        string UnlockSprite() => activity.unlock switch
         {
-            if (activity.reward == RewardKind.None) return "No reward";
-            if (activity.reward == RewardKind.Schematic && activity.schematic != null && activity.schematic.product != null)
-                return $"Schematic learned: {activity.schematic.product.displayName}";
-            string daring = world.IsDaring(rating) ? " (Daring +50%)" : "";
-            return activity.reward == RewardKind.Gold
-                ? $"+{ActivityBattle.Gold(activity, world.DaringMultiplier(rating))} gold{daring}"
-                : $"Reward: {ActivityText.RewardName(activity.reward)}{daring}";
-        }
+            UnlockKind.None => null,
+            UnlockKind.Schematic => activity.schematic.product.name,
+            _ => ActivityLook.UnlockSprite,
+        };
 
         public void Abandon()
         {

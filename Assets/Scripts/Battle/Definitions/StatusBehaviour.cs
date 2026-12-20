@@ -11,12 +11,14 @@ namespace Featherguard.Battle
         public virtual bool DealsDamageOverTime => false;
         public virtual bool SkipsTurn => false;
         public virtual bool ForcesTargeting => false;
+        public virtual bool AimsAtSource => false;
         public virtual bool AbsorbsDamage => false;
         public virtual bool ActsLast => false;
         public virtual bool ConsumedOnAttack => false;
         public virtual bool ConsumedByCriticalHit => false;
         public virtual bool Retaliates => false;
         public virtual bool Evades => false;
+        public virtual bool Hides => false;
         public virtual int ShatterDamage => 0;
         public virtual IEnumerable<StatusApplication> RetaliationStatuses => Array.Empty<StatusApplication>();
         public virtual bool Blocks(StatusDefinition status) => false;
@@ -48,6 +50,12 @@ namespace Featherguard.Battle
     public sealed class Evade : StatusBehaviour
     {
         public override bool Evades => true;
+    }
+
+    [Serializable]
+    public sealed class Hide : StatusBehaviour
+    {
+        public override bool Hides => true;
     }
 
     [Serializable]
@@ -84,6 +92,12 @@ namespace Featherguard.Battle
     public sealed class ForceTargeting : StatusBehaviour
     {
         public override bool ForcesTargeting => true;
+    }
+
+    [Serializable]
+    public sealed class AimAtSource : StatusBehaviour
+    {
+        public override bool AimsAtSource => true;
     }
 
     [Serializable]

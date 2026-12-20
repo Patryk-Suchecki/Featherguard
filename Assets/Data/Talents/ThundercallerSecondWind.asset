@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49a22a347cbcc86fe6fcb57147527303, type: 3}
+  m_Name: ThundercallerSecondWind
+  m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.TalentDefinition
+  displayName: Second Wind
+  description: Call of Thunder gives another hero one more action this turn instead of the attack. Reina cannot choose herself.
+  changes:
+  - rid: 9156028504400461836
+  traits: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 9156028504400461836
+      type: {class: ReplaceEffects, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data:
+        slot: 1
+        effects:
+        - rid: 9156028504400461837
+        othersOnly: 1
+    - rid: 9156028504400461837
+      type: {class: ExtraTurnEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
+      data: 

@@ -18,5 +18,5 @@ MonoBehaviour:
   encounter: {fileID: 11400000, guid: a44441d724ce6b14f9f2451d48e48546, type: 2}
   threat: 4
   availableAfter: 8
-  reward: 5
+  unlock: 1
   schematic: {fileID: 11400000, guid: 58a13dd4ad3b0134a99edf3dd694b3b2, type: 2}

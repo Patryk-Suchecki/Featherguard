@@ -10,6 +10,7 @@ namespace Featherguard.Battle.Presentation
         const string PlayerTurnText = "Your turn";
         const string EnemyTurnText = "Enemy turn";
         static readonly Color EnrageColor = new(1f, 0.3f, 0.1f);
+        static readonly Color ChargeColor = new(1f, 0.72f, 0.2f);
 
         readonly BattlePresentationConfig config;
         readonly IBannerView view;
@@ -32,6 +33,7 @@ namespace Featherguard.Battle.Presentation
             router.On<WaveSpawned>(_ => BattleEventRouter.Wait(config.afterSpawn));
             router.On<TurnStarted>(StartTurn);
             router.On<Enraged>(Enrage);
+            router.On<Charging>(Charge);
             router.OnInstant<RageChanged>(ShowRage);
             router.On<BattleEnded>(End);
         }
@@ -70,6 +72,23 @@ namespace Featherguard.Battle.Presentation
                 boss.Animator.Play("Victory", 0.1f);
             }
             yield return BattleEventRouter.Wait(config.enrageHold);
+        }
+
+        IEnumerator Charge(Charging e)
+        {
+            var unit = stage.ViewOf(e.Unit);
+            string name = e.Unit.Definition.displayName;
+            string victim = e.Target != null ? e.Target.Definition.displayName : "everyone";
+            view.Callout(e.StrikesIn > 1 ? $"{name} aims at {victim}: {e.StrikesIn}" : $"{name} is about to strike {victim}!");
+            float built = 1f / e.StrikesIn;
+            feedback.Play(SfxId.Rage, 0.5f + 0.5f * built, 0f);
+            feedback.Shake(0.2f, 0.15f + 0.35f * built);
+            if (unit != null)
+            {
+                feedback.Burst(unit.Center, ChargeColor, 12 + (int)(28f * built), 3f + 4f * built, 0.45f);
+                unit.Animator.Play("Cast", 0.1f);
+            }
+            yield return BattleEventRouter.Wait(config.chargeHold);
         }
 
         void ShowRage(RageChanged e)

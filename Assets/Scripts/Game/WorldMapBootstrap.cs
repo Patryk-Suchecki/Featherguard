@@ -40,7 +40,7 @@ namespace Featherguard.Game
                 land.SetOpen(world.IsOpen(land.Land));
             gestures = new PointerGestures(0f);
             hud = gameObject.AddComponent<WorldMapHud>();
-            hud.Init(sceneCamera, lands.Select(DescribeLand).ToList(), StartingLand(), world.StoryWon, world.StoryCount, Back);
+            hud.Init(sceneCamera, lands.Select(DescribeLand).ToList(), StartingLand(), world.StoryWon, world.StoryCount, SavedGame.Wallet(config).Gold, Back);
 
             overview = new Pose(sceneCamera.transform.position, sceneCamera.transform.rotation);
             flight = gameObject.AddComponent<CameraFlight>();
@@ -114,7 +114,7 @@ namespace Featherguard.Game
             Type = activity.type,
             Story = world.IsStoryMission(activity),
             Rating = world.Rate(activity),
-            Reward = activity.reward,
+            Unlock = activity.HasUnlock,
             Select = () => Prepare(activity),
         };
 

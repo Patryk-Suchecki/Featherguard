@@ -33,7 +33,7 @@ namespace Featherguard.Game
 
         IEnumerator Start()
         {
-            Time.timeScale = 1f;
+            GameClock.Speed = 1f;
             feedback = gameObject.AddComponent<FeedbackHub>();
             feedback.Init(config.sounds, battleCamera, cameraShake, config.particleMaterial, config.feedback);
             Ui.Sprites = config.ui;
@@ -58,13 +58,14 @@ namespace Featherguard.Game
 
         void OnDestroy()
         {
+            GameClock.Speed = 1f;
             DebugTools.Track(null);
             toon?.Dispose();
         }
 
         IEnumerator FightActivity(WorldProgress world, ActivityDefinition activity, EncounterDefinition testEncounter)
         {
-            var flow = new ActivityFlow(hud, world, activity, config.presentation.afterVictory, SavedGame.Storage(config), config.materials, UnityRandomSource.Shared, SavedGame.Recipes(config));
+            var flow = new ActivityFlow(hud, world, activity, Party(), config.presentation.afterVictory, SavedGame.Rewards(config), SavedGame.Delivery(config), SavedGame.Talents(config), UnityRandomSource.Shared);
             hud.Init(battleCamera, visuals, flow.Abandon, () => true);
             ShowBackdrop(activity.land);
             var setup = testEncounter != null ? ActivityBattle.CreateSetup(testEncounter, Party()) : ActivityBattle.CreateSetup(activity, Party());
@@ -82,7 +83,7 @@ namespace Featherguard.Game
             yield return battle.Run();
             yield return new WaitForSeconds(config.presentation.afterVictory);
             if (battle.Result.Victory)
-                ActivityResultScreen.ShowVictory(hud, encounter.displayName, "Test encounter", null, null, () => Load(GameScenes.WorldMap));
+                ActivityResultScreen.ShowVictory(hud, new VictoryInfo { Activity = encounter.displayName, Text = "Test encounter" }, () => Load(GameScenes.WorldMap));
             else
                 ActivityResultScreen.ShowDefeat(hud, encounter.displayName, "test", () => Load(GameScenes.Battle), () => Load(GameScenes.WorldMap));
         }
@@ -117,8 +118,10 @@ namespace Featherguard.Game
         void StartBattle(BattleSetup setup)
         {
             setup.AwaitBlocks = config.presentation.timingPrompts;
+            var levels = SavedGame.Levels(config);
+            var talents = SavedGame.Talents(config);
             var armoury = SavedGame.Armoury(config);
-            setup.Heroes = setup.Heroes.Select(armoury.Dress).ToList();
+            setup.Heroes = setup.Heroes.Select(levels.Train).Select(talents.Teach).Select(armoury.Dress).ToList();
             var model = new BattleModel(setup, config.rules, UnityRandomSource.Shared);
             var bag = SavedGame.Potions(config);
             model.PotionSpent += potion => bag.Remove(potion);
@@ -131,7 +134,6 @@ namespace Featherguard.Game
                 View = hud,
                 TimingCues = hud,
                 TimingInput = new PointerTimingInput(),
-                Random = UnityRandomSource.Shared,
                 Feedback = feedback,
                 Host = this,
                 UnitPicker = new PointerUnitPicker(battleCamera, config.presentation.tapTolerance),

@@ -47,6 +47,7 @@ namespace Featherguard.EditorTools
     {
         public string name;
         public string kind;
+        public string group;
         public float[] position;
         public float size = 1f;
         public float[] extent;

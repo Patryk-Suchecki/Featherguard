@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Featherguard.Game;
+using Featherguard.Meta;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace Featherguard.EditorTools
         const string LayoutPath = Models + "/Stronghold.layout.json";
         const string Materials = Models + "/Materials";
         const string StumpModel = "Stump";
+        const string RuinSuffix = "Ruined";
         const string GroundModel = "Ground";
         const string FireGroup = "Fire";
         const float SeatInFront = 0.6f;
@@ -40,6 +42,14 @@ namespace Featherguard.EditorTools
             ["Shop"] = (StrongholdPlaceKind.Shop, "Shop"),
             ["Camp"] = (StrongholdPlaceKind.Camp, "Campfire"),
             ["Embark"] = (StrongholdPlaceKind.Embark, "Signpost"),
+        };
+
+        static readonly Dictionary<string, (Building Building, string Group)> Buildings = new()
+        {
+            ["Forge"] = (Building.Forge, "Forge"),
+            ["WiseWomansHut"] = (Building.WiseWomansHut, "Hut"),
+            ["Tavern"] = (Building.Tavern, "Tavern"),
+            ["Shop"] = (Building.Shop, "Shop"),
         };
 
         static readonly EnvironmentModels Environment = new(Models,
@@ -102,6 +112,8 @@ namespace Featherguard.EditorTools
                 Light(lights, light);
             Flame(campfire, lights.Find(layout.lights.First(l => l.group == FireGroup).name));
             SceneEffects.Create(world, layout.effects, Materials);
+            foreach (var model in layout.models.Where(m => m.place != null && Buildings.ContainsKey(m.place)))
+                Ruin(world, model, layout);
             var seats = Seats(world, SeatPlacements(world, layout.seats, campfirePosition, config.campSeats), layout.models.First(m => m.name == StumpModel));
 
             var bootstrap = new GameObject("Game").AddComponent<StrongholdBootstrap>();
@@ -163,6 +175,27 @@ namespace Featherguard.EditorTools
                 PlaceLabel(root, camera);
             }
             return root;
+        }
+
+        static void Ruin(Transform world, ModelPlacement placement, StrongholdLayout layout)
+        {
+            var (building, group) = Buildings[placement.place];
+            var root = world.Find(Places[placement.place].Name);
+            var parts = root.GetComponentsInChildren<Renderer>().Select(r => r.gameObject)
+                .Concat(layout.lights.Where(l => l.group == group).Select(l => world.Find($"Lights/{l.name}").gameObject))
+                .Concat(layout.effects.Where(e => e.group == group).Select(e => world.Find($"Effects/{e.name}").gameObject))
+                .ToArray();
+            var ruin = Environment.Instance(root, placement.name + RuinSuffix, Quaternion.Euler(0f, placement.yaw, 0f), placement.scale);
+            ruin.SetActive(false);
+
+            var serialized = new SerializedObject(root.gameObject.AddComponent<StrongholdBuilding>());
+            serialized.FindProperty("building").enumValueIndex = (int)building;
+            serialized.FindProperty("ruin").objectReferenceValue = ruin;
+            var partsProperty = serialized.FindProperty("unlockedParts");
+            partsProperty.arraySize = parts.Length;
+            for (int i = 0; i < parts.Length; i++)
+                partsProperty.GetArrayElementAtIndex(i).objectReferenceValue = parts[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static Transform Group(Transform parent, string name, Vector3 position)

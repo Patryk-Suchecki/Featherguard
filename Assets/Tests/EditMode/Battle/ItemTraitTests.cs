@@ -129,9 +129,9 @@ namespace Featherguard.Tests
         }
 
         [Test]
-        public void AHitUnderTaunt_GivesAShield()
+        public void AHitFromATauntedEnemy_GivesAShield()
         {
-            var taunt = Status("Taunt", false, new ForceTargeting());
+            var taunt = Status("Taunted", true, new AimAtSource());
             var shield = Status("Shield", false, new AbsorbDamage());
             var model = Model(0.5f, Hero(Unit(Team.Heroes), null, new TauntShieldTrait { shield = shield, fraction = 0.05f }));
             var hero = model.Heroes[0];
@@ -139,7 +139,7 @@ namespace Featherguard.Tests
             model.State.DealDamage(model.Enemies[0], hero, 10, null);
             Assert.IsFalse(hero.Statuses.Has(shield));
 
-            model.State.ApplyStatus(Team.Heroes, hero, Apply(taunt));
+            model.State.TryApplyStatus(hero, model.Enemies[0], Apply(taunt));
             model.State.DealDamage(model.Enemies[0], hero, 10, null);
             Assert.AreEqual(5, hero.ActiveStatuses.Single(s => s.Definition == shield).Points);
         }

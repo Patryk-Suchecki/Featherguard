@@ -12,9 +12,22 @@ namespace Featherguard.Game
         public static MetaProgression Meta(GameConfig config) =>
             meta ??= new MetaProgression(config.meta, Store(config));
 
-        public static HeroRoster Roster(GameConfig config) => Meta(config).CreateRoster(config.heroes, config.campSeats);
+        public static HeroRoster Roster(GameConfig config) => Meta(config).CreateRoster(config.heroes, config.startingHeroes, config.campSeats);
 
-        public static WorldProgress World(GameConfig config) => Meta(config).CreateWorld(config.world, UnityRandomSource.Shared);
+        public static WorldProgress World(GameConfig config) => Meta(config).CreateWorld(config.world, UnityRandomSource.Shared, () => Levels(config).Average(Roster(config).Party));
+
+        public static StrongholdBuildings Buildings(GameConfig config) => Meta(config).CreateBuildings();
+
+        public static Wallet Wallet(GameConfig config) => Meta(config).CreateWallet();
+
+        public static HeroLevels Levels(GameConfig config) => Meta(config).CreateLevels(config.progression);
+
+        public static TalentBook Talents(GameConfig config) => Meta(config).CreateTalents(config.progression);
+
+        public static RewardTable Rewards(GameConfig config) => new(config.rewards, config.materials, Armoury(config).All);
+
+        public static RewardDelivery Delivery(GameConfig config) =>
+            new(Wallet(config), Storage(config), Armoury(config), Levels(config), Recipes(config), Roster(config), Buildings(config));
 
         public static MaterialStorage Storage(GameConfig config) => Meta(config).CreateStorage(config.materials);
 

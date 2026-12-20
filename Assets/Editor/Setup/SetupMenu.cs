@@ -30,7 +30,8 @@ namespace Featherguard.EditorTools
             var art = PresentationBuilder.Build(seeder);
             var (statuses, statusVisuals) = StatusCatalog.Build(seeder, art);
             var (abilities, visuals) = AbilityCatalog.Build(seeder, statuses);
-            var (units, unitVisuals) = UnitCatalog.Build(seeder, abilities, art);
+            var talents = TalentCatalog.Build(seeder, statuses);
+            var (units, unitVisuals) = UnitCatalog.Build(seeder, abilities, talents, art);
             var rules = seeder.Seed<BattleRules>($"{ContentPaths.Data}/BattleRules.asset", null);
             var presentation = seeder.Seed<BattlePresentationConfig>($"{ContentPaths.Data}/BattlePresentationConfig.asset", null, p =>
             {
@@ -41,19 +42,23 @@ namespace Featherguard.EditorTools
             EncounterCatalog.Build(seeder, units);
             var world = WorldCatalog.Build(seeder);
             var materials = MaterialCatalog.Build(seeder, world);
+            var progression = seeder.Seed<HeroProgressionConfig>($"{ContentPaths.Data}/HeroProgressionConfig.asset", null);
+            var rewards = seeder.Seed<RewardConfig>($"{ContentPaths.Data}/RewardConfig.asset", null);
             var potions = PotionCatalog.Build(seeder, statuses, materials, world);
             var equipment = EquipmentCatalog.Build(seeder, statuses, materials, world);
             var meta = seeder.Seed<MetaConfig>($"{ContentPaths.Data}/MetaConfig.asset", null);
 
             var config = seeder.Seed<GameConfig>($"{ContentPaths.Data}/GameConfig.asset", c =>
             {
-                c.heroes = new[] { units["Warrior"], units["ThornWarden"], units["Healer"], units["Thundercaller"], units["Berserker"], units["Assassin"], units["Shielder"] };
+                c.heroes = new[] { units["Warrior"], units["ThornWarden"], units["Thundercaller"], units["Healer"], units["Berserker"], units["Assassin"], units["Shielder"] };
             }, c =>
             {
                 c.rules = rules;
                 c.presentation = presentation;
                 c.meta = meta;
                 c.world = world;
+                c.progression = progression;
+                c.rewards = rewards;
                 c.materials = materials;
                 c.potions = potions;
                 c.equipment = equipment;
