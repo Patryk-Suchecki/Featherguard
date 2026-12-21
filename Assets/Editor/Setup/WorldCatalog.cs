@@ -75,6 +75,8 @@ namespace Featherguard.EditorTools
                 EditorUtility.SetDirty(land);
             }
 
+            AddBuildingFight(seeder, lands["RyeFields"], Building.WiseWomansHut, "Wise Woman's Garden", Encounter("WiseWomansGarden"), 1, 0);
+
             ActivityDefinition Activity(string id, string name, ActivityType type, LandDefinition land, EncounterDefinition encounter, int threat, int availableAfter) =>
                 seeder.Seed<ActivityDefinition>($"{ContentPaths.Activities}/{id}.asset", a =>
                 {
@@ -93,6 +95,26 @@ namespace Featherguard.EditorTools
                 world.lands = LandRows.Select(row => lands[row.Id]).ToArray();
                 world.storyMissions = story.ToArray();
             });
+        }
+
+        static void AddBuildingFight(Seeder seeder, LandDefinition land, Building building, string name, EncounterDefinition encounter, int threat, int availableAfter)
+        {
+            var fight = seeder.Seed<ActivityDefinition>($"{ContentPaths.Activities}/Building{building}.asset", a =>
+            {
+                a.displayName = name;
+                a.type = ActivityType.SingleFight;
+                a.threat = threat;
+                a.availableAfter = availableAfter;
+                a.unlock = UnlockKind.Building;
+                a.building = building;
+            }, a =>
+            {
+                a.land = land;
+                if (a.encounter == null) a.encounter = encounter;
+            });
+            if (land.sideActivities.Contains(fight)) return;
+            land.sideActivities = land.sideActivities.Append(fight).ToArray();
+            EditorUtility.SetDirty(land);
         }
 
         static EncounterDefinition Encounter(string id) => AssetDatabase.LoadAssetAtPath<EncounterDefinition>($"{ContentPaths.Encounters}/{id}.asset");

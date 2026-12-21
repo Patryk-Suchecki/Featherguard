@@ -60,7 +60,8 @@ namespace Featherguard.Game
                         new DebugAction("Reroll side activities", () => RerollSideActivities(config)),
                         new DebugAction("Open all lands", () => OpenAllLands(config), confirm: true),
                         new DebugAction("Unlock a building", UnlockBuildings(config)),
-                        new DebugAction("Unlock all buildings", () => Unlock(() => SavedGame.Buildings(config).UnlockAll()), confirm: true)),
+                        new DebugAction("Unlock all buildings", () => Unlock(() => SavedGame.Buildings(config).UnlockAll()), confirm: true),
+                        new DebugAction("Ruin all buildings", () => Unlock(() => SavedGame.Buildings(config).RuinAll()), confirm: true)),
                     new DebugSection("Save",
                         new DebugAction("Reset all progress", () => ResetProgress(config), confirm: true)),
                 });
