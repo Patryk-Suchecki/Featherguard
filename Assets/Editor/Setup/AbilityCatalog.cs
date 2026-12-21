@@ -188,6 +188,7 @@ namespace Featherguard.EditorTools
             Add("WolfAttack", "Bite", AbilityTarget.Enemy, Melee, "Attack", Ember, SfxId.Slash, SfxId.Hit, effects: Damage(42));
             Add("WolfSpecial", "Pack Howl", AbilityTarget.AllAllies, Instant, "Cast", Ember, SfxId.Rage, SfxId.Buff, effects: Status("Empower"));
             Add("KlobukAttack", "Grain Thresher", AbilityTarget.Enemy, Melee, "Attack", new Color(1f, 0.72f, 0.2f), SfxId.Rage, SfxId.Smash, heavy: true, charge: 3, effects: Damage(150));
+            Add("SkrzatAttack", "Dizzy Knock", AbilityTarget.Enemy, Melee, "Attack", new Color(0.85f, 0.75f, 0.45f), SfxId.Slash, SfxId.Hit, effects: new[] { Damage(12), Status("Stun") });
             AddHeroes();
             return (abilities, visuals.ToArray());
         }

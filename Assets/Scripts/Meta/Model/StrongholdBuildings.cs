@@ -35,5 +35,11 @@ namespace Featherguard.Meta
             foreach (var building in All)
                 Unlock(building);
         }
+
+        public void RuinAll()
+        {
+            data.buildings.Clear();
+            store.Save(data);
+        }
     }
 }

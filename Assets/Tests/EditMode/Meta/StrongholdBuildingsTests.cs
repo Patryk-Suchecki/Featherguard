@@ -41,5 +41,18 @@ namespace Featherguard.Tests
             foreach (var building in buildings.All)
                 Assert.IsTrue(buildings.IsUnlocked(building), building.ToString());
         }
+
+        [Test]
+        public void RuinAll_LocksEveryBuildingAndIsSaved()
+        {
+            var store = new MemorySaveStore();
+            Create(store).UnlockAll();
+
+            Create(store).RuinAll();
+
+            var loaded = Create(store);
+            foreach (var building in loaded.All)
+                Assert.IsFalse(loaded.IsUnlocked(building), building.ToString());
+        }
     }
 }

@@ -74,6 +74,7 @@ namespace Featherguard.EditorTools
                 u.ai.sharedSpecial = true;
             });
             Add("Klobuk", "Kłobuk", Team.Enemies, 800, 2.4f, 1f, "KlobukAttack", null, null, u => u.slotSize = 2);
+            Add("Skrzat", "Skrzat", Team.Enemies, 100, 1.05f, 0.7f, "SkrzatAttack", null, null, model: "Grunt");
             return (units, visuals.ToArray());
         }
     }
