@@ -22,6 +22,7 @@ namespace Featherguard.EditorTools
             var t = u["Guard"];
             var w = u["Wolf"];
             var k = u["Klobuk"];
+            var z = u["Skrzat"];
 
             void Add(string id, string name, float health, float damage, bool boss, params UnitDefinition[][] waves) =>
                 seeder.Seed<EncounterDefinition>($"{ContentPaths.Encounters}/{id}.asset", e =>
@@ -44,6 +45,7 @@ namespace Featherguard.EditorTools
             Add("Battle09", "Chieftain", 1.3f, 1.15f, true, new[] { g, t, g }, new[] { p, c, s });
             Add("Story01", "Wolves in the Rye", 1f, 1f, false, new[] { w, w, w, w, w });
             Add("Story02", "The Stolen Grain", 1f, 1f, false, new[] { w, w, w }, new[] { k });
+            Add("WiseWomansGarden", "Wise Woman's Garden", 1f, 1f, false, new[] { w, w, z });
         }
 
         static void TestEncounters(Seeder seeder, IReadOnlyDictionary<string, UnitDefinition> u)

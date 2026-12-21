@@ -27,6 +27,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 85b531df43ae43942bb2c8a84416dc68, type: 2}
   - {fileID: 11400000, guid: 99bf127b935f8c34480bed7612cb7e4f, type: 2}
   - {fileID: 11400000, guid: 71a7adc36654bfb4792d8ba883b2c290, type: 2}
+  - {fileID: 11400000, guid: 04ea07dd47db25248b09566df4083dd8, type: 2}
   - {fileID: 11400000, guid: 8f53a944a6d0286479337ee585c29479, type: 2}
   - {fileID: 11400000, guid: 76b7c25a2299e5845baf122008164528, type: 2}
   - {fileID: 11400000, guid: 6dd94e5f40a41314db18943a118685c9, type: 2}
@@ -65,6 +66,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1d8a09e73e51dec428c91657a67463ec, type: 2}
   - {fileID: 11400000, guid: 6228fb3bad9470c4caddc516902de376, type: 2}
   - {fileID: 11400000, guid: b63b66849894f034eaf2cecd42e35ef9, type: 2}
+  - {fileID: 11400000, guid: bd4b49d2da842dd4db0e3ca0dd4ea612, type: 2}
   statuses:
   - {fileID: 11400000, guid: 9ddf30180fd616e48ba015120f4722fe, type: 2}
   - {fileID: 11400000, guid: 94a12508b60dabd4aa55ceee0ef730a6, type: 2}
