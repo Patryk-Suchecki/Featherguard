@@ -24,9 +24,10 @@ namespace Featherguard.Meta
             data.world ??= new WorldSave();
             data.world.storyWon = Math.Clamp(data.world.storyWon, 0, world.storyMissions.Length);
             string chosen = data.world.chosen;
+            bool offMap = data.world.chosenOffMap;
             if (!RestoreSideActivities() || sideActivities.Values.All(sides => sides.Count == 0))
                 Reroll();
-            Chosen = OnMap(chosen);
+            Chosen = OnMap(chosen) ?? (offMap ? Anywhere(chosen) : null);
         }
 
         public IReadOnlyList<LandDefinition> Lands => world.lands;
@@ -89,6 +90,12 @@ namespace Featherguard.Meta
             return true;
         }
 
+        public void ChooseAnywhere(ActivityDefinition activity)
+        {
+            Chosen = activity;
+            Save();
+        }
+
         public void ClearChoice()
         {
             Chosen = null;
@@ -130,6 +137,9 @@ namespace Featherguard.Meta
         ActivityDefinition OnMap(string id) =>
             string.IsNullOrEmpty(id) ? null : world.lands.Where(IsOpen).SelectMany(ActivitiesIn).FirstOrDefault(a => a.name == id);
 
+        ActivityDefinition Anywhere(string id) =>
+            world.storyMissions.Concat(world.lands.SelectMany(land => land.sideActivities)).FirstOrDefault(a => a != null && a.name == id);
+
         IEnumerable<ActivityDefinition> Drawable(LandDefinition land) =>
             land.sideActivities.Where(a => a != null && a.availableAfter <= StoryWon && (a.type != ActivityType.BossFight || IsBossBeaten(land)) && !IsUnlocked(a));
 
@@ -162,6 +172,7 @@ namespace Featherguard.Meta
                 .Select(pair => new LandOffer { land = pair.Key.name, activities = pair.Value.Select(a => a.name).ToList() })
                 .ToList();
             data.world.chosen = Chosen != null ? Chosen.name : "";
+            data.world.chosenOffMap = Chosen != null && !ActivitiesIn(Chosen.land).Contains(Chosen);
             store.Save(data);
         }
     }

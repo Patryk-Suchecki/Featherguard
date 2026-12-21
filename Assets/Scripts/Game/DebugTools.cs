@@ -26,7 +26,8 @@ namespace Featherguard.Game
                 {
                     new DebugSection("Battle",
                         new DebugAction("Win battle", () => battle.End(true), available: InBattle),
-                        new DebugAction("Skip wave", () => battle.SkipWave(), available: () => InBattle() && battle.CanSkipWave)),
+                        new DebugAction("Skip wave", () => battle.SkipWave(), available: () => InBattle() && battle.CanSkipWave),
+                        new DebugAction("Start a fight", StartFights(config))),
                     new DebugSection("Heroes",
                         new DebugAction("Unlock a hero", UnlockHeroes(config)),
                         new DebugAction("Unlock all heroes", () => Unlock(() => SavedGame.Roster(config).JoinAll()), confirm: true),
@@ -136,6 +137,25 @@ namespace Featherguard.Game
             change();
             string scene = SceneManager.GetActiveScene().name;
             if (scene != GameScenes.Battle) Load(scene);
+        }
+
+        static DebugAction[] StartFights(GameConfig config) =>
+            config.world.lands
+                .Select(land => new DebugAction(land.displayName, config.world.storyMissions
+                    .Select((mission, i) => (activity: mission, label: MainQuestLabel(mission, i)))
+                    .Where(row => row.activity.land == land)
+                    .Concat(land.sideActivities.Where(a => a != null).Select(a => (activity: a, label: a.displayName)))
+                    .Select(row => new DebugAction(row.label, () => StartFight(config, row.activity)))
+                    .ToArray()))
+                .ToArray();
+
+        static string MainQuestLabel(ActivityDefinition mission, int index) =>
+            mission.displayName == $"Story {index + 1}" ? $"Main quest {index + 1}" : $"Main quest {index + 1}: {mission.displayName}";
+
+        static void StartFight(GameConfig config, ActivityDefinition activity)
+        {
+            SavedGame.World(config).ChooseAnywhere(activity);
+            Load(GameScenes.Preparation);
         }
 
         static DebugAction[] UnlockBuildings(GameConfig config) =>
