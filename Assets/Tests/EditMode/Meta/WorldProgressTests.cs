@@ -347,5 +347,40 @@ namespace Featherguard.Tests
 
             Assert.IsNull(reloaded.Chosen);
         }
+
+        [Test]
+        public void AFightChosenAnywhere_IsKeptAfterReloadEvenOffTheMap()
+        {
+            var progress = Create(0f);
+            var mountainFight = mountain.sideActivities[0];
+
+            progress.ChooseAnywhere(mountainFight);
+
+            var reloaded = new MetaProgression(meta.Config, store).CreateWorld(world, new FakeRandom(0f));
+            Assert.AreSame(mountainFight, reloaded.Chosen);
+        }
+
+        [Test]
+        public void WinningALaterStoryMissionChosenAnywhere_DoesNotAdvanceTheStory()
+        {
+            var progress = Create(0f);
+
+            progress.ChooseAnywhere(story[3]);
+            progress.Win(story[3]);
+
+            Assert.AreEqual(0, progress.StoryWon);
+            Assert.IsNull(progress.Chosen);
+        }
+
+        [Test]
+        public void ChoosingOnTheMapAfterAFightChosenAnywhere_DropsTheOffMapFlag()
+        {
+            var progress = Create(0f);
+            progress.ChooseAnywhere(mountain.sideActivities[0]);
+
+            Assert.IsTrue(progress.Choose(story[0]));
+
+            Assert.IsFalse(meta.Data.world.chosenOffMap);
+        }
     }
 }

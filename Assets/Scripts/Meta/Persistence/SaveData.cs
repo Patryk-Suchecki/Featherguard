@@ -26,6 +26,7 @@ namespace Featherguard.Meta
     {
         public int storyWon;
         public string chosen = "";
+        public bool chosenOffMap;
         public List<LandOffer> offers = new();
     }
 
