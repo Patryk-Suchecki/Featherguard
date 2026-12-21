@@ -13,6 +13,7 @@ namespace Featherguard.UI
         PotionDefinition potion;
         float holdTime;
         bool pressing;
+        bool inspecting;
         bool moved;
         float pressedTime;
         Vector2 pressedAt;
@@ -26,6 +27,12 @@ namespace Featherguard.UI
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            if (eventData.button == PointerEventData.InputButton.Right)
+            {
+                inspecting = true;
+                commands.InspectPotion(potion);
+                return;
+            }
             pressing = true;
             moved = false;
             pressedTime = Time.unscaledTime;
@@ -35,6 +42,7 @@ namespace Featherguard.UI
 
         public void OnDrag(PointerEventData eventData)
         {
+            if (inspecting) return;
             moved |= Vector2.Distance(eventData.position, pressedAt) > Screen.height * StillDistance;
             if (moved) commands.EndInspectPotion();
             commands.MovePotion(eventData.position);
@@ -42,6 +50,13 @@ namespace Featherguard.UI
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            if (eventData.button == PointerEventData.InputButton.Right)
+            {
+                inspecting = false;
+                commands.EndInspectPotion();
+                return;
+            }
+            if (inspecting) return;
             pressing = false;
             commands.EndInspectPotion();
             commands.DropPotion(eventData.position);

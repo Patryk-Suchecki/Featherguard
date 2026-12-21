@@ -24,7 +24,7 @@ namespace Featherguard.Meta
             data.world ??= new WorldSave();
             data.world.storyWon = Math.Clamp(data.world.storyWon, 0, world.storyMissions.Length);
             string chosen = data.world.chosen;
-            if (!RestoreSideActivities())
+            if (!RestoreSideActivities() || sideActivities.Values.All(sides => sides.Count == 0))
                 Reroll();
             Chosen = OnMap(chosen);
         }
@@ -114,7 +114,17 @@ namespace Featherguard.Meta
                 }
                 sideActivities[land] = picked;
             }
+            if (sideActivities.Values.All(sides => sides.Count == 0))
+                DrawOneSideActivity();
             Save();
+        }
+
+        void DrawOneSideActivity()
+        {
+            var pool = world.lands.Where(IsOpen).SelectMany(land => Drawable(land).Select(activity => (land, activity))).ToList();
+            if (pool.Count == 0) return;
+            var (land, activity) = pool[random.Range(0, pool.Count)];
+            sideActivities[land].Add(activity);
         }
 
         ActivityDefinition OnMap(string id) =>
