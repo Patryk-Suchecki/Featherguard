@@ -22,6 +22,13 @@ namespace Featherguard.Game
             if (pointer == null) return ScreenGesture.None;
             var position = pointer.position.ReadValue();
 
+            var right = Mouse.current?.rightButton;
+            if (holds && right != null && right.wasPressedThisFrame && !OverUi(position))
+            {
+                pressing = false;
+                return new ScreenGesture(GestureKind.Hold, position);
+            }
+
             if (pointer.press.wasPressedThisFrame)
             {
                 pressing = !OverUi(position);
@@ -39,6 +46,16 @@ namespace Featherguard.Game
             if (!pointer.press.wasReleasedThisFrame) return ScreenGesture.None;
             pressing = false;
             return held ? ScreenGesture.None : new ScreenGesture(GestureKind.Tap, position);
+        }
+
+        public bool Hover(out Vector2 position)
+        {
+            position = default;
+            var pointer = Pointer.current;
+            if (pointer == null) return false;
+            position = pointer.position.ReadValue();
+            if (pointer is not Mouse && !pointer.press.isPressed) return false;
+            return !OverUi(position);
         }
 
         bool OverUi(Vector2 position)

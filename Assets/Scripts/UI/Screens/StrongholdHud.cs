@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using Featherguard.Feedback;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,10 +15,6 @@ namespace Featherguard.UI
         static readonly Color ToastColor = new(0.95f, 0.78f, 0.45f);
         static readonly Color SettingsColor = new(0.1f, 0.1f, 0.13f, 0.9f);
 
-        readonly List<(Transform Anchor, RectTransform Label)> labels = new();
-        Camera sceneCamera;
-        Canvas canvas;
-        RectTransform labelLayer;
         RectTransform settingsButton;
         Text toast;
         Coroutine toastRoutine;
@@ -28,20 +23,9 @@ namespace Featherguard.UI
 
         public bool PanelOpen => panel != null;
 
-        public void Init(Camera camera, IEnumerable<(Transform Anchor, string Name)> places, Action onSettings)
+        public void Init(Action onSettings)
         {
-            sceneCamera = camera;
             root = ScreenCanvas.Create("StrongholdHUD");
-            canvas = root.GetComponent<Canvas>();
-
-            labelLayer = Ui.Stretch("Labels", root);
-            foreach (var (anchor, name) in places)
-            {
-                var label = Ui.Rect(name, labelLayer, Vector2.zero, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(520f, 50f));
-                Ui.Label(label, name, 34, TextAnchor.LowerCenter, PlaceNameColor);
-                labels.Add((anchor, label));
-            }
-
             var safe = SafeArea.Create(root);
             var settings = settingsButton = Ui.Rect("Settings", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(240f, 84f));
             Ui.Button(settings, SettingsColor, () => onSettings());
@@ -78,21 +62,7 @@ namespace Featherguard.UI
 
         public void SetOverviewVisible(bool visible)
         {
-            labelLayer.gameObject.SetActive(visible);
             settingsButton.gameObject.SetActive(visible);
-        }
-
-        void LateUpdate()
-        {
-            if (sceneCamera == null) return;
-            float scale = canvas.scaleFactor;
-            foreach (var (anchor, label) in labels)
-            {
-                var screen = sceneCamera.WorldToScreenPoint(anchor.position);
-                bool visible = screen.z > 0f;
-                label.gameObject.SetActive(visible);
-                if (visible) label.anchoredPosition = new Vector2(screen.x, screen.y) / scale;
-            }
         }
 
         IEnumerator ShowToast(string text)

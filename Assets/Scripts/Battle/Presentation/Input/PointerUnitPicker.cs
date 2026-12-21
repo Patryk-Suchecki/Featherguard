@@ -15,6 +15,7 @@ namespace Featherguard.Battle.Presentation
         readonly List<RaycastResult> uiHits = new();
         bool tracking;
         bool moved;
+        bool inspecting;
         Vector2 pressedAt;
         float pressedTime;
 
@@ -30,24 +31,28 @@ namespace Featherguard.Battle.Presentation
             if (pointer == null) return default;
             var position = pointer.position.ReadValue();
 
-            if (pointer.press.wasPressedThisFrame)
+            var right = Mouse.current?.rightButton;
+            bool rightPressed = right != null && right.wasPressedThisFrame && !(tracking && !inspecting);
+            if (rightPressed || pointer.press.wasPressedThisFrame && !(tracking && inspecting))
             {
                 if (OverUi(position)) return default;
                 tracking = true;
+                inspecting = rightPressed;
                 moved = false;
                 pressedAt = position;
                 pressedTime = Time.unscaledTime;
-                return new UnitPointer(true, true, false, false, Pick(position, candidates), position);
+                return new UnitPointer(true, true, false, false, Pick(position, candidates), position, 0f, inspecting);
             }
             if (!tracking) return default;
 
             moved |= Vector2.Distance(position, pressedAt) > Screen.height * DragThreshold;
-            if (pointer.press.wasReleasedThisFrame || !pointer.press.isPressed)
+            var button = inspecting ? right : pointer.press;
+            if (button == null || button.wasReleasedThisFrame || !button.isPressed)
             {
                 tracking = false;
-                return new UnitPointer(false, false, true, moved, Pick(position, candidates), position, Time.unscaledTime - pressedTime);
+                return new UnitPointer(false, false, true, moved, Pick(position, candidates), position, Time.unscaledTime - pressedTime, inspecting);
             }
-            return new UnitPointer(false, true, false, moved, Pick(position, candidates), position, Time.unscaledTime - pressedTime);
+            return new UnitPointer(false, true, false, moved, Pick(position, candidates), position, Time.unscaledTime - pressedTime, inspecting);
         }
 
         bool OverUi(Vector2 position)

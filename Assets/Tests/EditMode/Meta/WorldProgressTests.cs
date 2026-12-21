@@ -131,11 +131,37 @@ namespace Featherguard.Tests
         }
 
         [Test]
-        public void ALandShowsAtLeastOneActivity()
+        public void TheMap_AlwaysHasASideActivity_EvenWhenTheStoryMissionTakesTheOnlyPlace()
         {
             var progress = Create(0f);
 
-            Assert.AreEqual(1, progress.ActivitiesIn(fields).Count);
+            var activities = progress.ActivitiesIn(fields);
+
+            Assert.AreEqual(2, activities.Count);
+            Assert.AreSame(story[0], activities[0]);
+            Assert.IsFalse(progress.IsStoryMission(activities[1]));
+        }
+
+        [Test]
+        public void TheMap_HasNoSideActivity_OnlyWhenNoneCanBeDrawn()
+        {
+            fields.sideActivities = new ActivityDefinition[0];
+
+            var progress = Create(0.99f);
+
+            CollectionAssert.AreEqual(new[] { story[0] }, progress.ActivitiesIn(fields).ToList());
+        }
+
+        [Test]
+        public void ASavedMapWithoutSideActivities_IsDrawnAgain()
+        {
+            Create(0f);
+            meta.Data.world.offers.ForEach(offer => offer.activities.Clear());
+            store.Save(meta.Data);
+
+            var reloaded = new MetaProgression(meta.Config, store).CreateWorld(world, new FakeRandom(0f));
+
+            Assert.AreEqual(2, reloaded.ActivitiesIn(fields).Count);
         }
 
         [Test]
@@ -289,7 +315,7 @@ namespace Featherguard.Tests
             var reloaded = new MetaProgression(meta.Config, store).CreateWorld(world, new FakeRandom(0f));
 
             Assert.IsTrue(reloaded.ActivitiesIn(fields).All(a => a != null));
-            Assert.AreEqual(1, reloaded.ActivitiesIn(fields).Count);
+            Assert.AreEqual(2, reloaded.ActivitiesIn(fields).Count);
         }
 
         [Test]
