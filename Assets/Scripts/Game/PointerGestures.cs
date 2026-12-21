@@ -22,6 +22,13 @@ namespace Featherguard.Game
             if (pointer == null) return ScreenGesture.None;
             var position = pointer.position.ReadValue();
 
+            var right = Mouse.current?.rightButton;
+            if (holds && right != null && right.wasPressedThisFrame && !OverUi(position))
+            {
+                pressing = false;
+                return new ScreenGesture(GestureKind.Hold, position);
+            }
+
             if (pointer.press.wasPressedThisFrame)
             {
                 pressing = !OverUi(position);
