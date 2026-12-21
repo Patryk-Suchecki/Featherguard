@@ -189,6 +189,11 @@ namespace Featherguard.Battle.Presentation
             if (pointer.Pressed)
             {
                 pressed = pointer.Unit?.Unit;
+                if (pointer.Inspects)
+                {
+                    if (pressed != null) Inspect(pressed);
+                    return;
+                }
                 var hero = pressed;
                 if (hero == null || !model.CanCommand(hero) || SpecialArmed && hero.Special == null) return;
                 Selected = hero;

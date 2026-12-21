@@ -12,8 +12,9 @@ namespace Featherguard.Battle.Presentation
         public readonly UnitView Unit;
         public readonly Vector2 Screen;
         public readonly float HeldFor;
+        public readonly bool Inspects;
 
-        public UnitPointer(bool pressed, bool held, bool released, bool moved, UnitView unit, Vector2 screen, float heldFor = 0f)
+        public UnitPointer(bool pressed, bool held, bool released, bool moved, UnitView unit, Vector2 screen, float heldFor = 0f, bool inspects = false)
         {
             Pressed = pressed;
             Held = held;
@@ -22,6 +23,7 @@ namespace Featherguard.Battle.Presentation
             Unit = unit;
             Screen = screen;
             HeldFor = heldFor;
+            Inspects = inspects;
         }
     }
 
