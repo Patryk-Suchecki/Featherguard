@@ -26,5 +26,6 @@ namespace Featherguard.Game
     public interface IScreenGestures
     {
         ScreenGesture Read(bool holds);
+        bool Hover(out Vector2 position);
     }
 }
