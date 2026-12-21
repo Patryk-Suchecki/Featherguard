@@ -48,6 +48,16 @@ namespace Featherguard.Game
             return held ? ScreenGesture.None : new ScreenGesture(GestureKind.Tap, position);
         }
 
+        public bool Hover(out Vector2 position)
+        {
+            position = default;
+            var pointer = Pointer.current;
+            if (pointer == null) return false;
+            position = pointer.position.ReadValue();
+            if (pointer is not Mouse && !pointer.press.isPressed) return false;
+            return !OverUi(position);
+        }
+
         bool OverUi(Vector2 position)
         {
             if (EventSystem.current == null) return false;

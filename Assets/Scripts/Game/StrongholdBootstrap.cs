@@ -34,6 +34,7 @@ namespace Featherguard.Game
         bool inCamp;
         bool fromPreparation;
         bool leaving;
+        StrongholdPlace highlighted;
 
         void Start()
         {
@@ -57,7 +58,7 @@ namespace Featherguard.Game
             var places = FindObjectsByType<StrongholdPlace>();
             campPlace = places.FirstOrDefault(p => p.Kind == StrongholdPlaceKind.Camp);
             hud = gameObject.AddComponent<StrongholdHud>();
-            hud.Init(sceneCamera, places.Select(p => (p.LabelAnchor, p.DisplayName)), () => hud.ComingSoon("Settings"));
+            hud.Init(() => hud.ComingSoon("Settings"));
             campHud = gameObject.AddComponent<CampHud>();
             campHud.Init(sceneCamera, seats.Select(s => s.LabelAnchor).ToList(), LeaveCamp, () => campHud.ShowStorage(SavedGame.Storage(config), SavedGame.Armoury(config), SavedGame.Wallet(config).Gold), () => campHud.ShowPotions(SavedGame.Potions(config).Owned));
             ShowSeats();
@@ -93,7 +94,9 @@ namespace Featherguard.Game
 
         void Update()
         {
-            if (leaving || flight.Flying || hud.PanelOpen) return;
+            bool idle = !leaving && !flight.Flying && !hud.PanelOpen;
+            Highlight(idle && !inCamp && gestures.Hover(out var hover) ? PlaceAt(hover) : null);
+            if (!idle) return;
             var gesture = gestures.Read(holds: inCamp);
             switch (gesture.Kind)
             {
@@ -114,6 +117,20 @@ namespace Featherguard.Game
             var seat = SeatAt(position);
             var hero = seat != null ? roster.AtSeat(seat.Index) : null;
             if (hero != null) campHud.ShowDetails(hero, roster.InParty(hero), SavedGame.Armoury(config), SavedGame.Levels(config), SavedGame.Talents(config), ShowSeats);
+        }
+
+        void Highlight(StrongholdPlace place)
+        {
+            if (place == highlighted) return;
+            if (highlighted != null) highlighted.SetHighlight(false);
+            highlighted = place;
+            if (place != null) place.SetHighlight(true);
+        }
+
+        StrongholdPlace PlaceAt(Vector2 position)
+        {
+            if (!Physics.Raycast(sceneCamera.ScreenPointToRay(position), out var hit, 200f)) return null;
+            return hit.collider.GetComponentInParent<CampSeat>() != null ? campPlace : hit.collider.GetComponentInParent<StrongholdPlace>();
         }
 
         void TapInStronghold(Vector2 position)
