@@ -64,9 +64,9 @@
     {"land": "Marshes", "terrain": "TerrainMarshes", "label": [56.918, 1.000, -14.120], "arena": [40.911, 1.000, -18.725]},
     {"land": "BaldMountain", "terrain": "TerrainBaldMountain", "label": [-67.478, 6.000, 37.519], "arena": [-47.268, 6.000, 26.823]},
     {"land": "OldForest", "terrain": "TerrainOldForest", "label": [63.889, 3.000, 28.834], "arena": [64.070, 3.000, 20.877]},
-    {"land": "Nav", "terrain": "TerrainNav", "label": [-10.278, 7.500, 33.672], "arena": [11.134, 7.500, 49.095]}
+    {"land": "Nav", "terrain": "TerrainNav", "label": [4.139, 7.500, 37.017], "arena": [11.134, 7.500, 49.095]}
   ],
-  "stronghold": {"terrain": "TerrainStronghold", "label": [-4.755, 6.000, -5.163]},
+  "stronghold": {"terrain": "TerrainStronghold", "label": [-4.560, 6.000, -23.696]},
   "lights": [
     {"name": "LightCampfire", "group": "Stronghold", "position": [-4.5, 6.901, -13.72], "color": [1.0, 0.48, 0.16], "energy": 1000.0, "radius": 0.6},
     {"name": "LightRyeLantern", "group": "RyeFields", "position": [-19.587, 7.32, -20.599], "color": [1.0, 0.67, 0.29], "energy": 220.0, "radius": 0.3}

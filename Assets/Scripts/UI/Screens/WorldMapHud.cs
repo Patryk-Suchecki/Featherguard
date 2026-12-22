@@ -28,9 +28,8 @@ namespace Featherguard.UI
     {
         const float PopTime = 0.2f;
         const float PopFrom = 0.9f;
-        const int CampSize = 62;
 
-        static readonly Vector2 CampArea = new(300f, 120f);
+        static readonly Vector2 CampArea = new(440f, 110f);
 
         readonly List<LandCallout> callouts = new();
         Camera sceneCamera;
@@ -51,7 +50,7 @@ namespace Featherguard.UI
 
             camp = Ui.Rect(campName, layer, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, CampArea);
             Ui.Button(camp, Color.clear, () => onCamp());
-            Ui.Title(Ui.Stretch("Name", camp), campName, CampSize);
+            NameRibbon.Create(camp, Vector2.zero, campName, 0f);
             LateUpdate();
         }
 

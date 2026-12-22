@@ -97,7 +97,7 @@ The world map is where the player decides what to do next. The story pulls them 
 
 ## 6. Feedback
 
-- **World map:** every land is shown; mist covers the locked ones. Every open land shows its name, a line under the name that fills up with the story missions won in it and its activities as icons by type ("Not here..." when it has none), and the Main quest icon stands out in the land that holds it. Types are told apart by shape; the buttons share one look, and a shiny badge marks a fight with an unlock.
+- **World map:** every land is shown; mist covers the locked ones. Every open land shows its name on a parchment ribbon that gets more torn and bloodied with every story mission won in it, and its activities as icons by type ("Not here..." when it has none), and the Main quest icon stands out in the land that holds it. Types are told apart by shape; the buttons share one look, and a shiny badge marks a fight with an unlock.
 - **Tapping an activity** opens its preparation screen: name, type, threat rating, the land, the EXP and the number of reward slots or the kind of unlock (with the Daring multiplier when it applies), the number of waves for a waves fight, and a way to change the party (the Camp) and potions.
 - **Victory screen:** the EXP, the filled reward slots one after another and the Daring multiplier when earned, or the unlock; level-ups after a fight that gives EXP. **Defeat screen:** the rating it had, "no rewards", tips to get stronger, Retry and back to the map.
 - **Returning to the map after a win:** the side activities change with a short shuffle, so the player sees the reroll.

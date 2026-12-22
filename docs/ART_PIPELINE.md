@@ -185,7 +185,7 @@ The world map (`Assets/Art/Environment/WorldMap`) is one Blender scene of the wh
 | Empty | Layout entry | What it marks |
 |---|---|---|
 | `MapCamera` | `camera` | The one fixed camera |
-| `<Land>Label`, `<Land>Arena` | `lands` | The centre of the line under the land's name, and the arena the camera flies to |
+| `<Land>Label`, `<Land>Arena` | `lands` | The point under the ribbon with the land's name, above its activities, and the arena the camera flies to |
 | `StrongholdLabel` | `stronghold` | The word Camp over the Stronghold |
 | `<Land>Mist` | `effects`, kind `LockedMist` | The box the mist over a locked land fills |
 | `LightCampfire`, `LightRyeLantern` | `lights` | The two warm lights |
@@ -202,6 +202,10 @@ The material icons, the potion icons and the rarity frames are vector art drawn 
 - **Redrawing:** the PNGs are lockable LFS files and read-only until locked; lock them (`git lfs lock`) before running a script again, or Illustrator cannot overwrite them.
 - **Import:** the PNGs are sprites (`TextureImporterType.Sprite`, single, no mipmaps, alpha is transparency), like the generated icons.
 - **Change a look:** change the script and run it again rather than editing a PNG, so the next run keeps the change. A new material is a new drawing function and a row entry.
+
+## Name ribbons
+
+The ribbons under the names on the world map (`Assets/Art/UI/Ribbons`) are drawn by `Art/Ribbons/name_ribbons.html`: six stages, from clean (0) to torn and bloodied (5), in a short (`Ribbon<stage>.png`, 980 × 360) and a long version (`RibbonLong<stage>.png`, 1200 × 360). Every rip and stain grows from the stage before. The middle stays light, because the name is always written in dark ink.
 
 ## Character workflow
 
