@@ -50,15 +50,25 @@ namespace Featherguard.EditorTools
 
         static void TestEncounters(Seeder seeder, IReadOnlyDictionary<string, UnitDefinition> u)
         {
-            void Add(string id, string name, params UnitDefinition[] enemies) =>
+            void Add(string id, string name, params UnitDefinition[] enemies) => AddWaves(id, name, enemies);
+
+            void AddWaves(string id, string name, params UnitDefinition[][] waves) =>
                 seeder.Seed<EncounterDefinition>($"{ContentPaths.Encounters}/{id}.asset", e =>
                 {
                     e.displayName = name;
-                    e.waves = new[] { new EncounterDefinition.Wave { enemies = enemies } };
+                    e.waves = waves.Select(wave => new EncounterDefinition.Wave { enemies = wave }).ToArray();
                 });
 
             Add("BiesTest", "Bies (test)", u["Bies"]);
             Add("BiesPack", "Bies and Wolves (test)", u["Wolf"], u["Bies"], u["Wolf"]);
+            Add("TestBoundary", "Boundary Strip", u["Bandit"], u["Bandit"], u["Polevik"]);
+            Add("TestStubble", "Howl in the Stubble", u["Werewolf"], u["Werewolf"], u["Dusiolek"]);
+            Add("TestNoon", "Noon in the Rye", u["RyeCrone"], u["RyeCrone"], u["Skrzat"], u["Polevik"]);
+            Add("TestGrave", "The Open Grave", u["Wapierz"], u["Wapierz"], u["Wapierz"], u["Dusiolek"]);
+            AddWaves("TestHighwaymen", "Highwaymen", new[] { u["Bandit"], u["Bandit"], u["Bandit"] }, new[] { u["Werewolf"], u["Werewolf"], u["Bandit"] });
+            Add("TestSack", "The Bogeyman's Sack", u["Bebok"], u["Skrzat"], u["Wapierz"], u["Polevik"]);
+            Add("TestFullMoon", "Full Moon", u["Werewolf"], u["Wolf"], u["Wolf"], u["RyeCrone"], u["Polevik"]);
+            AddWaves("TestHarvest", "Black Harvest", new[] { u["Bandit"], u["Bandit"], u["Dusiolek"] }, new[] { u["Bebok"], u["RyeCrone"], u["Polevik"] }, new[] { u["Bies"], u["Wapierz"], u["Werewolf"] });
         }
     }
 }

@@ -387,6 +387,20 @@ namespace Featherguard.Tests
         }
 
         [Test]
+        public void ATestFight_StaysChosenAfterALoadButIsNeverOnTheMap()
+        {
+            var testFight = Activity("Test", fields);
+            world.testFights = new[] { testFight };
+            var progress = Create(0.99f);
+
+            progress.ChooseAnywhere(testFight);
+
+            CollectionAssert.DoesNotContain(progress.ActivitiesIn(fields), testFight);
+            var reloaded = new MetaProgression(meta.Config, store).CreateWorld(world, new FakeRandom(0f));
+            Assert.AreSame(testFight, reloaded.Chosen);
+        }
+
+        [Test]
         public void WinningALaterStoryMissionChosenAnywhere_DoesNotAdvanceTheStory()
         {
             var progress = Create(0f);

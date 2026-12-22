@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Featherguard.Battle.Presentation
 {
     public class UnitView : MonoBehaviour
     {
+        bool modelVisible = true;
+
         public BattleUnit Unit { get; private set; }
         public UnitDefinition Definition => Unit.Definition;
         public UnitVisuals Visuals { get; private set; }
@@ -43,7 +46,16 @@ namespace Featherguard.Battle.Presentation
         public void Show(UnitSnapshot state)
         {
             State = state;
+            ShowModel(!state.Statuses.Any(s => s.Definition.LeavesField));
             Changed?.Invoke();
+        }
+
+        void ShowModel(bool visible)
+        {
+            if (visible == modelVisible) return;
+            modelVisible = visible;
+            foreach (var part in Animator.GetComponentsInChildren<Renderer>())
+                part.enabled = visible;
         }
     }
 }

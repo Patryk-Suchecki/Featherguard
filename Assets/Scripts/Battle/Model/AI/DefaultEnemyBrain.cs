@@ -17,7 +17,7 @@ namespace Featherguard.Battle
             var allies = state.AlliesOf(enemy);
             var opponents = state.OpponentsOf(enemy);
 
-            if (definition.special != null && profile.specialEvery > 0 && enemy.SpecialWait <= 0 && enemy.ActionsLeftThisTurn == 0)
+            if (definition.special != null && profile.specialEvery > 0 && enemy.SpecialWait <= 0 && enemy.ActionsLeftThisTurn == 0 && definition.special.WorksNow(state, enemy))
             {
                 var special = definition.special;
                 if (special.TargetsAll) return new EnemyDecision(special, null);

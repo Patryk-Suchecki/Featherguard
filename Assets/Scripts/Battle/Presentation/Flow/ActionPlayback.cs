@@ -8,9 +8,9 @@ namespace Featherguard.Battle.Presentation
 {
     public sealed class ActionPlayback
     {
-        const string StunnedText = "Stunned";
         const string CleansedText = "Cleansed";
         const string EvadedText = "Dodged!";
+        const string FreedText = "Free!";
         const string ActionGivenText = "Acts again!";
 
         readonly BattlePresentationConfig config;
@@ -44,6 +44,7 @@ namespace Featherguard.Battle.Presentation
             router.OnInstant<Cleansed>(ShowCleanse);
             router.OnInstant<Evaded>(ShowEvade);
             router.OnInstant<ActionGiven>(ShowActionGiven);
+            router.OnInstant<Freed>(ShowFreed);
         }
 
         public IEnumerator WindUp(EnemyWindup e, IEnumerable<BattleUnit> targets)
@@ -176,7 +177,7 @@ namespace Featherguard.Battle.Presentation
         {
             var unit = stage.ViewOf(e.Unit);
             if (unit == null) yield break;
-            view.Popup(unit.Top, StunnedText, PopupKind.Buff);
+            view.Popup(unit.Top, e.Status.announcement, PopupKind.Buff);
             yield return BattleEventRouter.Wait(config.stunnedInterval);
         }
 
@@ -199,6 +200,13 @@ namespace Featherguard.Battle.Presentation
             var unit = stage.ViewOf(e.Unit);
             if (unit != null)
                 view.Popup(unit.Top + Vector3.up * 0.35f, ActionGivenText, PopupKind.Buff);
+        }
+
+        void ShowFreed(Freed e)
+        {
+            var unit = stage.ViewOf(e.Unit);
+            if (unit != null)
+                view.Popup(unit.Top + Vector3.up * 0.35f, FreedText, PopupKind.Heal);
         }
 
         void ShowCleanse(Cleansed e)

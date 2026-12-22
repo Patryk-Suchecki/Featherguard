@@ -138,7 +138,7 @@ namespace Featherguard.Meta
             string.IsNullOrEmpty(id) ? null : world.lands.Where(IsOpen).SelectMany(ActivitiesIn).FirstOrDefault(a => a.name == id);
 
         ActivityDefinition Anywhere(string id) =>
-            world.storyMissions.Concat(world.lands.SelectMany(land => land.sideActivities)).FirstOrDefault(a => a != null && a.name == id);
+            world.storyMissions.Concat(world.lands.SelectMany(land => land.sideActivities)).Concat(world.testFights).FirstOrDefault(a => a != null && a.name == id);
 
         IEnumerable<ActivityDefinition> Drawable(LandDefinition land) =>
             land.sideActivities.Where(a => a != null && a.availableAfter <= StoryWon && (a.type != ActivityType.BossFight || IsBossBeaten(land)) && !IsUnlocked(a));

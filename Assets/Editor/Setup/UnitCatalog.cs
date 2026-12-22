@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Battle;
 using Featherguard.Battle.Presentation;
 using UnityEditor;
@@ -75,7 +76,42 @@ namespace Featherguard.EditorTools
             });
             Add("Klobuk", "Kłobuk", Team.Enemies, 800, 2.4f, 1f, "KlobukAttack", null, null, u => u.slotSize = 2);
             Add("Skrzat", "Skrzat", Team.Enemies, 100, 1.05f, 0.7f, "SkrzatAttack", null, null, model: "Grunt");
+            AddRyeFields();
             return (units, visuals.ToArray());
+
+            void AddRyeFields()
+            {
+                Add("Polevik", "Polevik", Team.Enemies, 110, 1.5f, 0.85f, "PolevikAttack", "PolevikSupport", null, model: "Spitter");
+                Add("Werewolf", "Werewolf", Team.Enemies, 220, 1.1f, 1.4f, "WerewolfAttack", null, null, u =>
+                {
+                    u.boss.enrageAt = 0.5f;
+                    u.boss.enrageDamageBonus = 0.5f;
+                }, model: "Wolf");
+                Add("RyeCrone", "Rye Crone", Team.Enemies, 150, 1.5f, 1.2f, "RyeCroneAttack", null, "RyeCroneSpecial", u =>
+                {
+                    u.ai.specialEvery = 2;
+                    u.ai.firstSpecialAfter = 1;
+                }, model: "Shaman");
+                Add("Dusiolek", "Dusiołek", Team.Enemies, 120, 1.5f, 0.6f, "DusiolekAttack", null, null, model: "Brute");
+                Add("Wapierz", "Wąpierz", Team.Enemies, 170, 1.5f, 1.1f, "WapierzAttack", null, null, model: "Guard");
+                Add("Bebok", "Bebok", Team.Enemies, 320, 1.5f, 1.7f, "BebokAttack", null, "BebokSpecial", u =>
+                {
+                    u.slotSize = 2;
+                    u.ai.specialEvery = 4;
+                    u.ai.firstSpecialAfter = 1;
+                }, model: "Brute");
+                Add("Bandit", "Bandit", Team.Enemies, 100, 1.5f, 1f, "BanditAttack", null, "BanditSpecial", u =>
+                {
+                    u.ai.specialEvery = 3;
+                    u.ai.firstSpecialAfter = 2;
+                    u.ai.sharedSpecial = true;
+                }, model: "Grunt");
+                foreach (var call in abilities["BanditSpecial"].effects.OfType<SummonEffect>().Where(e => e.unit == null))
+                {
+                    call.unit = units["Bandit"];
+                    EditorUtility.SetDirty(abilities["BanditSpecial"]);
+                }
+            }
         }
     }
 }

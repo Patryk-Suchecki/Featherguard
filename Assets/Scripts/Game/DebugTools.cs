@@ -147,6 +147,10 @@ namespace Featherguard.Game
                     .Concat(land.sideActivities.Where(a => a != null).Select(a => (activity: a, label: a.displayName)))
                     .Select(row => new DebugAction(row.label, () => StartFight(config, row.activity)))
                     .ToArray()))
+                .Append(new DebugAction("Test fights", config.world.testFights
+                    .Where(a => a != null)
+                    .Select(a => new DebugAction($"{a.displayName} (threat {a.threat})", () => StartFight(config, a)))
+                    .ToArray()))
                 .ToArray();
 
         static string MainQuestLabel(ActivityDefinition mission, int index) =>

@@ -44,6 +44,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d6956de8409417546b91b4bc0d635fab, type: 2}
   - {fileID: 11400000, guid: 456d95044397a194ea26dfb27fb53fa9, type: 2}
   - {fileID: 11400000, guid: 54340c62367ecae4c92d8d01b44466e8, type: 2}
+  testFights:
+  - {fileID: 11400000, guid: 841965206da37444692a18189a4a2d0f, type: 2}
+  - {fileID: 11400000, guid: 74b5b562d00318e4291522629535444f, type: 2}
+  - {fileID: 11400000, guid: 6e4f2e702f3b7ab4f811835b5a180772, type: 2}
+  - {fileID: 11400000, guid: da53c6a2c6f1c0944bd3379b1c579032, type: 2}
+  - {fileID: 11400000, guid: 7a4e158cd86dd4743a709ff08d691d4c, type: 2}
+  - {fileID: 11400000, guid: af577e13b2322c54cb97c120a6ee0990, type: 2}
+  - {fileID: 11400000, guid: 72c1add4a0ce7694e9ade7a5588af1ce, type: 2}
+  - {fileID: 11400000, guid: 53a47e5c34bf04b459262f5fd1e2d49e, type: 2}
   minActivitiesPerLand: 1
   maxActivitiesPerLand: 3
   easyAtMost: -2

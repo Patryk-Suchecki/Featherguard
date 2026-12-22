@@ -113,7 +113,7 @@ namespace Featherguard.Battle.Presentation
         }
 
         List<BattleUnit> TargetsOf(EnemyWindup action) =>
-            action.Ability.TargetsAll ? Model.Heroes.Living.ToList() : new List<BattleUnit> { action.Target };
+            action.Ability.TargetsAll ? Model.Heroes.OnField.ToList() : new List<BattleUnit> { action.Target };
 
         IEnumerator Play(IReadOnlyList<BattleEvent> events)
         {

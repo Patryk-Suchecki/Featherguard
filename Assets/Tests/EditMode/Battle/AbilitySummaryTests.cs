@@ -34,6 +34,20 @@ namespace Featherguard.Tests
         }
 
         [Test]
+        public void ASummary_DescribesHeatCallsAndCaptures()
+        {
+            var bandit = ScriptableObject.CreateInstance<UnitDefinition>();
+            bandit.displayName = "Bandit";
+            var heat = Ability(AbilityTarget.AllEnemies, 1, new UnshieldedDamageEffect { power = 26 });
+            var call = Ability(AbilityTarget.Self, 1, new SummonEffect { unit = bandit });
+            var capture = Ability(AbilityTarget.Enemy, 1, new CaptureEffect { status = Status("In the Sack"), turns = 2 });
+
+            Assert.AreEqual("Every enemy: 26 damage to targets without a Shield.", heat.Summary);
+            Assert.AreEqual("Itself: calls Bandit into a free place.", call.Summary);
+            Assert.AreEqual("One enemy: applies In the Sack for 2 turns, or until its captor falls.", capture.Summary);
+        }
+
+        [Test]
         public void ASummary_CountsHitsChancesAndStatusesOnSelf()
         {
             var stun = Status("Stun", new SkipTurn());

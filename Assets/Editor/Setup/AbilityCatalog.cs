@@ -174,6 +174,26 @@ namespace Featherguard.EditorTools
                     effects: new[] { Status("IronWall", 1, 35), Status("IronWall", 2, 35, perfect: true) });
             }
 
+            void AddRyeFields()
+            {
+                var grain = new Color(0.95f, 0.8f, 0.35f);
+                var heat = new Color(1f, 0.82f, 0.35f);
+                var blood = new Color(0.75f, 0.1f, 0.12f);
+                var poppy = new Color(0.8f, 0.2f, 0.22f);
+
+                Add("PolevikAttack", "Boundary Stone", AbilityTarget.Enemy, Magic, "Attack", new Color(0.7f, 0.66f, 0.55f), SfxId.Whoosh, SfxId.Hit, effects: Damage(14));
+                Add("PolevikSupport", "Ripe Ears", AbilityTarget.Ally, Instant, "Cast", grain, SfxId.None, SfxId.Heal, effects: Heal(40));
+                Add("WerewolfAttack", "Rend", AbilityTarget.Enemy, Melee, "Attack", Ember, SfxId.Slash, SfxId.Smash, heavy: true, effects: Damage(32));
+                Add("RyeCroneAttack", "Iron Hand", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Hit, effects: Damage(20));
+                Add("RyeCroneSpecial", "Noon Heat", AbilityTarget.AllEnemies, Instant, "Cast", heat, SfxId.Magic, SfxId.Smash, heavy: true, charge: 1, effects: new UnshieldedDamageEffect { power = 26 });
+                Add("DusiolekAttack", "Crushing Weight", AbilityTarget.Enemy, Melee, "Attack", poppy, SfxId.Whoosh, SfxId.Smash, effects: new[] { Damage(16), Status("Breathless", 2) });
+                Add("WapierzAttack", "Blood Drain", AbilityTarget.Enemy, Melee, "Attack", blood, SfxId.Slash, SfxId.Hit, effects: new DrainEffect { power = 26, heal = 1f });
+                Add("BebokAttack", "Sack Swing", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Smash, heavy: true, effects: Damage(24));
+                Add("BebokSpecial", "Into the Sack", AbilityTarget.Enemy, Melee, "Attack", new Color(0.55f, 0.42f, 0.25f), SfxId.Whoosh, SfxId.Smash, effects: new CaptureEffect { status = statuses["Sacked"], turns = 2 });
+                Add("BanditAttack", "Cudgel", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Hit, effects: Damage(18));
+                Add("BanditSpecial", "Whistle", AbilityTarget.Self, Instant, "Cast", grain, SfxId.Whoosh, SfxId.Buff, effects: new SummonEffect());
+            }
+
             Add("GruntAttack", "Club", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Hit, effects: Damage(15));
             Add("ShamanAttack", "Hex", AbilityTarget.Enemy, Magic, "Attack", new Color(0.8f, 0.4f, 1f), SfxId.Magic, SfxId.Hit, effects: new[] { Damage(12), Status("Weaken", chance: 0.5f) });
             Add("ShamanSupport", "Dark Mending", AbilityTarget.Ally, Instant, "Cast", new Color(0.8f, 0.45f, 1f), SfxId.None, SfxId.Heal, effects: Heal(25));
@@ -189,6 +209,7 @@ namespace Featherguard.EditorTools
             Add("WolfSpecial", "Pack Howl", AbilityTarget.AllAllies, Instant, "Cast", Ember, SfxId.Rage, SfxId.Buff, effects: Status("Empower"));
             Add("KlobukAttack", "Grain Thresher", AbilityTarget.Enemy, Melee, "Attack", new Color(1f, 0.72f, 0.2f), SfxId.Rage, SfxId.Smash, heavy: true, charge: 3, effects: Damage(150));
             Add("SkrzatAttack", "Dizzy Knock", AbilityTarget.Enemy, Melee, "Attack", new Color(0.85f, 0.75f, 0.45f), SfxId.Slash, SfxId.Hit, effects: new[] { Damage(12), Status("Stun") });
+            AddRyeFields();
             AddHeroes();
             return (abilities, visuals.ToArray());
         }
