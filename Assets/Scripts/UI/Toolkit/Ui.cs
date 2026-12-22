@@ -15,6 +15,7 @@ namespace Featherguard.UI
 
         public static UiSprites Sprites { get; set; }
         public static Font Font => font != null ? font : font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        public static Font TitleFont => Sprites != null && Sprites.titleFont != null ? Sprites.titleFont : Font;
 
         public static Sprite Sprite(string name) => Sprites != null ? Sprites.Get(name) : null;
 
@@ -87,6 +88,14 @@ namespace Featherguard.UI
             var outline = rt.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
             outline.effectDistance = new Vector2(2.5f, -2.5f);
+            return label;
+        }
+
+        public static Text Title(RectTransform rt, string text, int size)
+        {
+            var label = Label(rt, text, size, TextAnchor.MiddleCenter, Color.white);
+            label.font = TitleFont;
+            label.fontStyle = FontStyle.Normal;
             return label;
         }
 

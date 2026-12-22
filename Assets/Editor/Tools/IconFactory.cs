@@ -13,6 +13,7 @@ namespace Featherguard.EditorTools
 
         static readonly Color Ink = new(0.08f, 0.06f, 0.1f, 1f);
         static readonly Color Gold = new(1f, 0.78f, 0.18f);
+        static readonly Color Yellow = new(1f, 0.93f, 0.12f);
         static readonly Color GoldDark = new(0.8f, 0.5f, 0.08f);
         static readonly Color Red = new(0.95f, 0.25f, 0.3f);
         static readonly Color Green = new(0.45f, 0.9f, 0.3f);
@@ -285,6 +286,10 @@ namespace Featherguard.EditorTools
             ["Flag"] = g =>
             {
                 g.Fill(p => Union(Box(p, V(0.24f, 0.5f), V(0.035f, 0.4f)), Polygon(p, V(0.27f, 0.88f), V(0.84f, 0.74f), V(0.27f, 0.56f))), Red);
+            },
+            ["Star"] = g =>
+            {
+                g.Fill(p => Polygon(p, Star(V(0.5f, 0.47f), 0.46f, 0.19f, 5)), Yellow);
             },
             ["FightSingle"] = g =>
             {

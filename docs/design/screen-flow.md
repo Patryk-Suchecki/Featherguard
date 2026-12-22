@@ -60,4 +60,4 @@ flowchart LR
 
 **Retry** after a defeat returns to the preparation of the same fight. The party is changed in the Camp, which the preparation screens open (see Characters and party in the GDD).
 
-**Back** returns to the screen the player came from (the main screen, the world map or the Camp). Settings opens as a window from most screens.
+**Back** returns to the screen the player came from (the main screen, the world map or the Camp). The world map has no Back: tapping the Stronghold in its middle returns to the main screen. Settings opens as a window from most screens.

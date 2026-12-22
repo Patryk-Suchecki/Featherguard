@@ -185,8 +185,8 @@ The world map (`Assets/Art/Environment/WorldMap`) is one Blender scene of the wh
 | Empty | Layout entry | What it marks |
 |---|---|---|
 | `MapCamera` | `camera` | The one fixed camera |
-| `<Land>Label`, `<Land>Activities` | `lands` | The centre of the land's name label and the top centre of its row of activity buttons |
-| `StrongholdLabel` | `stronghold` | The Stronghold's name label |
+| `<Land>Label`, `<Land>Pointer` | `lands` | The centre of the line under the land's name, and the point in its arena the line leads to |
+| `StrongholdLabel` | `stronghold` | The word Camp over the Stronghold |
 | `<Land>Mist` | `effects`, kind `LockedMist` | The box the mist over a locked land fills |
 | `LightCampfire`, `LightRyeLantern` | `lights` | The two warm lights |
 | `EffectCampfire`, `EffectRyeLantern`, `EffectDragonFire`, `EffectForestGlow`, `EffectMarshWisps`, `EffectNavGhost`, `EffectGroundMist.001`… | `effects`, kinds `Campfire`, `Lantern`, `DragonFire`, `ForestGlow`, `MarshWisps`, `NavGhost`, `GroundMist` | Where each effect sits; an effect's `extent` is the size of its empty |

@@ -8,6 +8,7 @@ namespace Featherguard.EditorTools
         public CameraPlacement camera;
         public ModelPlacement[] models;
         public LandPlacement[] lands;
+        public StrongholdPlacement stronghold;
         public LightPlacement[] lights;
         public EffectPlacement[] effects;
     }
@@ -18,6 +19,13 @@ namespace Featherguard.EditorTools
         public string land;
         public string terrain;
         public float[] label;
-        public float[] activities;
+        public float[] pointer;
+    }
+
+    [Serializable]
+    public sealed class StrongholdPlacement
+    {
+        public string terrain;
+        public float[] label;
     }
 }

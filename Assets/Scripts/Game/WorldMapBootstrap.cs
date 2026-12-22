@@ -14,9 +14,11 @@ namespace Featherguard.Game
         [SerializeField] GameConfig config;
         [SerializeField] Camera sceneCamera;
         [SerializeField] WorldMapLand[] lands;
+        [SerializeField] WorldMapCamp camp;
 
         const float TapDistance = 100f;
         const float CloseUp = 0.3f;
+        const string CampName = "Camp";
 
         WorldProgress world;
         IScreenGestures gestures;
@@ -40,7 +42,7 @@ namespace Featherguard.Game
                 land.SetOpen(world.IsOpen(land.Land));
             gestures = new PointerGestures(0f);
             hud = gameObject.AddComponent<WorldMapHud>();
-            hud.Init(sceneCamera, lands.Select(DescribeLand).ToList(), StartingLand(), world.StoryWon, world.StoryCount, SavedGame.Wallet(config).Gold, Back);
+            hud.Init(sceneCamera, lands.Select(DescribeLand).ToList(), CampName, camp.LabelAnchor, ReturnToCamp);
 
             overview = new Pose(sceneCamera.transform.position, sceneCamera.transform.rotation);
             flight = gameObject.AddComponent<CameraFlight>();
@@ -54,7 +56,7 @@ namespace Featherguard.Game
             return Over(overview.position - forward * (overview.position.y / forward.y));
         }
 
-        Pose OverLand(WorldMapLand land) => Over(Vector3.Lerp(land.LabelAnchor.position, land.ActivitiesAnchor.position, 0.5f));
+        Pose OverLand(WorldMapLand land) => Over(land.PointerAnchor.position);
 
         Pose Over(Vector3 focus) => new(Vector3.Lerp(focus, overview.position, CloseUp), overview.rotation);
 
@@ -73,24 +75,15 @@ namespace Featherguard.Game
             var gesture = gestures.Read(holds: false);
             if (gesture.Kind != GestureKind.Tap) return;
             if (!Physics.Raycast(sceneCamera.ScreenPointToRay(gesture.Position), out var hit, TapDistance)) return;
+            if (hit.collider.GetComponentInParent<WorldMapCamp>() != null)
+            {
+                ReturnToCamp();
+                return;
+            }
             int land = Array.IndexOf(lands, hit.collider.GetComponentInParent<WorldMapLand>());
             if (land < 0) return;
-            if (world.IsOpen(lands[land].Land))
-            {
-                FeedbackHub.Ui(SfxId.Click);
-                hud.Select(land);
-            }
-            else
-            {
-                FeedbackHub.Ui(SfxId.Tick);
-                hud.Refuse(land);
-            }
-        }
-
-        int StartingLand()
-        {
-            int story = world.NextStory != null ? Array.FindIndex(lands, l => l.Land == world.NextStory.land) : -1;
-            return story >= 0 ? story : Array.FindIndex(lands, l => world.IsOpen(l.Land));
+            FeedbackHub.Ui(world.IsOpen(lands[land].Land) ? SfxId.Click : SfxId.Tick);
+            hud.Point(land);
         }
 
         MapLand DescribeLand(WorldMapLand land)
@@ -101,9 +94,8 @@ namespace Featherguard.Game
                 Name = land.Land.displayName,
                 Open = open,
                 StoryWon = world.StoryWonIn(land.Land),
-                StoryTotal = world.StoryCountIn(land.Land),
                 LabelAnchor = land.LabelAnchor,
-                ActivitiesAnchor = land.ActivitiesAnchor,
+                PointerAnchor = land.PointerAnchor,
                 Activities = open ? world.ActivitiesIn(land.Land).Select(DescribeActivity).ToList() : new List<MapActivity>(),
             };
         }
@@ -113,7 +105,6 @@ namespace Featherguard.Game
             Name = activity.displayName,
             Type = activity.type,
             Story = world.IsStoryMission(activity),
-            Rating = world.Rate(activity),
             Unlock = activity.HasUnlock,
             Select = () => Prepare(activity),
         };
@@ -125,7 +116,7 @@ namespace Featherguard.Game
             Depart(OverLand(lands.First(l => l.Land == activity.land)), GameScenes.Preparation);
         }
 
-        void Back()
+        void ReturnToCamp()
         {
             if (leaving) return;
             leaving = true;

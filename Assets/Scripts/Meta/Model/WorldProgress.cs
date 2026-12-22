@@ -41,8 +41,6 @@ namespace Featherguard.Meta
 
         public int StoryWonIn(LandDefinition land) => world.storyMissions.Take(StoryWon).Count(m => m.land == land);
 
-        public int StoryCountIn(LandDefinition land) => world.storyMissions.Count(m => m.land == land);
-
         public bool IsBossBeaten(LandDefinition land)
         {
             int boss = Array.FindLastIndex(world.storyMissions, m => m.land == land);

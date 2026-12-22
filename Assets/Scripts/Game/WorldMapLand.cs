@@ -7,12 +7,12 @@ namespace Featherguard.Game
     {
         [SerializeField] LandDefinition land;
         [SerializeField] Transform labelAnchor;
-        [SerializeField] Transform activitiesAnchor;
+        [SerializeField] Transform pointerAnchor;
         [SerializeField] GameObject lockedCover;
 
         public LandDefinition Land => land;
         public Transform LabelAnchor => labelAnchor != null ? labelAnchor : transform;
-        public Transform ActivitiesAnchor => activitiesAnchor != null ? activitiesAnchor : transform;
+        public Transform PointerAnchor => pointerAnchor != null ? pointerAnchor : transform;
 
         public void SetOpen(bool open)
         {

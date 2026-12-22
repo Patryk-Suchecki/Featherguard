@@ -42,7 +42,11 @@ namespace Featherguard.EditorTools
                 Ring = CreateMaterial("Ring", "Sprites/Default", ring),
                 Toon = CreateMaterial("Toon", "Featherguard/Toon", null),
                 Sounds = SfxSynth.CreateAll(ContentPaths.Sounds),
-                Ui = seeder.Seed<UiSprites>($"{ContentPaths.Data}/UiSprites.asset", null, ui => ui.sprites = sprites.ToArray()),
+                Ui = seeder.Seed<UiSprites>($"{ContentPaths.Data}/UiSprites.asset", null, ui =>
+                {
+                    ui.sprites = sprites.ToArray();
+                    ui.titleFont = AssetDatabase.LoadAssetAtPath<Font>(ContentPaths.TitleFont);
+                }),
                 Icons = icons,
             };
         }
