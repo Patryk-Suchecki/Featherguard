@@ -56,7 +56,7 @@ namespace Featherguard.Game
             return Over(overview.position - forward * (overview.position.y / forward.y));
         }
 
-        Pose OverLand(WorldMapLand land) => Over(land.PointerAnchor.position);
+        Pose OverLand(WorldMapLand land) => Over(land.ArenaAnchor.position);
 
         Pose Over(Vector3 focus) => new(Vector3.Lerp(focus, overview.position, CloseUp), overview.rotation);
 
@@ -94,8 +94,8 @@ namespace Featherguard.Game
                 Name = land.Land.displayName,
                 Open = open,
                 StoryWon = world.StoryWonIn(land.Land),
+                StoryTotal = world.StoryCountIn(land.Land),
                 LabelAnchor = land.LabelAnchor,
-                PointerAnchor = land.PointerAnchor,
                 Activities = open ? world.ActivitiesIn(land.Land).Select(DescribeActivity).ToList() : new List<MapActivity>(),
             };
         }

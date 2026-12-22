@@ -19,7 +19,7 @@ namespace Featherguard.EditorTools
         public string land;
         public string terrain;
         public float[] label;
-        public float[] pointer;
+        public float[] arena;
     }
 
     [Serializable]

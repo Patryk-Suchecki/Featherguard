@@ -10,8 +10,8 @@ namespace Featherguard.UI
         public string Name;
         public bool Open;
         public int StoryWon;
+        public int StoryTotal;
         public Transform LabelAnchor;
-        public Transform PointerAnchor;
         public IReadOnlyList<MapActivity> Activities;
     }
 
@@ -67,7 +67,7 @@ namespace Featherguard.UI
             if (sceneCamera == null) return;
             camp.anchoredPosition = OnCanvas(campAnchor);
             foreach (var callout in callouts)
-                callout?.Place(OnCanvas(callout.Land.LabelAnchor), OnCanvas(callout.Land.PointerAnchor));
+                callout?.Place(OnCanvas(callout.Land.LabelAnchor));
         }
 
         Vector2 OnCanvas(Transform anchor) => (Vector2)sceneCamera.WorldToScreenPoint(anchor.position) / canvas.scaleFactor;

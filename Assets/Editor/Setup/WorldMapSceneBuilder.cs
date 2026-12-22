@@ -147,13 +147,13 @@ namespace Featherguard.EditorTools
             var mesh = TapArea(terrain);
 
             var label = Group(root, "Label", Point(placement.label));
-            var pointer = Group(root, "Pointer", Point(placement.pointer));
+            var arena = Group(root, "Arena", Point(placement.arena));
             var mist = layout.effects.First(e => e.kind == LockedMistKind && e.land == placement.land);
             var cover = LockedMist(mists, mist.name, mesh);
 
             var land = new SerializedObject(root.gameObject.AddComponent<WorldMapLand>());
             land.FindProperty("land").objectReferenceValue = definition;
-            land.FindProperty("pointerAnchor").objectReferenceValue = pointer;
+            land.FindProperty("arenaAnchor").objectReferenceValue = arena;
             land.FindProperty("labelAnchor").objectReferenceValue = label;
             land.FindProperty("lockedCover").objectReferenceValue = cover;
             land.ApplyModifiedPropertiesWithoutUndo();
