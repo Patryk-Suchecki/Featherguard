@@ -20,6 +20,7 @@ namespace Featherguard.EditorTools
         static readonly Color Orange = new(1f, 0.5f, 0.12f);
         static readonly Color Purple = new(0.65f, 0.4f, 0.95f);
         static readonly Color Steel = new(0.82f, 0.86f, 0.92f);
+        static readonly Color SteelDark = new(0.5f, 0.55f, 0.64f);
         static readonly Color Bone = new(0.95f, 0.93f, 0.86f);
         static readonly Color BoneDark = new(0.62f, 0.58f, 0.52f);
         static readonly Color Teal = new(0.28f, 0.74f, 0.68f);
@@ -137,6 +138,18 @@ namespace Featherguard.EditorTools
             Polygon(p, V(0.3f, 0.6f), V(0.14f, 0.66f), V(0.06f, 0.94f), V(0.24f, 0.8f), V(0.44f, 0.76f)),
             Polygon(p, V(0.7f, 0.6f), V(0.86f, 0.66f), V(0.94f, 0.94f), V(0.76f, 0.8f), V(0.56f, 0.76f)));
 
+        static float Cog(Vector2 p, Vector2 c, float s, int teeth)
+        {
+            var d = p - c;
+            float step = 2f * Mathf.PI / teeth;
+            float angle = Mathf.Atan2(d.y, d.x);
+            angle -= Mathf.Round(angle / step) * step;
+            var tooth = V(Mathf.Cos(angle), Mathf.Sin(angle)) * d.magnitude;
+            return Mathf.Max(
+                Union(d.magnitude - 0.31f * s, Polygon(tooth, V(0.26f, -0.115f) * s, V(0.44f, -0.075f) * s, V(0.44f, 0.075f) * s, V(0.26f, 0.115f) * s)),
+                0.13f * s - d.magnitude);
+        }
+
         static readonly Vector2 Mid = V(0.5f, 0.5f);
 
         static Dictionary<string, Action<Painter>> Icons() => new()
@@ -238,6 +251,12 @@ namespace Featherguard.EditorTools
             ["Pause"] = g =>
             {
                 g.Fill(p => Union(Box(p, V(0.36f, 0.5f), V(0.09f, 0.3f), 0.04f), Box(p, V(0.64f, 0.5f), V(0.09f, 0.3f), 0.04f)), Color.white);
+            },
+            ["Settings"] = g =>
+            {
+                g.Fill(p => Cog(p, Mid, 1f, 8), Steel);
+                g.Fill(p => Mathf.Abs(Circle(p, Mid, 0.215f)) - 0.02f, SteelDark, 0f);
+                g.Shine(p => Cog(p, Mid, 1f, 8), Color.white, V(-0.03f, 0.03f), 0.6f);
             },
             ["Sound"] = g =>
             {

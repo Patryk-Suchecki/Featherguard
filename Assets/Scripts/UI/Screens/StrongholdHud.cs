@@ -11,9 +11,7 @@ namespace Featherguard.UI
         const float ToastHold = 1.1f;
         const float ToastFade = 0.4f;
 
-        static readonly Color PlaceNameColor = new(0.86f, 0.82f, 0.74f);
         static readonly Color ToastColor = new(0.95f, 0.78f, 0.45f);
-        static readonly Color SettingsColor = new(0.1f, 0.1f, 0.13f, 0.9f);
 
         RectTransform settingsButton;
         Text toast;
@@ -27,9 +25,9 @@ namespace Featherguard.UI
         {
             root = ScreenCanvas.Create("StrongholdHUD");
             var safe = SafeArea.Create(root);
-            var settings = settingsButton = Ui.Rect("Settings", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(240f, 84f));
-            Ui.Button(settings, SettingsColor, () => onSettings());
-            Ui.Label(Ui.Stretch("Label", settings), "Settings", 34, TextAnchor.MiddleCenter, PlaceNameColor);
+            var settings = settingsButton = Ui.Rect("Settings", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(92f, 92f));
+            Ui.Button(settings, Ui.PanelColor, () => onSettings(), "Circle");
+            Ui.Icon(settings, "Settings", Vector2.zero, 64f);
 
             toast = Ui.Label(Ui.Rect("Toast", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(1200f, 70f)),
                 "", 46, TextAnchor.MiddleCenter, ToastColor);
