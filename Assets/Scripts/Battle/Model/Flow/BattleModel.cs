@@ -46,6 +46,7 @@ namespace Featherguard.Battle
             resolver = new ActionResolver(State);
             ticker = new StatusTicker(State);
             waves = new WaveSpawner(State, setup);
+            State.Summoner = waves;
             bosses = new BossPhases(State, waves);
             enemyTurn = new EnemyTurn(State, resolver, ticker, bosses, brain ?? new DefaultEnemyBrain(random), log, setup.AwaitBlocks);
             potions = new PotionResolver(State);

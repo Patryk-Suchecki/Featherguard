@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f4eb1e727738c647911acd0f388a217, type: 3}
+  m_Name: TestFullMoon
+  m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.EncounterDefinition
+  displayName: Full Moon
+  boss: 0
+  enemyHealth: 1
+  enemyDamage: 1
+  waves:
+  - enemies:
+    - {fileID: 11400000, guid: b35db5ba09b91e442a144d3f872c8472, type: 2}
+    - {fileID: 11400000, guid: f5822b208f32912448ef4b27f430c414, type: 2}
+    - {fileID: 11400000, guid: f5822b208f32912448ef4b27f430c414, type: 2}
+    - {fileID: 11400000, guid: 5b63e6a51545ea74586c1ec9281fa3ed, type: 2}
+    - {fileID: 11400000, guid: 2a047582a70c85c4ca895db2a93de20a, type: 2}

@@ -14,8 +14,9 @@ namespace Featherguard.Battle
 
         public static IEnumerable<BattleUnit> Candidates(BattleUnit actor, AbilityDefinition ability, Squad allies, Squad opponents)
         {
+            if (ability.target == AbilityTarget.Self) return new[] { actor };
             if (!ability.TargetsEnemies) return ability.othersOnly ? allies.Living.Where(u => u != actor) : allies.Living;
-            if (ability.TargetsAll) return opponents.Living;
+            if (ability.TargetsAll) return opponents.OnField;
             var forced = Forced(actor, opponents);
             return forced.Count > 0 ? forced : opponents.Targetable;
         }
@@ -34,7 +35,7 @@ namespace Featherguard.Battle
         {
             if (ability.TargetsAll)
             {
-                var all = (ability.TargetsEnemies ? opponents : allies).Living.ToList();
+                var all = (ability.TargetsEnemies ? opponents.OnField : allies.Living).ToList();
                 while (ability.randomTargets > 0 && all.Count > ability.randomTargets)
                     all.RemoveAt(random.Range(0, all.Count));
                 return all;

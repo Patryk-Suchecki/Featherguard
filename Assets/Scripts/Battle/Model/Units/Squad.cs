@@ -17,6 +17,7 @@ namespace Featherguard.Battle
         public bool AnyAlive => units.Any(u => u.IsAlive);
         public IEnumerable<BattleUnit> Living => units.Where(u => u.IsAlive);
         public IEnumerable<BattleUnit> Targetable => Living.Any(u => !u.Hidden) ? Living.Where(u => !u.Hidden) : Living;
+        public IEnumerable<BattleUnit> OnField => Living.Any(u => !u.OffField) ? Living.Where(u => !u.OffField) : Living;
         public IEnumerable<BattleUnit> Taunting => Living.Where(u => u.ForcesTargeting);
 
         public void Add(BattleUnit unit) => units.Add(unit);

@@ -33,6 +33,7 @@ namespace Featherguard.Battle
         public virtual int ExpectedDamage => 0;
         public virtual StatusDefinition StatusOnTarget => null;
         public abstract string Summary { get; }
+        public virtual bool WorksNow(BattleState state, BattleUnit actor) => true;
         public abstract void Apply(in EffectContext context);
     }
 
@@ -219,6 +220,50 @@ namespace Featherguard.Battle
             if (context.Target.Statuses.Has(status))
                 context.State.DealDamage(context.Actor, context.Target, power, context.Ability, context.Timing, true);
         }
+    }
+
+    [Serializable]
+    public sealed class UnshieldedDamageEffect : AbilityEffect
+    {
+        [Tooltip("A target with any Shield points takes nothing.")]
+        [Min(0)] public int power = 20;
+
+        public override bool Damages => true;
+        public override int ExpectedDamage => power;
+        public override string Summary => $"{power} damage to targets without a Shield";
+
+        public override void Apply(in EffectContext context)
+        {
+            if (context.Target.Statuses.ShieldPoints <= 0)
+                context.State.DealDamage(context.Actor, context.Target, power, context.Ability, context.Timing);
+        }
+    }
+
+    [Serializable]
+    public sealed class SummonEffect : AbilityEffect
+    {
+        [Tooltip("The enemy that joins the fight when it has room.")]
+        public UnitDefinition unit;
+
+        public override bool AppliesPerTarget => false;
+        public override string Summary => $"calls {(unit != null ? unit.displayName : "an ally")} into a free place";
+        public override bool WorksNow(BattleState state, BattleUnit actor) => unit != null && state.HasRoomFor(unit);
+        public override void Apply(in EffectContext context) => context.State.Summon(unit);
+    }
+
+    [Serializable]
+    public sealed class CaptureEffect : AbilityEffect
+    {
+        [Tooltip("The status of a captured target. Never used on the last opponent who still stands in the fight.")]
+        public StatusDefinition status;
+        [Min(1)] public int turns = 2;
+
+        public override StatusDefinition StatusOnTarget => status;
+        public override string Summary => $"{Application.Summary}, or until its captor falls";
+        public override bool WorksNow(BattleState state, BattleUnit actor) => state.OpponentsOf(actor).Living.Count(u => !u.OffField) > 1;
+        public override void Apply(in EffectContext context) => context.State.TryApplyStatus(context.Actor, context.Target, Application, context.Timing);
+
+        StatusApplication Application => new() { status = status, turns = turns };
     }
 
     [Serializable]

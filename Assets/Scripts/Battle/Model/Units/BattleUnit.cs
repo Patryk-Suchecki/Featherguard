@@ -55,6 +55,7 @@ namespace Featherguard.Battle
         public bool ForcesTargeting => Statuses.Any(s => s.ForcesTargeting);
         public BattleUnit TauntedBy => Statuses.All.Where(s => s.Definition.AimsAtSource).Select(s => s.SourceUnit).FirstOrDefault(u => u != null && u.IsAlive);
         public bool Hidden => Statuses.Any(s => s.Hides);
+        public bool OffField => Statuses.Any(s => s.LeavesField);
         public bool ActsLast => Statuses.Any(s => s.ActsLast);
         public bool CanAct => IsAlive && !HasActed;
 
@@ -65,6 +66,7 @@ namespace Featherguard.Battle
             Definition = definition;
             stats = statBlock;
             Slot = slot;
+            SpecialWait = definition.ai.firstSpecialAfter;
             Health = MaxHealth;
             Statuses.Changed += NotifyChanged;
         }

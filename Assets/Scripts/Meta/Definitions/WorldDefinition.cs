@@ -11,6 +11,8 @@ namespace Featherguard.Meta
         public LandDefinition[] lands = new LandDefinition[0];
         [Tooltip("The story order: only the next one is available, and a land opens when the next mission is in it.")]
         public ActivityDefinition[] storyMissions = new ActivityDefinition[0];
+        [Tooltip("Fights for trying things out. Never on the map; only the debug menu starts them.")]
+        public ActivityDefinition[] testFights = new ActivityDefinition[0];
 
         [Header("Activities on the map")]
         [Min(1)] public int minActivitiesPerLand = 1;

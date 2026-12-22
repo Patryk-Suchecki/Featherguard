@@ -63,6 +63,8 @@ namespace Featherguard.EditorTools
             Add("Inspired", "Inspired", "Inspired!", new Color(1f, 0.68f, 0.2f), "Empower", false, Modify(StatType.Damage, multiply: 0.6f));
             Add("Broken", "Broken", "Broken!", new Color(0.85f, 0.35f, 0.3f), "Weaken", true, Modify(StatType.DamageTaken, multiply: 0.25f));
             Add("Veiled", "Veiled", "Veiled", new Color(0.6f, 0.72f, 0.95f), "Defense", false, new Hide());
+            Add("Breathless", "Breathless", "Breathless!", new Color(0.7f, 0.3f, 0.32f), "Weaken", true, Modify(StatType.RageGain, multiply: -1f));
+            Add("Sacked", "In the Sack", "In the sack!", new Color(0.55f, 0.42f, 0.25f), "Stun", true, new SkipTurn(), new Hide(), new LeaveField(), new EndWithSource());
             return (statuses, visuals.ToArray());
         }
     }

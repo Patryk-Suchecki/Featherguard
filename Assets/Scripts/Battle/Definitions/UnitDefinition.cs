@@ -14,6 +14,8 @@ namespace Featherguard.Battle
         [Min(1)] public int actionsPerTurn = 1;
         [Tooltip("Use the special ability every N turns (0 = never). With several actions it replaces the last one.")]
         [Min(0)] public int specialEvery;
+        [Tooltip("Turns the enemy waits after it enters before its first special (0 = uses it on its first turn).")]
+        [Min(0)] public int firstSpecialAfter;
         [Tooltip("Allies with the same special share its wait: once one uses it, none of them does for that many turns.")]
         public bool sharedSpecial;
         [Range(0f, 1f)] public float supportChance = 0.45f;

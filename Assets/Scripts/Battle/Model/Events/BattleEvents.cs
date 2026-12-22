@@ -111,6 +111,12 @@ namespace Featherguard.Battle
     public sealed class Stunned : BattleEvent
     {
         public BattleUnit Unit;
+        public StatusDefinition Status;
+    }
+
+    public sealed class Freed : BattleEvent
+    {
+        public BattleUnit Unit;
     }
 
     public sealed class ActionGiven : BattleEvent

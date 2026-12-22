@@ -14,6 +14,7 @@ namespace Featherguard.Battle
         public BattleLog Log { get; }
         public RageMeter Rage { get; }
         internal bool InRageAction { get; set; }
+        internal ISummoner Summoner { get; set; }
         public Squad Heroes { get; } = new(Team.Heroes);
         public Squad Enemies { get; } = new(Team.Enemies);
 
@@ -46,6 +47,10 @@ namespace Featherguard.Battle
             Log.Emit(new UnitSpawned { Unit = unit, State = unit.Snapshot(), Summoned = summoned });
             return unit;
         }
+
+        public bool HasRoomFor(UnitDefinition definition) => Summoner != null && Summoner.HasRoomFor(definition);
+
+        public bool Summon(UnitDefinition definition) => Summoner != null && Summoner.TrySummon(definition);
 
         public void OrderAttack(BattleUnit unit, ActionTiming timing) => orders.Enqueue((unit, timing));
 
@@ -288,11 +293,24 @@ namespace Featherguard.Battle
             KillIfDead(unit);
         }
 
+        void FreeCaptivesOf(BattleUnit captor)
+        {
+            foreach (var captive in OpponentsOf(captor).Living.ToList())
+            {
+                var held = captive.ActiveStatuses.Where(s => s.Definition.EndsWithSource && s.SourceUnit == captor).Select(s => s.Definition).ToList();
+                if (held.Count == 0) continue;
+                captive.Statuses.RemoveWhere(held.Contains);
+                captive.RegainTurn();
+                Log.Emit(new Freed { Unit = captive });
+            }
+        }
+
         void KillIfDead(BattleUnit unit)
         {
             if (unit.IsAlive) return;
             unit.Statuses.Clear();
             Log.Emit(new Died { Unit = unit });
+            FreeCaptivesOf(unit);
             UnitKilled?.Invoke(unit);
             foreach (var ally in AlliesOf(unit).Living.ToList())
             foreach (var trait in ally.Traits)

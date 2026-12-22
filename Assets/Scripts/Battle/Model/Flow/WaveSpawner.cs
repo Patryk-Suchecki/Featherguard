@@ -1,6 +1,12 @@
 namespace Featherguard.Battle
 {
-    public sealed class WaveSpawner
+    public interface ISummoner
+    {
+        bool HasRoomFor(UnitDefinition definition);
+        bool TrySummon(UnitDefinition definition);
+    }
+
+    public sealed class WaveSpawner : ISummoner
     {
         readonly BattleState state;
         readonly BattleSetup setup;
@@ -37,6 +43,8 @@ namespace Featherguard.Battle
                     Spawn(enemy, slot, false);
             state.Log.Emit(new WaveSpawned());
         }
+
+        public bool HasRoomFor(UnitDefinition definition) => formation.TryFindFree(definition.slotSize, out _);
 
         public bool TrySummon(UnitDefinition definition)
         {

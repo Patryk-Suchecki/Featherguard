@@ -35,6 +35,18 @@ namespace Featherguard.EditorTools
             ["Nav"] = "Boss of Nav",
         };
 
+        static readonly (string Id, int Threat)[] TestFights =
+        {
+            ("TestBoundary", 1),
+            ("TestStubble", 2),
+            ("TestNoon", 2),
+            ("TestGrave", 3),
+            ("TestHighwaymen", 3),
+            ("TestSack", 4),
+            ("TestFullMoon", 5),
+            ("TestHarvest", 6),
+        };
+
         public static WorldDefinition Build(Seeder seeder)
         {
             var encounters = Enumerable.Range(1, 9).Select(i => Encounter($"Battle0{i}")).ToArray();
@@ -75,6 +87,10 @@ namespace Featherguard.EditorTools
                 EditorUtility.SetDirty(land);
             }
 
+            var testFights = TestFights.Select(row => (row.Id, row.Threat, Encounter: Encounter(row.Id)))
+                .Select(row => Activity(row.Id, row.Encounter.displayName, row.Encounter.waves.Length > 1 ? ActivityType.WavesFight : ActivityType.SingleFight, lands["RyeFields"], row.Encounter, row.Threat, 0))
+                .ToArray();
+
             AddBuildingFight(seeder, lands["RyeFields"], Building.WiseWomansHut, "Wise Woman's Garden", Encounter("WiseWomansGarden"), 1, 0);
 
             ActivityDefinition Activity(string id, string name, ActivityType type, LandDefinition land, EncounterDefinition encounter, int threat, int availableAfter) =>
@@ -94,7 +110,7 @@ namespace Featherguard.EditorTools
             {
                 world.lands = LandRows.Select(row => lands[row.Id]).ToArray();
                 world.storyMissions = story.ToArray();
-            });
+            }, world => world.testFights = world.testFights.Where(a => a != null).Union(testFights).ToArray());
         }
 
         static void AddBuildingFight(Seeder seeder, LandDefinition land, Building building, string name, EncounterDefinition encounter, int threat, int availableAfter)

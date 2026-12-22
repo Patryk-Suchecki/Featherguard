@@ -18,7 +18,7 @@ namespace Featherguard.Battle
                     if (!unit.IsAlive) break;
                 }
                 if (unit.IsAlive && unit.SkipsTurn)
-                    state.Log.Emit(new Stunned { Unit = unit });
+                    state.Log.Emit(new Stunned { Unit = unit, Status = unit.ActiveStatuses.First(s => s.Definition.SkipsTurn).Definition });
             }
         }
 
