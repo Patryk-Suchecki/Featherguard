@@ -12,8 +12,8 @@ namespace Featherguard.UI
         const float ButtonsY = -26f;
         const float ButtonBorder = 7f;
         const float BadgeSize = 46f;
-        const int NameSize = 66;
-        const int EmptySize = 38;
+        const int NameSize = 60;
+        const int EmptySize = 36;
 
         static readonly Vector2 Tail = new(-90f, -92f);
         static readonly Color FillColor = new(0.08f, 0.085f, 0.11f, 1f);

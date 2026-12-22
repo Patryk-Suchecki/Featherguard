@@ -7,7 +7,7 @@ namespace Featherguard.EditorTools
         public const string Vfx = "Assets/Art/VFX";
         public const string Materials = "Assets/Art/Materials";
         public const string Icons = "Assets/Art/UI/Icons";
-        public const string TitleFont = "Assets/Art/UI/Fonts/MacondoSwashCaps-Regular.ttf";
+        public const string TitleFont = "Assets/Art/UI/Fonts/Caudex-Regular.ttf";
         public const string Portraits = "Assets/Art/UI/Portraits";
         public const string MaterialIcons = "Assets/Art/UI/Materials";
         public const string AppIcon = "Assets/Art/UI/AppIcon.png";

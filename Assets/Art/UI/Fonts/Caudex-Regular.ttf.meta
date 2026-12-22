@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: c9c68fd547a2a2d40a9dc5367df8d3a2
+guid: 7c364e2a50735e14d809b111e759830a
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Macondo Swash Caps
+  - Caudex
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

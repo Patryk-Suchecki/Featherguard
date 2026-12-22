@@ -28,7 +28,7 @@ namespace Featherguard.UI
     {
         const float PopTime = 0.2f;
         const float PopFrom = 0.9f;
-        const int CampSize = 68;
+        const int CampSize = 62;
 
         static readonly Vector2 CampArea = new(300f, 120f);
 
