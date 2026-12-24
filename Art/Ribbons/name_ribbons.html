@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Source of Assets/Art/UI/Ribbons. Opened without parameters it shows every stage; ?s=<stage 0-5>&w=<s|l> draws one ribbon to export at 2x. -->
+<meta charset=utf-8><style>@font-face{font-family:Cx;src:url(../../Assets/Art/UI/Fonts/Caudex-Regular.ttf)}body{margin:0;overflow:hidden}svg{display:block}</style><body><script>
+const Q=new URLSearchParams(location.search),I='#16100d';
+let sd=1;const seed=n=>{sd=n*7919+13;for(let i=0;i<4;i++)rnd()};const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),grow=(k,from,span=.35)=>cl((k-from)/span);
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const f=(d,fill,sw=3.5)=>`<path d="${d}" fill="${fill}" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const hatch=(x0,dir,y0,y1,len,c,w=1.7)=>{let s='';for(let y=y0;y<=y1;y+=5){const l=len*(.45+rnd()*.75);s+=`M${x0} ${y}q${dir*l*.5} ${1.5+rnd()*2} ${dir*l} ${rnd()*2}`}return `<path d="${s}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`};
+const PT=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
+let uid=0;
+function ribbon(hw,k,sdv){ // hw half width of the body, k 0..1 damage
+ const h=33,W=hw,id='r'+uid++;
+ const paper=mix('#a88d62','#9a7852',k),tailC=mix('#7a6243','#4d3427',k);
+ // body outline: rips along both edges, each with its own start and depth
+ const edge=(y,dir,s)=>{seed(s);let a=[];const n=Math.round(W/11);for(let i=0;i<=n;i++){const x=-W+2*W*i/n,wave=Math.sin(x/W*Math.PI)*-5;const from=rnd()*1.1,dp=rnd(),j=rnd();let d=grow(k,from*.8+.1,.5)*(dir>0?6+dp*17:4+dp*9)*(Math.abs(x)>W*.88?1.15:.55);if(j>.72&&dir>0)d*=-.7;a.push([x+(rnd()-.5)*8*k,y+wave-dir*d])}return a};
+ const top=edge(-h,-1,sdv+1),bot=edge(h,1,sdv+2).reverse();
+ seed(sdv+3);
+ const body='M'+PT(top)+'L'+PT(bot)+'Z';
+ const tail=(s)=>{seed(s);let e=[];const n=12;for(let i=0;i<=n;i++){const t=i/n,v=t<.45?t/.45:1-(t-.45)/.55;let x=W+76-20*v,y=-h+14+(2*h-6)*t;const from=rnd()*.8;x-=grow(k,from+.08,.45)*(6+rnd()*30);e.push([x,y])}
+  const m=k*0;return `M${W-26} ${-h+16}C${W+6} ${-h+8} ${W+22} ${-h+24} ${PT([e[0]])}L${PT(e.slice(1))}C${W+32} ${h+24} ${W+14} ${h+4} ${W-26} ${h+15}Z`};
+ // holes
+ seed(sdv+4);let holes='';for(let i=0;i<9;i++){const side=i%2?1:-1,x=side*W*(.86+rnd()*.12),y=(rnd()-.5)*h*1.3,r=(3+rnd()*7)*grow(k,.3+rnd()*.5,.4),n=7;let p=[];for(let a=0;a<n;a++){const q=a/n*6.283,rr=r*(.6+rnd()*.7);p.push([x+Math.cos(q)*rr*1.3,y+Math.sin(q)*rr])}if(r>.5)holes+=`M${PT(p)}Z`}
+ const hol=side=>{seed(side);let s='';for(let i=0;i<3;i++){const x=W+18+rnd()*34,y=-4+rnd()*30,r=(3+rnd()*6)*grow(k,.35+rnd()*.4,.4);let p=[];for(let a=0;a<7;a++){const q=a/7*6.283,rr=r*(.6+rnd()*.7);p.push([x+Math.cos(q)*rr,y+Math.sin(q)*rr*1.2])}if(r>.5)s+=`M${PT(p)}Z`}return s};
+ // blood density field, thresholded with noise in the filter
+ seed(sdv+5);let field='';const blobs=[[-W-40,18,60],[W+44,14,60],[-W+8,h,46],[W-16,-h+8,44],[W*.45,h+4,42],[-W*.5,h+6,46],[-W*.15,-h-2,34],[W*.15,h+8,50],[-W*.75,-h,36],[W*.8,h,44]];
+ blobs.forEach(([x,y,r],i)=>{const g=grow(k,[.1,.25,.15,.3,.45,.38,.7,.6,.55,.2][i],.62);if(g>0)field+=`<circle cx="${x}" cy="${y}" r="${r*(.35+.95*g)}" fill="#000" fill-opacity="${.35+.55*g}"/>`});
+ field+=`<rect x="${-W-100}" y="-90" width="${2*W+200}" height="180" fill="#000" fill-opacity="${.4*k*k*k}"/>`;
+ // splatter and drips
+ seed(sdv+6);let sp='';for(let i=0;i<46;i++){const from=.1+rnd()*.85,x=(rnd()*2-1)*(W+60),y=(rnd()*2-1)*h*1.1+(Math.abs(x)>W?12:0),r=(1+rnd()*rnd()*6)*grow(k,from,.2);if(r>.4)sp+=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*(.8+rnd()*.5)}"/>`;else rnd()}
+ let dr='';seed(sdv+7);for(let i=0;i<9;i++){const x=(-.92+i*.23+(rnd()-.5)*.12)*W,g=grow(k,.35+rnd()*.5,.45),l=(9+rnd()*20)*g,w=2+rnd()*2.4;if(g>.05)dr+=`<path d="M${x-w-3} ${h-13}Q${x-w} ${h-6} ${x-w*.7} ${h+l*.6}Q${x-w*1.3} ${h+l+4} ${x} ${h+l+5}Q${x+w*1.3} ${h+l+4} ${x+w*.7} ${h+l*.6}Q${x+w} ${h-6} ${x+w+3} ${h-13}Z"/>`}
+ const B='#5c0f10',D='#2e0708';
+ const bloodIn=(shape,extra,hl)=>`<g clip-path="url(#${shape})"><g filter="url(#blood)"><g mask="url(#${id}c)">${field}</g></g>${extra}</g>`;
+ const mk=(n,d,hh)=>`<clipPath id="${id+n}"><path clip-rule="evenodd" d="${d}${hh}"/></clipPath><mask id="${id+n}m" maskUnits="userSpaceOnUse" x="-400" y="-100" width="800" height="200"><rect x="-400" y="-100" width="800" height="200" fill="#fff"/><path d="${hh}" fill="#000"/></mask>`;
+ const tR=tail(sdv+8),tL=tail(sdv+9),hR=hol(sdv+10),hL=hol(sdv+11);
+ const ring=hh=>hh?`<path d="${hh}" fill="none" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`:'';
+ const tl=(d,hh,n,flip)=>{seed(sdv+12);const inner=`${f(d,tailC)}${hatch(W+4,1,-h+20,h+10,34,I)}`;return `<g mask="url(#${id+n}m)" ${flip?'transform="scale(-1,1)"':''}>${inner}<g clip-path="url(#${id+n})"><g ${flip?'transform="scale(-1,1)"':''}><g filter="url(#blood)">${field}</g><g fill="${D}">${sp}</g></g></g>${ring(hh)}${f(`M${W-26} ${h-2}L${W} ${h-2}L${W-26} ${h+16}Z`,I,2)}</g>`};
+ seed(sdv+13);
+ const ink=mix('#2a1c12','#140808',k);
+ let eh='';for(let x=-W+20;x<W-20;x+=6+rnd()*3)eh+=`M${x} ${h-4-6*k}l${2+rnd()*2} ${-9*(.4+rnd()*.8)}`;
+ return `<defs><filter id="${id}s" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><mask id="${id}c" maskUnits="userSpaceOnUse" x="-400" y="-100" width="800" height="200"><rect x="-400" y="-100" width="800" height="200" fill="#fff"/><rect x="${-W*.93}" y="-19" width="${W*1.86}" height="40" rx="18" fill="#000" fill-opacity=".92" filter="url(#${id}s)"/></mask>${mk("b",body,holes)}${mk('t',tR,hR)}${mk('u',tL,hL)}</defs><g filter="url(#old)">${tl(tR,hR,'t',0)}${tl(tL,hL,'u',1)}<g fill="${D}" stroke="#16080a" stroke-width="1.5">${dr}</g><g mask="url(#${id}bm)">${f(body,paper)}<path d="${body}" fill="#7a1f16" fill-opacity="${.2*k}"/><g clip-path="url(#${id}b)">${hatch(W-3,-1,-h+6,h-4,24,ink)}${hatch(-W+3,1,-h+6,h-4,24,ink)}<path d="${eh}" stroke="${ink}" stroke-width="1.5"/></g>${bloodIn(id+'b',`<g fill="${B}">${sp}</g>`)}<path d="${body}" fill="none" stroke="${I}" stroke-width="3.5" stroke-linejoin="round"/>${ring(holes)}</g></g>`;
+}
+const defs=`<defs><filter id="blood" x="-15%" y="-40%" width="130%" height="190%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="4" seed="9" result="n"/><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="soft"/><feComposite in="soft" in2="n" operator="arithmetic" k1="0" k2="1" k3="1.5" k4="-1.2" result="a"/><feComponentTransfer in="a" result="b"><feFuncR type="linear" slope="0" intercept="0"/><feFuncG type="linear" slope="0"/><feFuncB type="linear" slope="0"/><feFuncA type="linear" slope="7" intercept="-.4"/></feComponentTransfer><feFlood flood-color="#5c0f10" result="c"/><feComposite in="c" in2="b" operator="in" result="wet"/><feComponentTransfer in="a" result="b2"><feFuncA type="linear" slope="7" intercept="-2.1"/></feComponentTransfer><feFlood flood-color="#3b090b"/><feComposite in2="b2" operator="in" result="dry"/><feMerge><feMergeNode in="wet"/><feMergeNode in="dry"/></feMerge></filter>
+<filter id="old" x="-15%" y="-40%" width="130%" height="190%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="g"/><feColorMatrix in="n" values="0 0 0 0 .05 0 0 0 0 .03 0 0 0 0 .02 2.6 0 0 0 -1.32" result="s"/><feComposite in="s" in2="g" operator="in" result="st"/><feMerge result="m"><feMergeNode in="g"/><feMergeNode in="st"/></feMerge><feDropShadow in="m" dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter></defs>`;
+const text=(t,s)=>`<text y="17" font-family="Cx" font-size="51" text-anchor="middle" fill="#120a07" stroke="#120a07" stroke-width="1.2">${t}</text>`;
+const LONG=206,SHORT=152;
+document.fonts.load('51px Cx').then(()=>{const st=Q.get('s');let H;
+ if(st!==null){const L=Q.get('w')=='l',w=L?600:490;H=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="180" viewBox="${-w/2} -90 ${w} 180">${defs}${ribbon(L?LONG:SHORT,st/5,L?100:300)}</svg>`}
+ else{let g='';const nm=['Rye Fields','Marshes','Old Forest'];for(let s=0;s<6;s++){g+=`<g transform="translate(${340},${95+s*176})">${ribbon(LONG,s/5,100)}${text('Bald Mountain',s)}</g><g transform="translate(${950},${95+s*176})">${ribbon(SHORT,s/5,300)}${text(nm[s%3],s)}</g>`}H=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1080"><rect width="1280" height="1080" fill="#3b4060"/>${defs}${g}</svg>`}
+ document.body.innerHTML=H});
+</script>

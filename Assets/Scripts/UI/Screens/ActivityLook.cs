@@ -5,7 +5,6 @@ namespace Featherguard.UI
 {
     public static class ActivityLook
     {
-        public const string StorySprite = "Flag";
         public const string UnlockSprite = "Unlock";
 
         public static string TypeSprite(ActivityType type) => type switch

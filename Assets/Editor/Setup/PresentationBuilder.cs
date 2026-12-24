@@ -32,7 +32,7 @@ namespace Featherguard.EditorTools
 
             var icons = IconFactory.CreateAll(ContentPaths.Icons);
             var sprites = icons.Values.ToList();
-            foreach (var path in Directory.GetFiles(ContentPaths.Portraits, "*.png").Concat(Directory.GetFiles(ContentPaths.MaterialIcons, "*.png")).Concat(Directory.GetFiles(ContentPaths.PotionIcons, "*.png")).Concat(Directory.GetFiles(ContentPaths.EquipmentIcons, "*.png")))
+            foreach (var path in Directory.GetFiles(ContentPaths.Portraits, "*.png").Concat(Directory.GetFiles(ContentPaths.MaterialIcons, "*.png")).Concat(Directory.GetFiles(ContentPaths.PotionIcons, "*.png")).Concat(Directory.GetFiles(ContentPaths.EquipmentIcons, "*.png")).Concat(Directory.GetFiles(ContentPaths.Ribbons, "*.png")))
                 sprites.Add(IconFactory.ImportSprite(path.Replace('\\', '/'), Vector4.zero));
 
             return new PresentationAssets
@@ -42,7 +42,11 @@ namespace Featherguard.EditorTools
                 Ring = CreateMaterial("Ring", "Sprites/Default", ring),
                 Toon = CreateMaterial("Toon", "Featherguard/Toon", null),
                 Sounds = SfxSynth.CreateAll(ContentPaths.Sounds),
-                Ui = seeder.Seed<UiSprites>($"{ContentPaths.Data}/UiSprites.asset", null, ui => ui.sprites = sprites.ToArray()),
+                Ui = seeder.Seed<UiSprites>($"{ContentPaths.Data}/UiSprites.asset", null, ui =>
+                {
+                    ui.sprites = sprites.ToArray();
+                    ui.titleFont = AssetDatabase.LoadAssetAtPath<Font>(ContentPaths.TitleFont);
+                }),
                 Icons = icons,
             };
         }

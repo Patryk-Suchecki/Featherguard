@@ -60,13 +60,13 @@
     {"name": "TerrainStronghold", "instance": "TerrainStronghold", "position": [0.0, 0.0, 0.0], "yaw": 0.0, "scale": 1.0}
   ],
   "lands": [
-    {"land": "RyeFields", "terrain": "TerrainRyeFields", "label": [-67.903, 1.781, -28.094], "activities": [-67.362, 1.404, -32.44]},
-    {"land": "Marshes", "terrain": "TerrainMarshes", "label": [33.312, 0.306, -26.945], "activities": [32.972, -0.09, -31.324]},
-    {"land": "BaldMountain", "terrain": "TerrainBaldMountain", "label": [-62.156, 9.046, 15.355], "activities": [-62.363, 5.177, 11.206]},
-    {"land": "OldForest", "terrain": "TerrainOldForest", "label": [64.055, 4.061, 8.599], "activities": [63.879, 1.435, 3.557]},
-    {"land": "Nav", "terrain": "TerrainNav", "label": [6.227, 7.823, 38.297], "activities": [6.144, 7.911, 31.496]}
+    {"land": "RyeFields", "terrain": "TerrainRyeFields", "label": [-56.235, 2.000, -20.020], "arena": [-38.555, 2.000, -30.741]},
+    {"land": "Marshes", "terrain": "TerrainMarshes", "label": [56.918, 1.000, -14.120], "arena": [40.911, 1.000, -18.725]},
+    {"land": "BaldMountain", "terrain": "TerrainBaldMountain", "label": [-67.478, 6.000, 37.519], "arena": [-47.268, 6.000, 26.823]},
+    {"land": "OldForest", "terrain": "TerrainOldForest", "label": [63.889, 3.000, 28.834], "arena": [64.070, 3.000, 20.877]},
+    {"land": "Nav", "terrain": "TerrainNav", "label": [4.139, 7.500, 37.017], "arena": [11.134, 7.500, 49.095]}
   ],
-  "stronghold": {"terrain": "TerrainStronghold", "label": [-4.401, 6.013, -21.191]},
+  "stronghold": {"terrain": "TerrainStronghold", "label": [-4.560, 6.000, -23.696]},
   "lights": [
     {"name": "LightCampfire", "group": "Stronghold", "position": [-4.5, 6.901, -13.72], "color": [1.0, 0.48, 0.16], "energy": 1000.0, "radius": 0.6},
     {"name": "LightRyeLantern", "group": "RyeFields", "position": [-19.587, 7.32, -20.599], "color": [1.0, 0.67, 0.29], "energy": 220.0, "radius": 0.3}

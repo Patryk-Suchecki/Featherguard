@@ -19,8 +19,6 @@ namespace Featherguard.EditorTools
         const float MoonIntensity = 3.2f;
         const float MoonShadow = 0.6f;
         const float FogDensity = 0.006f;
-        const float ReferenceHeight = 1080f;
-        const float LabelHalfHeight = 42f;
         const float MistParticleSize = 2.4f;
         const float MistParticlesPerSquareUnit = 8f;
         const float MistLift = 0.35f;
@@ -80,13 +78,14 @@ namespace Featherguard.EditorTools
             SceneEffects.Create(map, layout.effects.Where(e => e.kind != LockedMistKind).Select(Scaled), Environment.Materials);
             var mists = Group(map, "Locked Mist", Vector3.zero);
             var built = config.world.lands
-                .Select(definition => Land(definition, layout, mists, camera))
+                .Select(definition => Land(definition, layout, mists))
                 .ToArray();
 
             var bootstrap = new GameObject("Game").AddComponent<WorldMapBootstrap>();
             var serialized = new SerializedObject(bootstrap);
             serialized.FindProperty("config").objectReferenceValue = config;
             serialized.FindProperty("sceneCamera").objectReferenceValue = camera;
+            serialized.FindProperty("camp").objectReferenceValue = Camp(layout.stronghold);
             SerializedArray.Set(serialized.FindProperty("lands"), built);
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -140,32 +139,43 @@ namespace Featherguard.EditorTools
             extent = effect.extent.Select(v => v * MapScale).ToArray(),
         };
 
-        WorldMapLand Land(LandDefinition definition, WorldMapLayout layout, Transform mists, Camera camera)
+        WorldMapLand Land(LandDefinition definition, WorldMapLayout layout, Transform mists)
         {
             var placement = layout.lands.First(l => l.land == definition.name);
             var terrain = terrains[placement.terrain];
             var root = terrain.parent;
-            var mesh = terrain.GetComponentInChildren<MeshFilter>();
-            mesh.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh.sharedMesh;
+            var mesh = TapArea(terrain);
 
-            var label = Group(root, "Label", Point(placement.label) + camera.transform.up * LabelHalfHeight * UnitsPerPixel(camera, Point(placement.label)));
-            var activities = Group(root, "Activities", Point(placement.activities));
+            var label = Group(root, "Label", Point(placement.label));
+            var arena = Group(root, "Arena", Point(placement.arena));
             var mist = layout.effects.First(e => e.kind == LockedMistKind && e.land == placement.land);
             var cover = LockedMist(mists, mist.name, mesh);
 
             var land = new SerializedObject(root.gameObject.AddComponent<WorldMapLand>());
             land.FindProperty("land").objectReferenceValue = definition;
-            land.FindProperty("activitiesAnchor").objectReferenceValue = activities;
+            land.FindProperty("arenaAnchor").objectReferenceValue = arena;
             land.FindProperty("labelAnchor").objectReferenceValue = label;
             land.FindProperty("lockedCover").objectReferenceValue = cover;
             land.ApplyModifiedPropertiesWithoutUndo();
             return root.GetComponent<WorldMapLand>();
         }
 
-        static float UnitsPerPixel(Camera camera, Vector3 point)
+        WorldMapCamp Camp(StrongholdPlacement placement)
         {
-            float depth = Vector3.Dot(point - camera.transform.position, camera.transform.forward);
-            return 2f * depth * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad) / ReferenceHeight;
+            var terrain = terrains[placement.terrain];
+            TapArea(terrain);
+            var camp = terrain.parent.gameObject.AddComponent<WorldMapCamp>();
+            var serialized = new SerializedObject(camp);
+            serialized.FindProperty("labelAnchor").objectReferenceValue = Group(terrain.parent, "Label", Point(placement.label));
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return camp;
+        }
+
+        static MeshFilter TapArea(Transform terrain)
+        {
+            var mesh = terrain.GetComponentInChildren<MeshFilter>();
+            mesh.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh.sharedMesh;
+            return mesh;
         }
 
         static GameObject LockedMist(Transform parent, string name, MeshFilter terrain)
