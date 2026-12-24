@@ -8,6 +8,7 @@ namespace Featherguard.Battle.Presentation
     public class UnitView : MonoBehaviour
     {
         bool modelVisible = true;
+        bool surfaced;
 
         public BattleUnit Unit { get; private set; }
         public UnitDefinition Definition => Unit.Definition;
@@ -43,11 +44,19 @@ namespace Featherguard.Battle.Presentation
             Ring = ring;
         }
 
-        public void Show(UnitSnapshot state)
+        public void Show(UnitSnapshot state, float sink = 0f)
         {
             State = state;
             ShowModel(!state.Statuses.Any(s => s.Definition.LeavesField));
+            if (sink <= 0f) surfaced = false;
+            Reaction.SinkTo(surfaced ? 0f : sink * Height);
             Changed?.Invoke();
+        }
+
+        public void Surface()
+        {
+            surfaced = true;
+            Reaction.SinkTo(0f);
         }
 
         void ShowModel(bool visible)

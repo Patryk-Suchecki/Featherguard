@@ -61,6 +61,7 @@ namespace Featherguard.Battle
             {
                 float weight = 1f + profile.woundedWeight * (1f - h.HealthFraction);
                 if (expected * h.Stat(StatType.DamageTaken) >= h.Health) weight += profile.finishWeight;
+                if (h.Statuses.Any(s => s.ConsumedByDamage)) weight *= profile.sleeperWeight;
                 return weight * h.Stat(StatType.DamageTaken);
             }, random);
         }

@@ -53,6 +53,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: af577e13b2322c54cb97c120a6ee0990, type: 2}
   - {fileID: 11400000, guid: 72c1add4a0ce7694e9ade7a5588af1ce, type: 2}
   - {fileID: 11400000, guid: 53a47e5c34bf04b459262f5fd1e2d49e, type: 2}
+  - {fileID: 11400000, guid: f0a2f3840fc2ad34e96a221c5f212ff2, type: 2}
+  - {fileID: 11400000, guid: c0765982cb97f274091facbcc3732196, type: 2}
+  - {fileID: 11400000, guid: 2f11b834d07135d4fbf662b9f74bf193, type: 2}
+  - {fileID: 11400000, guid: a42547ce4c4b58a4f99fa75c73aa2732, type: 2}
+  - {fileID: 11400000, guid: a2b5a0e1e0833dc458a563eb2c675ec8, type: 2}
+  - {fileID: 11400000, guid: e24413d832dde4748b10c7af22e7385a, type: 2}
+  - {fileID: 11400000, guid: 80044bd8aaf873645bf88590125de101, type: 2}
+  - {fileID: 11400000, guid: fda2169ccbc445444a3b837153c0740f, type: 2}
   minActivitiesPerLand: 1
   maxActivitiesPerLand: 3
   easyAtMost: -2

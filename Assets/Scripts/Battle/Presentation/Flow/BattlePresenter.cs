@@ -25,7 +25,7 @@ namespace Featherguard.Battle.Presentation
         {
             Rage = new RageMeter(rage.Max, rage.Value);
             router = new BattleEventRouter(host);
-            stage = new UnitStage(config, factory, view, feedback, host);
+            stage = new UnitStage(config, factory, visuals.Statuses, view, feedback, host);
             stage.Register(router);
             new BattleAnnouncer(config, view, feedback, stage, Rage).Register(router);
             actions = new ActionPlayback(config, visuals, view, feedback, host, stage, router);

@@ -11,6 +11,9 @@ namespace Featherguard.Battle.Presentation
         const string CleansedText = "Cleansed";
         const string EvadedText = "Dodged!";
         const string FreedText = "Free!";
+        const string MisledText = "Led astray!";
+        const string WokenText = "Awake!";
+        const string UnravelledText = "Unravelled!";
         const string ActionGivenText = "Acts again!";
 
         readonly BattlePresentationConfig config;
@@ -44,7 +47,10 @@ namespace Featherguard.Battle.Presentation
             router.OnInstant<Cleansed>(ShowCleanse);
             router.OnInstant<Evaded>(ShowEvade);
             router.OnInstant<ActionGiven>(ShowActionGiven);
-            router.OnInstant<Freed>(ShowFreed);
+            router.OnInstant<Freed>(e => ShowWord(e.Unit, FreedText, PopupKind.Heal));
+            router.OnInstant<Woken>(e => ShowWord(e.Unit, WokenText, PopupKind.Heal));
+            router.OnInstant<Misled>(e => ShowWord(e.Unit, MisledText, PopupKind.Buff));
+            router.OnInstant<Unravelled>(e => ShowWord(e.Unit, UnravelledText, PopupKind.Buff));
         }
 
         public IEnumerator WindUp(EnemyWindup e, IEnumerable<BattleUnit> targets)
@@ -53,6 +59,7 @@ namespace Featherguard.Battle.Presentation
             var look = visuals.LookOf(e.Ability);
             if (actor == null || look.delivery == null) yield break;
             if (e.Ability == e.Actor.Special) yield return Announce(e.Ability);
+            actor.Surface();
             windup = ContextOf(actor, e.Ability, look, targets);
             yield return look.delivery.WindUp(windup, config.blockLead);
         }
@@ -84,6 +91,7 @@ namespace Featherguard.Battle.Presentation
             if (context == null || context.Actor != actor || context.Ability != ability)
             {
                 if (e.Special) yield return Announce(ability);
+                if (actor != null && ability.IsDamaging) actor.Surface();
                 context = null;
             }
 
@@ -202,11 +210,11 @@ namespace Featherguard.Battle.Presentation
                 view.Popup(unit.Top + Vector3.up * 0.35f, ActionGivenText, PopupKind.Buff);
         }
 
-        void ShowFreed(Freed e)
+        void ShowWord(BattleUnit owner, string word, PopupKind kind)
         {
-            var unit = stage.ViewOf(e.Unit);
+            var unit = stage.ViewOf(owner);
             if (unit != null)
-                view.Popup(unit.Top + Vector3.up * 0.35f, FreedText, PopupKind.Heal);
+                view.Popup(unit.Top + Vector3.up * 0.35f, word, kind);
         }
 
         void ShowCleanse(Cleansed e)

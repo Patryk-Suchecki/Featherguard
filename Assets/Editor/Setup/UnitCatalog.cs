@@ -77,7 +77,40 @@ namespace Featherguard.EditorTools
             Add("Klobuk", "Kłobuk", Team.Enemies, 800, 2.4f, 1f, "KlobukAttack", null, null, u => u.slotSize = 2);
             Add("Skrzat", "Skrzat", Team.Enemies, 100, 1.05f, 0.7f, "SkrzatAttack", null, null, model: "Grunt");
             AddRyeFields();
+            AddMarshes();
             return (units, visuals.ToArray());
+
+            void AddMarshes()
+            {
+                Add("DrownedMan", "Drowned Man", Team.Enemies, 160, 1.5f, 1.1f, "DrownedManAttack", null, "DrownedManSpecial", u =>
+                {
+                    u.ai.specialEvery = 3;
+                    u.ai.firstSpecialAfter = 1;
+                }, model: "Grunt");
+                Add("Wisp", "Will-o'-the-Wisp", Team.Enemies, 80, 1.5f, 0.5f, "WispAttack", null, null, model: "Spitter");
+                Add("BogHag", "Bog Hag", Team.Enemies, 140, 1.5f, 1.1f, "BogHagAttack", null, "BogHagSpecial", u =>
+                {
+                    u.ai.specialEvery = 3;
+                    u.ai.firstSpecialAfter = 1;
+                }, model: "Spitter");
+                Add("Rusalka", "Rusalka", Team.Enemies, 130, 1.5f, 0.9f, "RusalkaAttack", null, "RusalkaSpecial", u =>
+                {
+                    u.ai.specialEvery = 2;
+                    u.ai.firstSpecialAfter = 1;
+                }, model: "Shaman");
+                Add("Kikimora", "Kikimora", Team.Enemies, 130, 1.5f, 0.8f, "KikimoraAttack", null, null, model: "Guard");
+                Add("Rokita", "Rokita", Team.Enemies, 320, 2.26f, 0.9f, "RokitaAttack", null, "RokitaSpecial", u =>
+                {
+                    u.ai.actionsPerTurn = 2;
+                    u.ai.specialEvery = 3;
+                    u.ai.firstSpecialAfter = 1;
+                }, model: "Bies");
+                Add("Wodnik", "Wodnik", Team.Enemies, 380, 1.5f, 1.6f, "WodnikAttack", null, null, u =>
+                {
+                    u.slotSize = 2;
+                    u.traits = new ItemTrait[] { new SoulKeeperTrait { heal = 60, damageBonus = 0.2f } };
+                }, model: "Chieftain");
+            }
 
             void AddRyeFields()
             {

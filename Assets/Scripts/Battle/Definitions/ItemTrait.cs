@@ -122,6 +122,25 @@ namespace Featherguard.Battle
     }
 
     [Serializable]
+    public sealed class SoulKeeperTrait : ItemTrait
+    {
+        [Tooltip("Health restored for every ally who falls.")]
+        [Min(0)] public int heal = 60;
+        [Tooltip("Extra damage for the rest of the fight for every ally who falls (0.2 = +20%).")]
+        [Min(0f)] public float damageBonus = 0.2f;
+
+        public override string Summary => $"every ally who falls heals him for {heal} and gives him +{Percent(damageBonus)} damage";
+
+        public override void OnAllyFallen(BattleState state, BattleUnit owner, BattleUnit ally)
+        {
+            if (!owner.IsAlive) return;
+            state.Log.Emit(new SoulTaken { Unit = owner, Soul = ally });
+            owner.AddModifier(new StatModifier(StatType.Damage, multiply: damageBonus));
+            state.Restore(owner, heal);
+        }
+    }
+
+    [Serializable]
     public sealed class ResistStatusTrait : ItemTrait
     {
         public StatusDefinition status;

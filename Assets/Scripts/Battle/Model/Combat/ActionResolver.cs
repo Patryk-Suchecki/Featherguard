@@ -28,6 +28,7 @@ namespace Featherguard.Battle
 
         void Perform(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen, ActionTiming timing, bool rewardsTiming)
         {
+            chosen = Misdirected(actor, ability, chosen);
             var targets = Targeting.Resolve(ability, chosen, state.AlliesOf(actor), state.OpponentsOf(actor), state.Random);
             if (targets.Count == 0) return;
             if (!ability.IsDamaging && !ability.alwaysTimed) timing = ActionTiming.None;
@@ -57,6 +58,15 @@ namespace Featherguard.Battle
                     if (!effect.AppliesPerTarget)
                         effect.Apply(new EffectContext(state, actor, actor, ability, timing));
             state.Log.Pop();
+        }
+
+        BattleUnit Misdirected(BattleUnit actor, AbilityDefinition ability, BattleUnit chosen)
+        {
+            if (ability.target != AbilityTarget.Enemy || !ability.IsDamaging || !actor.Statuses.Any(s => s.Misdirects)) return chosen;
+            var others = Targeting.Candidates(actor, ability, state.AlliesOf(actor), state.OpponentsOf(actor)).Where(u => u != chosen).ToList();
+            if (others.Count == 0) return chosen;
+            state.Log.Emit(new Misled { Unit = actor });
+            return others[state.Random.Range(0, others.Count)];
         }
 
         void ResolveOn(BattleUnit actor, AbilityDefinition ability, BattleUnit target, ActionTiming timing)

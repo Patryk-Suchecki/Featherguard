@@ -267,6 +267,28 @@ namespace Featherguard.Battle
     }
 
     [Serializable]
+    public sealed class DiveEffect : AbilityEffect
+    {
+        [Tooltip("The status of a diver. Never used by the last one its opponents can still aim at.")]
+        public StatusDefinition status;
+        [Min(1)] public int turns = 1;
+
+        public override string Summary => Application.Summary;
+        public override bool WorksNow(BattleState state, BattleUnit actor) => state.AlliesOf(actor).Living.Any(u => u != actor && !u.Hidden);
+        public override void Apply(in EffectContext context) => context.State.TryApplyStatus(context.Actor, context.Actor, Application, context.Timing);
+
+        StatusApplication Application => new() { status = status, turns = turns, onSelf = true };
+    }
+
+    [Serializable]
+    public sealed class UnravelEffect : AbilityEffect
+    {
+        public override string Summary => "removes the Shield and every other helpful status";
+
+        public override void Apply(in EffectContext context) => context.State.Unravel(context.Target);
+    }
+
+    [Serializable]
     public sealed class OrderAttackEffect : AbilityEffect
     {
         [Min(1)] public int times = 1;

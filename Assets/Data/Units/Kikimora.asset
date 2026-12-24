@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08598dafcf7395468855c9b59db31d1, type: 3}
+  m_Name: Kikimora
+  m_EditorClassIdentifier: Featherguard.Battle::Featherguard.Battle.UnitDefinition
+  displayName: Kikimora
+  team: 1
+  heroClass: 0
+  maxHealth: 130
+  slotSize: 1
+  extraCritChance: 0
+  attack: {fileID: 11400000, guid: b5ee298b7c9d55840be927e84c4b1a42, type: 2}
+  support: {fileID: 0}
+  special: {fileID: 0}
+  talents: []
+  traits: []
+  ai:
+    actionsPerTurn: 1
+    specialEvery: 0
+    firstSpecialAfter: 0
+    sharedSpecial: 0
+    supportChance: 0.45
+    healThreshold: 0.6
+    healChance: 0.75
+    woundedWeight: 2
+    sleeperWeight: 0.25
+    finishWeight: 3
+  boss:
+    enrageAt: 0
+    enrageDamageBonus: 0.4
+    enrageSummons: []
+  references:
+    version: 2
+    RefIds: []

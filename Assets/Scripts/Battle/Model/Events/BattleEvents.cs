@@ -119,6 +119,27 @@ namespace Featherguard.Battle
         public BattleUnit Unit;
     }
 
+    public sealed class Misled : BattleEvent
+    {
+        public BattleUnit Unit;
+    }
+
+    public sealed class Woken : BattleEvent
+    {
+        public BattleUnit Unit;
+    }
+
+    public sealed class Unravelled : BattleEvent
+    {
+        public BattleUnit Unit;
+    }
+
+    public sealed class SoulTaken : BattleEvent
+    {
+        public BattleUnit Unit;
+        public BattleUnit Soul;
+    }
+
     public sealed class ActionGiven : BattleEvent
     {
         public BattleUnit Unit;

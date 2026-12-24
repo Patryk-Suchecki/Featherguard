@@ -194,6 +194,26 @@ namespace Featherguard.EditorTools
                 Add("BanditSpecial", "Whistle", AbilityTarget.Self, Instant, "Cast", grain, SfxId.Whoosh, SfxId.Buff, effects: new SummonEffect());
             }
 
+            void AddMarshes()
+            {
+                var water = new Color(0.35f, 0.6f, 0.65f);
+                var wisp = new Color(0.56f, 0.88f, 0.78f);
+                var venom = new Color(0.5f, 0.75f, 0.2f);
+                var song = new Color(0.7f, 0.7f, 1f);
+
+                Add("DrownedManAttack", "Cold Grip", AbilityTarget.Enemy, Melee, "Attack", water, SfxId.Whoosh, SfxId.Smash, effects: Damage(26));
+                Add("DrownedManSpecial", "Under the Water", AbilityTarget.Self, Instant, "Cast", water, SfxId.Whoosh, SfxId.Magic, effects: new DiveEffect { status = statuses["Submerged"] });
+                Add("WispAttack", "Cold Flame", AbilityTarget.Enemy, Magic, "Attack", wisp, SfxId.Magic, SfxId.Hit, effects: new[] { Damage(16), Status("Astray") });
+                Add("BogHagAttack", "Poison Brew", AbilityTarget.Enemy, Magic, "Attack", venom, SfxId.Magic, SfxId.Hit, effects: new[] { Damage(14), Status("Poison", 3, 8) });
+                Add("BogHagSpecial", "Bog Miasma", AbilityTarget.AllEnemies, Instant, "Cast", venom, SfxId.Magic, SfxId.Magic, effects: Status("Weaken", 2));
+                Add("RusalkaAttack", "Drowning Touch", AbilityTarget.Enemy, Melee, "Attack", water, SfxId.Slash, SfxId.Hit, effects: Damage(22));
+                Add("RusalkaSpecial", "Song from the Deep", AbilityTarget.Enemy, Instant, "Cast", song, SfxId.Magic, SfxId.Buff, charge: 1, effects: Status("Asleep", 2));
+                Add("KikimoraAttack", "Unravel", AbilityTarget.Enemy, Melee, "Attack", new Color(0.8f, 0.75f, 0.65f), SfxId.Slash, SfxId.Hit, effects: new[] { new UnravelEffect(), Damage(26) });
+                Add("RokitaAttack", "Lantern Staff", AbilityTarget.Enemy, Melee, "Attack", Ember, SfxId.Slash, SfxId.Smash, heavy: true, effects: Damage(26));
+                Add("RokitaSpecial", "Devil's Bargain", AbilityTarget.Enemy, Instant, "Cast", Ember, SfxId.Rage, SfxId.Buff, effects: Status("Bargain", 2));
+                Add("WodnikAttack", "Undertow", AbilityTarget.Enemy, Melee, "Attack", water, SfxId.Whoosh, SfxId.Smash, heavy: true, effects: Damage(38));
+            }
+
             Add("GruntAttack", "Club", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Hit, effects: Damage(15));
             Add("ShamanAttack", "Hex", AbilityTarget.Enemy, Magic, "Attack", new Color(0.8f, 0.4f, 1f), SfxId.Magic, SfxId.Hit, effects: new[] { Damage(12), Status("Weaken", chance: 0.5f) });
             Add("ShamanSupport", "Dark Mending", AbilityTarget.Ally, Instant, "Cast", new Color(0.8f, 0.45f, 1f), SfxId.None, SfxId.Heal, effects: Heal(25));
@@ -210,6 +230,7 @@ namespace Featherguard.EditorTools
             Add("KlobukAttack", "Grain Thresher", AbilityTarget.Enemy, Melee, "Attack", new Color(1f, 0.72f, 0.2f), SfxId.Rage, SfxId.Smash, heavy: true, charge: 3, effects: Damage(150));
             Add("SkrzatAttack", "Dizzy Knock", AbilityTarget.Enemy, Melee, "Attack", new Color(0.85f, 0.75f, 0.45f), SfxId.Slash, SfxId.Hit, effects: new[] { Damage(12), Status("Stun") });
             AddRyeFields();
+            AddMarshes();
             AddHeroes();
             return (abilities, visuals.ToArray());
         }

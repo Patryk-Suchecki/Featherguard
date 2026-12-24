@@ -21,6 +21,8 @@ namespace Featherguard.Battle
         public virtual bool Hides => false;
         public virtual bool LeavesField => false;
         public virtual bool EndsWithSource => false;
+        public virtual bool Misdirects => false;
+        public virtual bool ConsumedByDamage => false;
         public virtual int ShatterDamage => 0;
         public virtual IEnumerable<StatusApplication> RetaliationStatuses => Array.Empty<StatusApplication>();
         public virtual bool Blocks(StatusDefinition status) => false;
@@ -70,6 +72,18 @@ namespace Featherguard.Battle
     public sealed class EndWithSource : StatusBehaviour
     {
         public override bool EndsWithSource => true;
+    }
+
+    [Serializable]
+    public sealed class Misdirect : StatusBehaviour
+    {
+        public override bool Misdirects => true;
+    }
+
+    [Serializable]
+    public sealed class ConsumeOnDamage : StatusBehaviour
+    {
+        public override bool ConsumedByDamage => true;
     }
 
     [Serializable]

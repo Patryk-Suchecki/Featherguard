@@ -11,8 +11,10 @@ namespace Featherguard.Battle.Presentation
         Material[][] flashes;
         Transform model;
         Vector3 modelHome;
+        float depth;
         Coroutine flashRoutine;
         Coroutine knockbackRoutine;
+        Coroutine sinkRoutine;
 
         public void Init(Material flashMaterial, Transform modelRoot)
         {
@@ -33,6 +35,33 @@ namespace Featherguard.Battle.Presentation
         {
             if (knockbackRoutine != null) StopCoroutine(knockbackRoutine);
             knockbackRoutine = StartCoroutine(KnockbackRoutine(direction, distance));
+        }
+
+        public void SinkTo(float newDepth)
+        {
+            if (Mathf.Approximately(depth, newDepth)) return;
+            depth = newDepth;
+            if (sinkRoutine != null) StopCoroutine(sinkRoutine);
+            sinkRoutine = StartCoroutine(SinkRoutine());
+        }
+
+        IEnumerator SinkRoutine()
+        {
+            const float sinkTime = 0.3f;
+            float start = modelHome.y;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / sinkTime)
+            {
+                MoveHome(Mathf.SmoothStep(start, -depth, t));
+                yield return null;
+            }
+            MoveHome(-depth);
+            sinkRoutine = null;
+        }
+
+        void MoveHome(float height)
+        {
+            modelHome.y = height;
+            if (knockbackRoutine == null) model.localPosition = modelHome;
         }
 
         IEnumerator FlashRoutine(float duration)

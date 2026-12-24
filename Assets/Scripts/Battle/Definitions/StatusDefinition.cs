@@ -36,6 +36,8 @@ namespace Featherguard.Battle
         public bool Hides => Any(b => b.Hides);
         public bool LeavesField => Any(b => b.LeavesField);
         public bool EndsWithSource => Any(b => b.EndsWithSource);
+        public bool Misdirects => Any(b => b.Misdirects);
+        public bool ConsumedByDamage => Any(b => b.ConsumedByDamage);
         public int ShatterDamage => behaviours.Where(b => b != null).Sum(b => b.ShatterDamage);
         public IEnumerable<StatusApplication> RetaliationStatuses => behaviours.Where(b => b != null).SelectMany(b => b.RetaliationStatuses);
         public bool Blocks(StatusDefinition status) => Any(b => b.Blocks(status));
