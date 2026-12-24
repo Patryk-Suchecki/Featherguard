@@ -17,7 +17,6 @@ MonoBehaviour:
   hits: 1
   effects:
   - rid: 2988852411375026236
-  - rid: 2988852411375026237
   alwaysTimed: 1
   references:
     version: 2
@@ -26,13 +25,3 @@ MonoBehaviour:
       type: {class: DamageEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
       data:
         power: 50
-    - rid: 2988852411375026237
-      type: {class: ApplyStatusEffect, ns: Featherguard.Battle, asm: Featherguard.Battle}
-      data:
-        application:
-          status: {fileID: 11400000, guid: 9ed2d30f57628cf47a79c05b0c8892b2, type: 2}
-          turns: 1
-          potency: 0
-          chance: 1
-          onSelf: 0
-          condition: 1

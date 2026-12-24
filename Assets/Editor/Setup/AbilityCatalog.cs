@@ -119,7 +119,7 @@ namespace Featherguard.EditorTools
                     effects: new OrderAttackEffect());
                 Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, Magic, "Attack", storm, SfxId.Magic, SfxId.Smash, heavy: true,
                     gesture: new SignGesture { shape = GestureShape.Lightning, size = 260f, showTime = 0.8f, drawTime = 2.2f, goodScore = 0.82f, perfectScore = 0.91f }, alwaysTimed: true,
-                    effects: new[] { Damage(50), Status("Stun", perfect: true) });
+                    effects: new[] { Damage(50) });
 
                 var blood = new Color(0.75f, 0.1f, 0.12f);
                 var shadow = new Color(0.45f, 0.3f, 0.7f);
