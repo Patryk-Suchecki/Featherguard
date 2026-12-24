@@ -35,16 +35,24 @@ namespace Featherguard.EditorTools
             ["Nav"] = "Boss of Nav",
         };
 
-        static readonly (string Id, int Threat)[] TestFights =
+        static readonly (string Id, string Land, int Threat)[] TestFights =
         {
-            ("TestBoundary", 1),
-            ("TestStubble", 2),
-            ("TestNoon", 2),
-            ("TestGrave", 3),
-            ("TestHighwaymen", 3),
-            ("TestSack", 4),
-            ("TestFullMoon", 5),
-            ("TestHarvest", 6),
+            ("TestBoundary", "RyeFields", 1),
+            ("TestStubble", "RyeFields", 2),
+            ("TestNoon", "RyeFields", 2),
+            ("TestGrave", "RyeFields", 3),
+            ("TestHighwaymen", "RyeFields", 3),
+            ("TestSack", "RyeFields", 4),
+            ("TestFullMoon", "RyeFields", 5),
+            ("TestHarvest", "RyeFields", 6),
+            ("TestLights", "Marshes", 1),
+            ("TestJetty", "Marshes", 2),
+            ("TestBrew", "Marshes", 2),
+            ("TestReeds", "Marshes", 3),
+            ("TestYarn", "Marshes", 3),
+            ("TestSouls", "Marshes", 4),
+            ("TestBargain", "Marshes", 5),
+            ("TestBlackWater", "Marshes", 6),
         };
 
         public static WorldDefinition Build(Seeder seeder)
@@ -87,8 +95,8 @@ namespace Featherguard.EditorTools
                 EditorUtility.SetDirty(land);
             }
 
-            var testFights = TestFights.Select(row => (row.Id, row.Threat, Encounter: Encounter(row.Id)))
-                .Select(row => Activity(row.Id, row.Encounter.displayName, row.Encounter.waves.Length > 1 ? ActivityType.WavesFight : ActivityType.SingleFight, lands["RyeFields"], row.Encounter, row.Threat, 0))
+            var testFights = TestFights.Select(row => (row.Id, row.Land, row.Threat, Encounter: Encounter(row.Id)))
+                .Select(row => Activity(row.Id, row.Encounter.displayName, row.Encounter.waves.Length > 1 ? ActivityType.WavesFight : ActivityType.SingleFight, lands[row.Land], row.Encounter, row.Threat, 0))
                 .ToArray();
 
             AddBuildingFight(seeder, lands["RyeFields"], Building.WiseWomansHut, "Wise Woman's Garden", Encounter("WiseWomansGarden"), 1, 0);

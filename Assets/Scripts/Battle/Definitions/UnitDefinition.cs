@@ -1,4 +1,5 @@
 using System;
+using Featherguard.Core;
 using UnityEngine;
 
 namespace Featherguard.Battle
@@ -24,6 +25,8 @@ namespace Featherguard.Battle
         [Range(0f, 1f)] public float healChance = 0.75f;
         [Tooltip("Extra targeting weight for wounded heroes.")]
         [Min(0f)] public float woundedWeight = 2f;
+        [Tooltip("Targeting weight of a hero whom damage would wake up (1 = like anyone else).")]
+        [Min(0f)] public float sleeperWeight = 0.25f;
         [Tooltip("Extra targeting weight for heroes the attack would finish.")]
         [Min(0f)] public float finishWeight = 3f;
     }
@@ -55,6 +58,8 @@ namespace Featherguard.Battle
         public AbilityDefinition special;
         [Tooltip("The talent choices of a hero, one tier for every talent level.")]
         public TalentTier[] talents = new TalentTier[0];
+        [Tooltip("What the unit does on its own, for example when an ally falls. The start of a battle counts for heroes only.")]
+        [SerializeReference, SubclassSelector] public ItemTrait[] traits = new ItemTrait[0];
         public EnemyAiProfile ai = new();
         public BossProfile boss = new();
     }

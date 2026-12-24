@@ -48,6 +48,17 @@ namespace Featherguard.Tests
         }
 
         [Test]
+        public void ASummary_DescribesDivesUnravellingAndSoulKeepers()
+        {
+            var dive = Ability(AbilityTarget.Self, 1, new DiveEffect { status = Status("Submerged") });
+            var unravel = Ability(AbilityTarget.Enemy, 1, new UnravelEffect(), new DamageEffect { power = 18 });
+
+            Assert.AreEqual("Itself: gives itself Submerged for 1 turn.", dive.Summary);
+            Assert.AreEqual("One enemy: removes the Shield and every other helpful status; 18 damage.", unravel.Summary);
+            Assert.AreEqual("every ally who falls heals him for 60 and gives him +20% damage", new SoulKeeperTrait().Summary);
+        }
+
+        [Test]
         public void ASummary_CountsHitsChancesAndStatusesOnSelf()
         {
             var stun = Status("Stun", new SkipTurn());

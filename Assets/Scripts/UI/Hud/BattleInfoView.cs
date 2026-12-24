@@ -49,7 +49,7 @@ namespace Featherguard.UI
                 Line("Statuses: " + string.Join(", ", unit.ActiveStatuses.Select(StatusText)), 28, TextColor);
             var gear = unit.Traits.Except(unit.Talents.SelectMany(t => t.traits)).ToList();
             if (gear.Count > 0)
-                Line("Equipment: " + string.Join("; ", gear.Select(t => t.Summary)), 28, TextColor);
+                Line((hero ? "Equipment: " : "Passive: ") + string.Join("; ", gear.Select(t => t.Summary)), 28, TextColor);
             foreach (var talent in unit.Talents)
                 Line($"<color=#A8A8B8>Talent</color>  <b>{talent.displayName}</b>  {talent.description}", 28, TextColor);
             Ability("Attack", unit.Attack);

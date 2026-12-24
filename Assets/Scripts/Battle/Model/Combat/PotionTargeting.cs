@@ -10,6 +10,7 @@ namespace Featherguard.Battle
             PotionTarget.Hero => heroes.Living,
             PotionTarget.FallenHero => heroes.Where(h => !h.IsAlive),
             PotionTarget.AllHeroes => potion.TargetsFallen ? heroes : heroes.Living,
+            PotionTarget.Enemy => enemies.Targetable,
             _ => enemies.Living,
         };
 

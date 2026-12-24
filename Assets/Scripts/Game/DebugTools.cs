@@ -149,7 +149,10 @@ namespace Featherguard.Game
                     .ToArray()))
                 .Append(new DebugAction("Test fights", config.world.testFights
                     .Where(a => a != null)
-                    .Select(a => new DebugAction($"{a.displayName} (threat {a.threat})", () => StartFight(config, a)))
+                    .GroupBy(a => a.land)
+                    .Select(land => new DebugAction(land.Key.displayName, land
+                        .Select(a => new DebugAction($"{a.displayName} (threat {a.threat})", () => StartFight(config, a)))
+                        .ToArray()))
                     .ToArray()))
                 .ToArray();
 

@@ -13,9 +13,12 @@ namespace Featherguard.EditorTools
             var visuals = new List<StatusVisuals>();
 
             void Add(string id, string name, string announcement, Color tint, string icon, bool harmful, params StatusBehaviour[] behaviours) =>
-                AddStacking(id, name, announcement, tint, icon, harmful, 1, behaviours);
+                AddFull(id, name, announcement, tint, icon, harmful, 1, 0f, behaviours);
 
-            void AddStacking(string id, string name, string announcement, Color tint, string icon, bool harmful, int maxStacks, params StatusBehaviour[] behaviours)
+            void AddStacking(string id, string name, string announcement, Color tint, string icon, bool harmful, int maxStacks, params StatusBehaviour[] behaviours) =>
+                AddFull(id, name, announcement, tint, icon, harmful, maxStacks, 0f, behaviours);
+
+            void AddFull(string id, string name, string announcement, Color tint, string icon, bool harmful, int maxStacks, float sink, params StatusBehaviour[] behaviours)
             {
                 var status = seeder.Seed<StatusDefinition>($"{ContentPaths.Statuses}/{id}.asset", s =>
                 {
@@ -27,7 +30,11 @@ namespace Featherguard.EditorTools
                     s.behaviours = behaviours;
                 });
                 statuses[id] = status;
-                visuals.Add(seeder.Seed<StatusVisuals>($"{ContentPaths.StatusVisuals}/{id}.asset", v => v.tint = tint, v =>
+                visuals.Add(seeder.Seed<StatusVisuals>($"{ContentPaths.StatusVisuals}/{id}.asset", v =>
+                {
+                    v.tint = tint;
+                    v.sink = sink;
+                }, v =>
                 {
                     v.status = status;
                     v.icon = art.Icon(icon);
@@ -65,7 +72,16 @@ namespace Featherguard.EditorTools
             Add("Veiled", "Veiled", "Veiled", new Color(0.6f, 0.72f, 0.95f), "Defense", false, new Hide());
             Add("Breathless", "Breathless", "Breathless!", new Color(0.7f, 0.3f, 0.32f), "Weaken", true, Modify(StatType.RageGain, multiply: -1f));
             Add("Sacked", "In the Sack", "In the sack!", new Color(0.55f, 0.42f, 0.25f), "Stun", true, new SkipTurn(), new Hide(), new LeaveField(), new EndWithSource());
+            AddMarshes();
             return (statuses, visuals.ToArray());
+
+            void AddMarshes()
+            {
+                AddFull("Submerged", "Submerged", "Under the water!", new Color(0.25f, 0.45f, 0.5f), "Defense", false, 1, 0.7f, new Hide(), Modify(StatType.Damage, multiply: 0.8f), new ConsumeOnAttack());
+                Add("Astray", "Led Astray", "Led astray!", new Color(0.56f, 0.88f, 0.78f), "Weaken", true, new Misdirect(), new ConsumeOnAttack());
+                Add("Asleep", "Asleep", "Asleep...", new Color(0.6f, 0.6f, 0.9f), "Stun", true, new SkipTurn(), new ConsumeOnDamage());
+                Add("Bargain", "Devil's Bargain", "It's a deal!", new Color(0.85f, 0.3f, 0.1f), "Rage", true, Modify(StatType.Damage, multiply: 0.5f), Modify(StatType.DamageTaken, multiply: 0.5f));
+            }
         }
     }
 }

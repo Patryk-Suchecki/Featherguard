@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Featherguard.Feedback;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace Featherguard.Battle.Presentation
 
         readonly BattlePresentationConfig config;
         readonly UnitViewFactory factory;
+        readonly VisualsLibrary<StatusDefinition, StatusVisuals> statuses;
         readonly IUnitListView view;
         readonly ICombatFeedback feedback;
         readonly MonoBehaviour host;
@@ -21,10 +23,11 @@ namespace Featherguard.Battle.Presentation
 
         public event Action<UnitView> UnitDefeated;
 
-        public UnitStage(BattlePresentationConfig config, UnitViewFactory factory, IUnitListView view, ICombatFeedback feedback, MonoBehaviour host)
+        public UnitStage(BattlePresentationConfig config, UnitViewFactory factory, VisualsLibrary<StatusDefinition, StatusVisuals> statuses, IUnitListView view, ICombatFeedback feedback, MonoBehaviour host)
         {
             this.config = config;
             this.factory = factory;
+            this.statuses = statuses;
             this.view = view;
             this.feedback = feedback;
             this.host = host;
@@ -36,7 +39,7 @@ namespace Featherguard.Battle.Presentation
         {
             router.On<UnitSpawned>(Spawn);
             router.OnInstant<UnitRemoved>(Remove);
-            router.OnInstant<UnitChanged>(e => ViewOf(e.Unit)?.Show(e.State));
+            router.OnInstant<UnitChanged>(e => ViewOf(e.Unit)?.Show(e.State, e.State.Statuses.Select(s => statuses.Of(s.Definition).sink).DefaultIfEmpty().Max()));
             router.OnInstant<Died>(ShowDeath);
         }
 
