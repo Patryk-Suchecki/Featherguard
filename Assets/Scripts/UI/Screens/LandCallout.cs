@@ -10,11 +10,13 @@ namespace Featherguard.UI
         const float ButtonStep = 112f;
         const float ButtonsY = -26f;
         const float ButtonBorder = 7f;
+        const float StoryBorder = 10f;
         const float BadgeSize = 46f;
         const int EmptySize = 36;
 
         static readonly Color FillColor = new(0.08f, 0.085f, 0.11f, 1f);
         static readonly Color FrameColor = new(0.62f, 0.53f, 0.38f);
+        static readonly Color StoryFrameColor = new(0.85f, 0.1f, 0.08f);
 
         public MapLand Land { get; }
         public RectTransform Root { get; }
@@ -38,10 +40,9 @@ namespace Featherguard.UI
         void ActivityButton(MapActivity activity, float x)
         {
             var button = Ui.Rect(activity.Name, Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(x, ButtonsY), Vector2.one * ButtonSize);
-            Ui.Button(button, FrameColor, () => activity.Select());
-            Ui.Panel(Ui.Stretch("Fill", button, ButtonBorder), FillColor);
+            Ui.Button(button, activity.Story ? StoryFrameColor : FrameColor, () => activity.Select());
+            Ui.Panel(Ui.Stretch("Fill", button, activity.Story ? StoryBorder : ButtonBorder), FillColor);
             Ui.Icon(button, ActivityLook.TypeSprite(activity.Type), Vector2.zero, ButtonSize * 0.72f);
-            if (activity.Story) Ui.Icon(button, ActivityLook.StorySprite, new Vector2(4f, -4f), BadgeSize, anchor: new Vector2(0f, 1f));
             if (activity.Unlock) ActivityLook.UnlockBadge(button, new Vector2(-4f, -4f), BadgeSize, Vector2.one);
         }
     }
