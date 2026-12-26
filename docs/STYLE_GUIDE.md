@@ -13,7 +13,6 @@ References:
 - **Read as a black shape first.** Every character must be recognisable as a solid black silhouette 64 px tall. Pick three shapes that carry it (for the Bies: ram horns, mane hump, long clawed arms) and exaggerate them.
 - **Big, medium, small.** One big mass (body or mane), a few medium ones (head, limbs, weapon) and small details only in the texture.
 - **Chunky and exaggerated:**
-  - heroes about 3.5–4 heads tall;
   - hands, feet and weapons 1.3–1.5 times their natural size;
   - limbs thinner than the masses they join, so the shapes read at phone size.
 - **Size by role**, next to a hero of 1.4 m:
