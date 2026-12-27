@@ -74,6 +74,7 @@ Up to six characters are on screen on a phone at once.
 | `AttackWindup` | yes | 8–16 frames | the held wind-up pose before the strike. Optional and not played now: the block slows down the `Attack` clip just before its `OnHitFrame` instead |
 | `Attack` | no | 20–30 frames | starts from the `AttackWindup` pose when there is one; needs the `OnHitFrame` marker |
 | `Cast` | no | 25–35 frames | the special ability; needs the `OnHitFrame` marker |
+| `Rage` | no | 50–75 frames | heroes only: the Rage action, the showiest move of the hero; needs the `OnHitFrame` marker. An ability plays it when its `AbilityVisuals` names the `Rage` state |
 | `Hit` | no | 10–15 frames | returns to the idle pose |
 | `Death` | no | 25–40 frames | ends lying on the ground |
 | `Victory` | yes | 30–60 frames | first and last pose identical |
@@ -83,7 +84,7 @@ Up to six characters are on screen on a phone at once.
 - **`OnHitFrame`:** in the Action editor, turn on Show Pose Markers and add a pose marker named `OnHitFrame` on the frame the blow lands or the spell fires. The game shows damage on that frame, so it must match the motion.
 - Other actions in the file (tests, work in progress) are fine; the export leaves them out.
 - **`Sit`:** the origin stays where the hero would stand, in front of the stump. The stump (`Stump.fbx`) is 0.51 m high, about 0.35 m in radius, and its middle is 0.6 m behind the origin (+Y in Blender). The feet stay flat on the ground, and the hands, the weapon and the cape stay out of the stump. A hero without this clip stands in `Idle` by the fire.
-- Heroes will need more clips (support, Rage action, block). They are added to this table together with the code that plays them.
+- Heroes will need more clips (support, block). They are added to this table together with the code that plays them.
 
 ## Export
 

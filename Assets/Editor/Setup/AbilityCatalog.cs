@@ -15,6 +15,7 @@ namespace Featherguard.EditorTools
         public static (Dictionary<string, AbilityDefinition> Abilities, AbilityVisuals[] Visuals) Build(Seeder seeder, IReadOnlyDictionary<string, StatusDefinition> statuses)
         {
             AbilityDelivery Melee() => new MeleeDelivery();
+            AbilityDelivery Blow(float recovery) => new MeleeDelivery { recovery = recovery };
             AbilityDelivery Magic() => new ProjectileDelivery { speed = 10f, arc = 0.05f };
             AbilityDelivery Instant() => new InstantDelivery();
             AbilityEffect Damage(int power) => new DamageEffect { power = power };
@@ -70,7 +71,7 @@ namespace Featherguard.EditorTools
                 Add("WarriorSupport", "War Shout", AbilityTarget.AllAllies, Instant, "Cast", new Color(1f, 0.6f, 0.2f), SfxId.Rage, SfxId.Buff,
                     gesture: new SeriesGesture { count = 2, interval = 0.5f, approach = 0.9f }, alwaysTimed: true,
                     effects: new[] { Status("Empower", 2), Status("Empower", 3, perfect: true) });
-                Add("WarriorSpecial", "Hero's Blow", AbilityTarget.Enemy, Melee, "Attack", new Color(1f, 0.7f, 0.25f), SfxId.Slash, SfxId.Smash, heavy: true,
+                Add("WarriorSpecial", "Hero's Blow", AbilityTarget.Enemy, () => Blow(0.95f), "Rage", new Color(1f, 0.7f, 0.25f), SfxId.Slash, SfxId.Smash, heavy: true,
                     gesture: new SequenceGesture
                     {
                         windowScale = 0.85f,

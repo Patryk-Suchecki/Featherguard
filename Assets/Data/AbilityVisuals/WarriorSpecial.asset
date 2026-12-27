@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WarriorSpecial
   m_EditorClassIdentifier: Featherguard.Battle.Presentation::Featherguard.Battle.Presentation.AbilityVisuals
   ability: {fileID: 11400000, guid: 8ffcde458ad69c042b9e0e3a2a757269, type: 2}
-  animationState: Attack
+  animationState: Rage
   heavy: 1
   fxColor: {r: 1, g: 0.7, b: 0.25, a: 1}
   castSound: 1
@@ -37,7 +37,7 @@ MonoBehaviour:
         returnTime: 0.32
         returnHop: 0.45
         hitInterval: 0.15
-        recovery: 0.4
+        recovery: 0.95
         reach: 0.3
     - rid: 2988852411375026213
       type: {class: SequenceGesture, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}

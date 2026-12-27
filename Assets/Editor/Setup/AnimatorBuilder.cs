@@ -9,8 +9,8 @@ namespace Featherguard.EditorTools
     public static class AnimatorBuilder
     {
         static readonly string[] States = { "Idle", "Attack", "Cast", "Hit", "Death", "Victory" };
-        static readonly string[] OptionalStates = { "Sit" };
-        static readonly string[] ReturnToIdle = { "Attack", "Cast", "Hit" };
+        static readonly string[] OptionalStates = { "Rage", "Sit" };
+        static readonly string[] ReturnToIdle = { "Attack", "Cast", "Hit", "Rage" };
 
         public static AnimatorController Build(string model)
         {
@@ -39,7 +39,7 @@ namespace Featherguard.EditorTools
             }
             machine.defaultState = states["Idle"];
 
-            foreach (var name in ReturnToIdle)
+            foreach (var name in ReturnToIdle.Where(states.ContainsKey))
             {
                 var transition = states[name].AddTransition(states["Idle"]);
                 transition.hasExitTime = true;
