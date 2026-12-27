@@ -9,6 +9,7 @@ namespace Featherguard.EditorTools
     public static class AnimatorBuilder
     {
         static readonly string[] States = { "Idle", "Attack", "Cast", "Hit", "Death", "Victory" };
+        static readonly string[] OptionalStates = { "Sit" };
         static readonly string[] ReturnToIdle = { "Attack", "Cast", "Hit" };
 
         public static AnimatorController Build(string model)
@@ -20,8 +21,9 @@ namespace Featherguard.EditorTools
                 .OfType<AnimationClip>()
                 .Where(c => !c.name.StartsWith("__preview__"))
                 .ToDictionary(c => c.name);
+            var names = States.Concat(OptionalStates.Where(clips.ContainsKey)).ToList();
             var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
-            if (existing != null && IsUpToDate(existing, clips)) return existing;
+            if (existing != null && IsUpToDate(existing, names, clips)) return existing;
 
             var controller = existing ?? AnimatorController.CreateAnimatorControllerAtPath(path);
             var machine = controller.layers[0].stateMachine;
@@ -29,11 +31,11 @@ namespace Featherguard.EditorTools
                 machine.RemoveState(child.state);
 
             var states = new Dictionary<string, AnimatorState>();
-            for (int i = 0; i < States.Length; i++)
+            for (int i = 0; i < names.Count; i++)
             {
-                var state = machine.AddState(States[i], new Vector3(300f, 60f * i, 0f));
-                state.motion = clips[States[i]];
-                states[States[i]] = state;
+                var state = machine.AddState(names[i], new Vector3(300f, 60f * i, 0f));
+                state.motion = clips[names[i]];
+                states[names[i]] = state;
             }
             machine.defaultState = states["Idle"];
 
@@ -49,10 +51,10 @@ namespace Featherguard.EditorTools
             return controller;
         }
 
-        static bool IsUpToDate(AnimatorController controller, IReadOnlyDictionary<string, AnimationClip> clips)
+        static bool IsUpToDate(AnimatorController controller, IReadOnlyCollection<string> names, IReadOnlyDictionary<string, AnimationClip> clips)
         {
             var states = controller.layers[0].stateMachine.states.Select(s => s.state).ToList();
-            return states.Count == States.Length && States.All(name =>
+            return states.Count == names.Count && names.All(name =>
                 states.Any(s => s.name == name && clips.TryGetValue(name, out var clip) && s.motion == clip));
         }
     }

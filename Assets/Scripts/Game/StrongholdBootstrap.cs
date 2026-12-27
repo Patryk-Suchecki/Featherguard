@@ -250,6 +250,7 @@ namespace Featherguard.Game
                 if (hero == null) continue;
                 var model = UnitModels.Place(visuals.Of(hero), seat.transform, campfire.position - seat.transform.position);
                 if (model == null) continue;
+                UnitModels.Sit(model);
                 seat.Hero = model;
             }
         }

@@ -68,7 +68,7 @@ Each workstream becomes one or more epics. The phase in brackets is when it must
 - Store art: app icon, feature graphic, screenshots (M4).
 
 ### Animation
-- Per character: idle, attack, support, Rage action, hit, block, death, victory (about 8 animations each).
+- Per character: idle, attack, support, Rage action, hit, block, death, victory (about 8 animations each), and sitting by the campfire for heroes.
 - Boss-specific animations for their mechanics.
 - Camera moves for Rage actions and boss moments.
 

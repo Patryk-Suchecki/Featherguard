@@ -5,6 +5,8 @@ namespace Featherguard.Game
 {
     public static class UnitModels
     {
+        static readonly int Sitting = Animator.StringToHash("Sit");
+
         public static GameObject Place(UnitVisuals look, Transform spot, Vector3 facing)
         {
             if (look == null || look.model == null) return null;
@@ -17,6 +19,14 @@ namespace Featherguard.Game
             animator.runtimeAnimatorController = look.animator;
             animator.applyRootMotion = false;
             return model;
+        }
+
+        public static void Sit(GameObject model)
+        {
+            var animator = model.GetComponent<Animator>();
+            if (!animator.HasState(0, Sitting)) return;
+            animator.keepAnimatorStateOnDisable = true;
+            animator.Play(Sitting);
         }
     }
 }
