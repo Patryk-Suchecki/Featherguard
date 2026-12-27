@@ -1,6 +1,6 @@
 # Art Pipeline
 
-How a hand-made 3D character goes from an idea to the game; buildings and props follow the same steps without the rig, with the differences in [Environment models](#environment-models). How it should look (proportions, heights by role, fur, textures, colours, VFX) is in [`STYLE_GUIDE.md`](STYLE_GUIDE.md); this file covers the technical rules every character follows, so Unity and the battle code can use it without special cases.
+How a 3D character goes from an idea to the game; buildings and props follow the same steps without the rig, with the differences in [Environment models](#environment-models). How it should look (proportions, heights by role, fur, textures, colours, VFX) is in [`STYLE_GUIDE.md`](STYLE_GUIDE.md); this file covers the technical rules every character follows, so Unity and the battle code can use it without special cases.
 
 **Only what the game uses goes into the repo:** the exported `.fbx`, the `.clips.json`, the textures and the concept. The `.blend` files and the Blender scripts (export, reference images) stay on the disk of the developer who makes the model, never in the repo.
 
@@ -215,6 +215,8 @@ What worked for the Bies, the first hand-made character. Follow it for every new
 
 ### 2. Blockout and high-res sculpt
 
+The sculpt may be made by hand or start from a ready-made base whose licence allows use in the game. A base replaces only the sculpt: fix its proportions and shapes to match the sheet and the style guide, then make the game mesh, UVs, texture and rig in the steps below. Ready-made motions are allowed on the same terms: transfer them to our rig, then correct the arms, the feet and the weapon.
+
 - Block out proportions with simple shapes (a skin-modifier skeleton works well) and compare them with the references in orthographic views before adding detail.
 - Draw the direction of fur, hair or cloth on the model first, so the sculpt and the texture follow one flow.
 - Sculpt one welded body mesh (voxel remesh, X symmetry on). Shape fur, hair and cloth as the style guide describes.
@@ -332,5 +334,5 @@ What the Wolf, the first quadruped, uses:
 
 ### Open points
 
-- Portraits for hand-made characters are not covered yet (the generated ones come from `render_portraits.py`).
+- Portraits for these characters are not covered yet (the generated ones come from `render_portraits.py`).
 - Quadruped clips are blocked with key poses only so far; breakdowns and timing polish like the Bies' are still to do.
