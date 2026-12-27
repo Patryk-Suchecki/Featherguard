@@ -12,5 +12,5 @@ Built with Unity 6000.6.2f1 (URP, landscape mobile).
 - [CLAUDE.md](CLAUDE.md) – architecture, code style and rules for working with Claude Code
 - [docs/ROADMAP.md](docs/ROADMAP.md) – scope of the first release, production phases and workstreams
 - [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md) – how the game looks: proportions, shading, palettes, VFX and UI
-- [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) – how a hand-made character goes from Blender into the game
+- [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) – how a character goes from Blender into the game
 - [docs/design/README.md](docs/design/README.md) – detailed system specs and character sheets, and the order to write them

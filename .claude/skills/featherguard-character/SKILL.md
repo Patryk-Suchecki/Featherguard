@@ -1,6 +1,6 @@
 ---
 name: featherguard-character
-description: Use when making a hand-made Featherguard character (hero or enemy) - the concept prompt, checking the concept, setting up Blender reference images, modelling through the Blender connection, export to Unity and the art pull requests
+description: Use when making a Featherguard character (hero or enemy) - the concept prompt, checking the concept, setting up Blender reference images, modelling through the Blender connection, export to Unity and the art pull requests
 ---
 
 # Making a Featherguard character
