@@ -58,6 +58,18 @@
       "end": 121,
       "loop": true,
       "events": []
+    },
+    {
+      "name": "Rage",
+      "start": 1,
+      "end": 70,
+      "loop": false,
+      "events": [
+        {
+          "name": "OnHitFrame",
+          "frame": 43
+        }
+      ]
     }
   ]
 }
