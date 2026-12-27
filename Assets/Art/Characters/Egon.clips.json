@@ -51,6 +51,13 @@
       "end": 61,
       "loop": true,
       "events": []
+    },
+    {
+      "name": "Sit",
+      "start": 1,
+      "end": 121,
+      "loop": true,
+      "events": []
     }
   ]
 }
