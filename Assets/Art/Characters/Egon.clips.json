@@ -66,6 +66,14 @@
       "loop": false,
       "events": [
         {
+          "name": "OnCutFrame",
+          "frame": 14
+        },
+        {
+          "name": "OnCutFrame",
+          "frame": 24
+        },
+        {
           "name": "OnHitFrame",
           "frame": 43
         }
