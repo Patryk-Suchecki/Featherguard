@@ -24,11 +24,15 @@ MonoBehaviour:
     rid: 2988852411375026212
   impactEffect:
     rid: 3850681666128052339
+  castEffect:
+    rid: -2
   gesture:
     rid: 2988852411375026213
   references:
     version: 2
     RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
     - rid: 2988852411375026212
       type: {class: MeleeDelivery, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}
       data:
@@ -78,6 +82,7 @@ MonoBehaviour:
         shardSize: 0.3
         ringReach: 4.2
         cutLength: 5
+        cutAngle: 14
         cutWidth: 0.18
         core: {r: 1, g: 0.95, b: 0.75, a: 1}
         edge: {r: 1, g: 0.55, b: 0.12, a: 1}

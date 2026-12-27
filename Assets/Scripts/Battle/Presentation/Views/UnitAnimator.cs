@@ -28,7 +28,7 @@ namespace Featherguard.Battle.Presentation
             return clip != null ? clip.length : 0.8f;
         }
 
-        float HitTime(string state)
+        public float HitTime(string state)
         {
             var hit = Clip(state)?.events.FirstOrDefault(e => e.functionName == nameof(OnHitFrame));
             return hit?.time ?? 0f;

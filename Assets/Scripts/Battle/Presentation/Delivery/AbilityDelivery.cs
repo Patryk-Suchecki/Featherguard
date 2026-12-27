@@ -22,6 +22,8 @@ namespace Featherguard.Battle.Presentation
     [Serializable, MovedFrom(true, sourceAssembly: "Featherguard")]
     public abstract class AbilityDelivery
     {
+        const float FollowThrough = 0.2f;
+
         public abstract IEnumerator Deliver(DeliveryContext context);
 
         public IEnumerator WindUp(DeliveryContext context, float lead)
@@ -53,17 +55,24 @@ namespace Featherguard.Battle.Presentation
         static void ShowBlade(DeliveryContext context)
         {
             if (context.Visuals.bladeTrail && context.Actor.Blade is { } blade)
-                context.Feedback.BladeTrail(blade, context.Visuals.fxColor, context.Actor.Animator.ClipLength(context.Visuals.animationState));
+                context.Feedback.BladeTrail(blade, context.Visuals.fxColor, context.Actor.Animator.HitTime(context.Visuals.animationState) + FollowThrough);
         }
     }
 
     [Serializable, MovedFrom(true, sourceAssembly: "Featherguard")]
     public sealed class InstantDelivery : AbilityDelivery
     {
+        const float ShakeTime = 0.35f;
+
+        [Tooltip("How far the camera shakes when the ability goes off, in metres. 0: it stays still.")]
+        [Min(0f)] public float shake;
+
         public override IEnumerator Deliver(DeliveryContext context)
         {
             yield return Swing(context);
             context.Feedback.Play(context.Visuals.castSound);
+            context.Feedback.PlayImpactEffect(context.Visuals.castEffect, context.Actor.Center, context.Actor.transform.position, Vector3.up, context.Actor.Radius);
+            if (shake > 0f) context.Feedback.Shake(shake, ShakeTime);
             for (int hit = 0; hit < context.Ability.hits; hit++)
                 foreach (var target in context.Targets)
                     context.Impact(hit, target);
