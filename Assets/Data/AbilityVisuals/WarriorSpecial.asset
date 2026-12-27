@@ -15,20 +15,20 @@ MonoBehaviour:
   ability: {fileID: 11400000, guid: 8ffcde458ad69c042b9e0e3a2a757269, type: 2}
   animationState: Rage
   heavy: 1
+  hitstop: 0.24
+  bladeTrail: 1
   fxColor: {r: 1, g: 0.7, b: 0.25, a: 1}
   castSound: 1
   impactSound: 2
   delivery:
     rid: 2988852411375026212
   impactEffect:
-    rid: -2
+    rid: 3850681666128052339
   gesture:
     rid: 2988852411375026213
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 2988852411375026212
       type: {class: MeleeDelivery, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}
       data:
@@ -39,6 +39,8 @@ MonoBehaviour:
         hitInterval: 0.15
         recovery: 0.95
         reach: 0.3
+        grazeKnockback: 0.12
+        faceTarget: 1
     - rid: 2988852411375026213
       type: {class: SequenceGesture, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}
       data:
@@ -68,3 +70,16 @@ MonoBehaviour:
         angle: 270
         closeTime: 0.8
         tolerance: 35
+    - rid: 3850681666128052339
+      type: {class: ShatterEffect, ns: Featherguard.Feedback, asm: Featherguard.Feedback}
+      data:
+        shards: 22
+        speed: 7
+        shardSize: 0.3
+        ringReach: 4.2
+        cutLength: 5
+        cutWidth: 0.18
+        core: {r: 1, g: 0.95, b: 0.75, a: 1}
+        edge: {r: 1, g: 0.55, b: 0.12, a: 1}
+        outline: {r: 0.07, g: 0.05, b: 0.06, a: 1}
+        duration: 0.6

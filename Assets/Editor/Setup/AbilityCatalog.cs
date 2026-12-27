@@ -15,7 +15,7 @@ namespace Featherguard.EditorTools
         public static (Dictionary<string, AbilityDefinition> Abilities, AbilityVisuals[] Visuals) Build(Seeder seeder, IReadOnlyDictionary<string, StatusDefinition> statuses)
         {
             AbilityDelivery Melee() => new MeleeDelivery();
-            AbilityDelivery Blow(float recovery) => new MeleeDelivery { recovery = recovery };
+            AbilityDelivery Blow(float recovery) => new MeleeDelivery { recovery = recovery, faceTarget = true };
             AbilityDelivery Magic() => new ProjectileDelivery { speed = 10f, arc = 0.05f };
             AbilityDelivery Instant() => new InstantDelivery();
             AbilityEffect Damage(int power) => new DamageEffect { power = power };
@@ -33,7 +33,7 @@ namespace Featherguard.EditorTools
             var visuals = new List<AbilityVisuals>();
 
             void Add(string id, string name, AbilityTarget target, System.Func<AbilityDelivery> delivery, string state, Color color, SfxId cast, SfxId impact,
-                int hits = 1, bool heavy = false, ImpactEffect impactEffect = null, TimingGesture gesture = null, bool alwaysTimed = false, int charge = 0, params AbilityEffect[] effects)
+                int hits = 1, bool heavy = false, float hitstop = 0f, bool bladeTrail = false, ImpactEffect impactEffect = null, TimingGesture gesture = null, bool alwaysTimed = false, int charge = 0, params AbilityEffect[] effects)
             {
                 var ability = seeder.Seed<AbilityDefinition>($"{ContentPaths.Abilities}/{id}.asset", a =>
                 {
@@ -50,6 +50,8 @@ namespace Featherguard.EditorTools
                     v.delivery = delivery();
                     v.animationState = state;
                     v.heavy = heavy;
+                    v.hitstop = hitstop;
+                    v.bladeTrail = bladeTrail;
                     v.fxColor = color;
                     v.castSound = cast;
                     v.impactSound = impact;
@@ -71,7 +73,7 @@ namespace Featherguard.EditorTools
                 Add("WarriorSupport", "War Shout", AbilityTarget.AllAllies, Instant, "Cast", new Color(1f, 0.6f, 0.2f), SfxId.Rage, SfxId.Buff,
                     gesture: new SeriesGesture { count = 2, interval = 0.5f, approach = 0.9f }, alwaysTimed: true,
                     effects: new[] { Status("Empower", 2), Status("Empower", 3, perfect: true) });
-                Add("WarriorSpecial", "Hero's Blow", AbilityTarget.Enemy, () => Blow(0.95f), "Rage", new Color(1f, 0.7f, 0.25f), SfxId.Slash, SfxId.Smash, heavy: true,
+                Add("WarriorSpecial", "Hero's Blow", AbilityTarget.Enemy, () => Blow(0.95f), "Rage", new Color(1f, 0.7f, 0.25f), SfxId.Slash, SfxId.Smash, heavy: true, hitstop: 0.24f, bladeTrail: true, impactEffect: new ShatterEffect(),
                     gesture: new SequenceGesture
                     {
                         windowScale = 0.85f,

@@ -82,6 +82,7 @@ Up to six characters are on screen on a phone at once.
 
 - Set each action's frame range (Action → Manual Frame Range); the export uses it.
 - **`OnHitFrame`:** in the Action editor, turn on Show Pose Markers and add a pose marker named `OnHitFrame` on the frame the blow lands or the spell fires. The game shows damage on that frame, so it must match the motion.
+- **`OnCutFrame`** (optional): a marker on every earlier cut of the same clip that touches the target. The game shows a light hit there, without damage.
 - Other actions in the file (tests, work in progress) are fine; the export leaves them out.
 - **`Sit`:** the origin stays where the hero would stand, in front of the stump. The stump (`Stump.fbx`) is 0.51 m high, about 0.35 m in radius, and its middle is 0.6 m behind the origin (+Y in Blender). The feet stay flat on the ground, and the hands, the weapon and the cape stay out of the stump. A hero without this clip stands in `Idle` by the fire.
 - Heroes will need more clips (support, block). They are added to this table together with the code that plays them.
