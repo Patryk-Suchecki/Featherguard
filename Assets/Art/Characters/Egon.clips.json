@@ -3,54 +3,81 @@
     {
       "name": "Idle",
       "start": 1,
-      "end": 41,
+      "end": 73,
       "loop": true,
       "events": []
     },
     {
       "name": "Attack",
       "start": 1,
-      "end": 26,
+      "end": 42,
       "loop": false,
       "events": [
         {
           "name": "OnHitFrame",
-          "frame": 8
+          "frame": 17
         }
       ]
     },
     {
       "name": "Cast",
       "start": 1,
-      "end": 30,
+      "end": 51,
       "loop": false,
       "events": [
         {
           "name": "OnHitFrame",
-          "frame": 16
+          "frame": 27
         }
       ]
     },
     {
       "name": "Hit",
       "start": 1,
-      "end": 14,
+      "end": 29,
       "loop": false,
       "events": []
     },
     {
       "name": "Death",
       "start": 1,
-      "end": 30,
+      "end": 66,
       "loop": false,
       "events": []
     },
     {
       "name": "Victory",
       "start": 1,
-      "end": 41,
+      "end": 61,
       "loop": true,
       "events": []
+    },
+    {
+      "name": "Sit",
+      "start": 1,
+      "end": 121,
+      "loop": true,
+      "events": []
+    },
+    {
+      "name": "Rage",
+      "start": 1,
+      "end": 70,
+      "loop": false,
+      "events": [
+        {
+          "name": "OnCutFrame",
+          "frame": 14
+        },
+        {
+          "name": "OnCutFrame",
+          "frame": 24
+        },
+        {
+          "name": "OnHitFrame",
+          "frame": 43
+        }
+      ]
     }
   ]
 }
