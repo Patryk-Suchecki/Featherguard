@@ -7,6 +7,7 @@ namespace Featherguard.Battle.Presentation
     {
         const float HighlightScale = 1.18f;
         const float StrongScale = 1.3f;
+        const float Lift = 0.03f;
 
         MeshRenderer baseRing;
         MeshRenderer ring;
@@ -14,11 +15,13 @@ namespace Featherguard.Battle.Presentation
         Material material;
         bool strong;
 
+        public float Floor { get; set; }
+
         public static SelectionRing Create(Transform parent, float scale, Material template, Color baseColor)
         {
             var root = new GameObject("Base");
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = Vector3.up * 0.03f;
+            root.transform.localPosition = Vector3.up * Lift;
             root.transform.localScale = Vector3.one * scale;
             var selection = root.AddComponent<SelectionRing>();
 
@@ -55,6 +58,13 @@ namespace Featherguard.Battle.Presentation
             if (!ring.enabled) return;
             float pulse = strong ? 1f + Mathf.Sin(Time.unscaledTime * 12f) * 0.08f : 1f + Mathf.Sin(Time.unscaledTime * 6f) * 0.05f;
             ring.transform.localScale = Vector3.one * HighlightScale * (strong ? StrongScale : 1f) * pulse;
+        }
+
+        void LateUpdate()
+        {
+            var position = transform.position;
+            position.y = Floor + Lift;
+            transform.position = position;
         }
 
         void OnDestroy()
