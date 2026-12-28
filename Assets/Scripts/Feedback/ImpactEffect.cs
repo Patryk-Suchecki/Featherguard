@@ -7,14 +7,16 @@ namespace Featherguard.Feedback
     public readonly struct ImpactContext
     {
         public readonly Vector3 Point;
+        public readonly Vector3 Ground;
         public readonly Vector3 Facing;
         public readonly float TargetRadius;
         public readonly Material Material;
         public readonly Camera Camera;
 
-        public ImpactContext(Vector3 point, Vector3 facing, float targetRadius, Material material, Camera camera)
+        public ImpactContext(Vector3 point, Vector3 ground, Vector3 facing, float targetRadius, Material material, Camera camera)
         {
             Point = point;
+            Ground = ground;
             Facing = facing;
             TargetRadius = targetRadius;
             Material = material;

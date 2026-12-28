@@ -38,6 +38,8 @@ What it is in Slavic folklore and how our version reads, in two or three sentenc
 | `Hit` | | – |
 | `Death` | | – |
 | `Victory` | | – |
+| `Rage` (heroes only) | | frame |
+| `Sit` (heroes only) | | – |
 
 ## Sounds
 
@@ -56,6 +58,8 @@ Hit, death and any idle or voice sounds besides the ability sounds above.
 - [ ] `Hit`
 - [ ] `Death`
 - [ ] `Victory`
+- [ ] `Rage` (heroes only)
+- [ ] `Sit` (heroes only)
 - [ ] Exported to `Assets/Art/Characters`
 - [ ] Portrait
 - [ ] VFX

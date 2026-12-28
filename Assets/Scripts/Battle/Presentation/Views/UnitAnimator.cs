@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace Featherguard.Battle.Presentation
 
         bool struck;
         float swingEnds;
+        Action cut;
 
         void Awake() => animator = GetComponent<Animator>();
 
@@ -18,13 +20,15 @@ namespace Featherguard.Battle.Presentation
 
         public void OnHitFrame() => struck = true;
 
+        public void OnCutFrame() => cut?.Invoke();
+
         public float ClipLength(string state)
         {
             var clip = Clip(state);
             return clip != null ? clip.length : 0.8f;
         }
 
-        float HitTime(string state)
+        public float HitTime(string state)
         {
             var hit = Clip(state)?.events.FirstOrDefault(e => e.functionName == nameof(OnHitFrame));
             return hit?.time ?? 0f;
@@ -32,8 +36,9 @@ namespace Featherguard.Battle.Presentation
 
         AnimationClip Clip(string state) => animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c.name == state);
 
-        public void Swing(string state)
+        public void Swing(string state, Action onCut = null)
         {
+            cut = onCut;
             struck = false;
             swingEnds = Time.time + ClipLength(state) + 0.2f;
             Play(state);
@@ -45,9 +50,9 @@ namespace Featherguard.Battle.Presentation
                 yield return null;
         }
 
-        public IEnumerator SwingUntilBeforeHit(string state, float lead)
+        public IEnumerator SwingUntilBeforeHit(string state, float lead, Action onCut = null)
         {
-            Swing(state);
+            Swing(state, onCut);
             float stop = Time.time + HitTime(state) - lead;
             while (!struck && Time.time < stop)
                 yield return null;

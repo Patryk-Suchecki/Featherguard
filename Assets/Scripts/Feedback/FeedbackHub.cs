@@ -10,6 +10,7 @@ namespace Featherguard.Feedback
     {
         public float lightHitstop = 0.09f;
         public float heavyHitstop = 0.16f;
+        public float grazeHitstop = 0.05f;
         public Vector2 lightShake = new(0.06f, 0.18f);
         public Vector2 heavyShake = new(0.16f, 0.32f);
         public int voices = 6;
@@ -76,8 +77,19 @@ namespace Featherguard.Feedback
             vfx.Burst(point, color, heavy ? 34 : 18, heavy ? 8f : 5.5f, heavy ? 0.42f : 0.3f);
         }
 
-        public void PlayImpactEffect(ImpactEffect effect, Vector3 point, Vector3 facing, float targetRadius) =>
-            effect?.Play(new ImpactContext(point, facing, targetRadius, vfx.FlatMaterial, battleCamera));
+        public void Graze(Vector3 point, Color color)
+        {
+            Hitstop(tuning.grazeHitstop);
+            shake.Shake(tuning.lightShake.x, tuning.lightShake.y);
+            vfx.Flash(point, new Color(1f, 0.97f, 0.85f, 0.9f), 1f);
+            vfx.Burst(point, color, 14, 5.5f, 0.24f);
+        }
+
+        public void BladeTrail(in Blade blade, Color color, float seconds) =>
+            Feedback.BladeTrail.Spawn(blade, color, seconds, vfx.FlatMaterial);
+
+        public void PlayImpactEffect(ImpactEffect effect, Vector3 point, Vector3 ground, Vector3 facing, float targetRadius) =>
+            effect?.Play(new ImpactContext(point, ground, facing, targetRadius, vfx.FlatMaterial, battleCamera));
 
         public void Shake(float strength, float seconds) => shake.Shake(strength, seconds);
         public void Burst(Vector3 position, Color color, int count, float speed, float size) => vfx.Burst(position, color, count, speed, size);

@@ -15,12 +15,16 @@ MonoBehaviour:
   ability: {fileID: 11400000, guid: 6fcc154d175004540b3f3b36deda8170, type: 2}
   animationState: Attack
   heavy: 0
+  hitstop: 0.13
+  bladeTrail: 1
   fxColor: {r: 1, g: 0.62, b: 0.15, a: 1}
   castSound: 1
   impactSound: 3
   delivery:
     rid: 2988852411375026191
   impactEffect:
+    rid: 3850681667750461509
+  castEffect:
     rid: -2
   gesture:
     rid: 2988852411375026192
@@ -39,6 +43,8 @@ MonoBehaviour:
         hitInterval: 0.15
         recovery: 0.4
         reach: 0.3
+        grazeKnockback: 0.12
+        faceTarget: 1
     - rid: 2988852411375026192
       type: {class: SlashGesture, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}
       data:
@@ -46,3 +52,17 @@ MonoBehaviour:
         angle: 0
         closeTime: 0.9
         tolerance: 40
+    - rid: 3850681667750461509
+      type: {class: ShatterEffect, ns: Featherguard.Feedback, asm: Featherguard.Feedback}
+      data:
+        shards: 10
+        speed: 5
+        shardSize: 0.2
+        ringReach: 0
+        cutLength: 3.4
+        cutAngle: 72
+        cutWidth: 0.12
+        core: {r: 1, g: 0.95, b: 0.75, a: 1}
+        edge: {r: 1, g: 0.55, b: 0.12, a: 1}
+        outline: {r: 0.07, g: 0.05, b: 0.06, a: 1}
+        duration: 0.45

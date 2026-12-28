@@ -15,6 +15,9 @@ namespace Featherguard.EditorTools
         public static (Dictionary<string, AbilityDefinition> Abilities, AbilityVisuals[] Visuals) Build(Seeder seeder, IReadOnlyDictionary<string, StatusDefinition> statuses)
         {
             AbilityDelivery Melee() => new MeleeDelivery();
+            AbilityDelivery Blow(float recovery) => new MeleeDelivery { recovery = recovery, faceTarget = true };
+            AbilityDelivery Cut() => new MeleeDelivery { faceTarget = true };
+            AbilityDelivery Shout() => new InstantDelivery { shake = 0.1f };
             AbilityDelivery Magic() => new ProjectileDelivery { speed = 10f, arc = 0.05f };
             AbilityDelivery Instant() => new InstantDelivery();
             AbilityEffect Damage(int power) => new DamageEffect { power = power };
@@ -32,7 +35,7 @@ namespace Featherguard.EditorTools
             var visuals = new List<AbilityVisuals>();
 
             void Add(string id, string name, AbilityTarget target, System.Func<AbilityDelivery> delivery, string state, Color color, SfxId cast, SfxId impact,
-                int hits = 1, bool heavy = false, ImpactEffect impactEffect = null, TimingGesture gesture = null, bool alwaysTimed = false, int charge = 0, params AbilityEffect[] effects)
+                int hits = 1, bool heavy = false, float hitstop = 0f, bool bladeTrail = false, ImpactEffect impactEffect = null, ImpactEffect castEffect = null, TimingGesture gesture = null, bool alwaysTimed = false, int charge = 0, params AbilityEffect[] effects)
             {
                 var ability = seeder.Seed<AbilityDefinition>($"{ContentPaths.Abilities}/{id}.asset", a =>
                 {
@@ -49,10 +52,13 @@ namespace Featherguard.EditorTools
                     v.delivery = delivery();
                     v.animationState = state;
                     v.heavy = heavy;
+                    v.hitstop = hitstop;
+                    v.bladeTrail = bladeTrail;
                     v.fxColor = color;
                     v.castSound = cast;
                     v.impactSound = impact;
                     v.impactEffect = impactEffect;
+                    v.castEffect = castEffect;
                     v.gesture = gesture;
                 }, v => v.ability = ability));
             }
@@ -64,13 +70,15 @@ namespace Featherguard.EditorTools
                 var thorn = new Color(0.5f, 0.78f, 0.3f);
                 var storm = new Color(0.55f, 0.78f, 1f);
 
-                Add("WarriorAttack", "Sword Cut", AbilityTarget.Enemy, Melee, "Attack", Spark, SfxId.Slash, SfxId.Hit,
+                Add("WarriorAttack", "Sword Cut", AbilityTarget.Enemy, Cut, "Attack", Spark, SfxId.Slash, SfxId.Hit, hitstop: 0.13f, bladeTrail: true,
+                    impactEffect: new ShatterEffect { shards = 10, speed = 5f, shardSize = 0.2f, ringReach = 0f, cutLength = 3.4f, cutAngle = 72f, cutWidth = 0.12f, duration = 0.45f },
                     gesture: new SlashGesture { angle = 0f, closeTime = 0.9f, tolerance = 40f },
                     effects: new[] { Damage(30), Status("Bleed", 3, 5, perfect: true) });
-                Add("WarriorSupport", "War Shout", AbilityTarget.AllAllies, Instant, "Cast", new Color(1f, 0.6f, 0.2f), SfxId.Rage, SfxId.Buff,
+                Add("WarriorSupport", "War Shout", AbilityTarget.AllAllies, Shout, "Cast", new Color(1f, 0.6f, 0.2f), SfxId.Rage, SfxId.Buff,
+                    castEffect: new ShatterEffect { shards = 16, speed = 5.5f, shardSize = 0.22f, ringReach = 7f, cutLength = 0f, duration = 0.75f },
                     gesture: new SeriesGesture { count = 2, interval = 0.5f, approach = 0.9f }, alwaysTimed: true,
                     effects: new[] { Status("Empower", 2), Status("Empower", 3, perfect: true) });
-                Add("WarriorSpecial", "Hero's Blow", AbilityTarget.Enemy, Melee, "Attack", new Color(1f, 0.7f, 0.25f), SfxId.Slash, SfxId.Smash, heavy: true,
+                Add("WarriorSpecial", "Hero's Blow", AbilityTarget.Enemy, () => Blow(0.95f), "Rage", new Color(1f, 0.7f, 0.25f), SfxId.Slash, SfxId.Smash, heavy: true, hitstop: 0.24f, bladeTrail: true, impactEffect: new ShatterEffect(),
                     gesture: new SequenceGesture
                     {
                         windowScale = 0.85f,

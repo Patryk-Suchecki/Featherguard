@@ -22,12 +22,15 @@ namespace Featherguard.Battle.Presentation
     [Serializable, MovedFrom(true, sourceAssembly: "Featherguard")]
     public abstract class AbilityDelivery
     {
+        const float FollowThrough = 0.2f;
+
         public abstract IEnumerator Deliver(DeliveryContext context);
 
         public IEnumerator WindUp(DeliveryContext context, float lead)
         {
             yield return Approach(context);
-            yield return context.Actor.Animator.SwingUntilBeforeHit(context.Visuals.animationState, lead);
+            ShowBlade(context);
+            yield return context.Actor.Animator.SwingUntilBeforeHit(context.Visuals.animationState, lead, () => Graze(context));
             context.WoundUp = true;
         }
 
@@ -41,19 +44,35 @@ namespace Featherguard.Battle.Presentation
             if (!context.WoundUp)
             {
                 yield return Approach(context);
-                context.Actor.Animator.Swing(context.Visuals.animationState);
+                ShowBlade(context);
+                context.Actor.Animator.Swing(context.Visuals.animationState, () => Graze(context));
             }
             yield return context.Actor.Animator.UntilHitFrame();
+        }
+
+        protected virtual void Graze(DeliveryContext context) { }
+
+        static void ShowBlade(DeliveryContext context)
+        {
+            if (context.Visuals.bladeTrail && context.Actor.Blade is { } blade)
+                context.Feedback.BladeTrail(blade, context.Visuals.fxColor, context.Actor.Animator.HitTime(context.Visuals.animationState) + FollowThrough);
         }
     }
 
     [Serializable, MovedFrom(true, sourceAssembly: "Featherguard")]
     public sealed class InstantDelivery : AbilityDelivery
     {
+        const float ShakeTime = 0.35f;
+
+        [Tooltip("How far the camera shakes when the ability goes off, in metres. 0: it stays still.")]
+        [Min(0f)] public float shake;
+
         public override IEnumerator Deliver(DeliveryContext context)
         {
             yield return Swing(context);
             context.Feedback.Play(context.Visuals.castSound);
+            context.Feedback.PlayImpactEffect(context.Visuals.castEffect, context.Actor.Center, context.Actor.transform.position, Vector3.up, context.Actor.Radius);
+            if (shake > 0f) context.Feedback.Shake(shake, ShakeTime);
             for (int hit = 0; hit < context.Ability.hits; hit++)
                 foreach (var target in context.Targets)
                     context.Impact(hit, target);
@@ -70,6 +89,10 @@ namespace Featherguard.Battle.Presentation
         public float hitInterval = 0.15f;
         public float recovery = 0.4f;
         public float reach = 0.3f;
+        [Tooltip("How far the cuts before the main hit push the target back.")]
+        public float grazeKnockback = 0.12f;
+        [Tooltip("Turns the actor straight at the target for the attack, instead of keeping its stance towards the camera.")]
+        public bool faceTarget;
 
         protected override IEnumerator Approach(DeliveryContext context)
         {
@@ -78,7 +101,19 @@ namespace Featherguard.Battle.Presentation
             var victim = context.Targets[0];
             var strike = victim.transform.position - actor.Facing * (victim.Radius + actor.Radius + reach);
             context.Feedback.Play(SfxId.Whoosh, 0.6f);
-            yield return UnitMotion.HopTo(actor.transform, strike, approachTime, approachHop);
+            yield return UnitMotion.HopTo(actor.transform, strike, approachTime, approachHop, faceTarget ? Quaternion.LookRotation(actor.Facing) : null);
+        }
+
+        protected override void Graze(DeliveryContext context)
+        {
+            var actor = context.Actor;
+            var victim = context.Targets[0];
+            if (victim == null || !victim.IsAlive) return;
+            context.Feedback.Play(context.Visuals.castSound, 0.8f);
+            context.Feedback.Graze(victim.Center - actor.Facing * victim.Radius * 0.7f + Vector3.back * victim.Radius, context.Visuals.fxColor);
+            victim.Reaction.Flash();
+            victim.Reaction.Knockback(actor.Facing, grazeKnockback);
+            victim.Animator.Play("Hit");
         }
 
         public override IEnumerator Deliver(DeliveryContext context)
@@ -95,7 +130,7 @@ namespace Featherguard.Battle.Presentation
                     yield return new WaitForSeconds(hitInterval);
             }
             yield return new WaitForSeconds(recovery);
-            yield return UnitMotion.HopTo(actor.transform, actor.HomePosition, returnTime, returnHop);
+            yield return UnitMotion.HopTo(actor.transform, actor.HomePosition, returnTime, returnHop, actor.HomeRotation);
         }
     }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Featherguard.Feedback;
 using UnityEngine;
 
 namespace Featherguard.Battle.Presentation
@@ -22,6 +23,8 @@ namespace Featherguard.Battle.Presentation
         public HitReaction Reaction { get; private set; }
         public SelectionRing Ring { get; private set; }
         public Vector3 HomePosition { get; set; }
+        public Quaternion HomeRotation { get; set; }
+        public Blade? Blade { get; set; }
         public float Height => Visuals.ScaledHeight;
         public float Radius => Visuals.Radius;
         public Vector3 Center => transform.position + Vector3.up * Height * 0.5f;

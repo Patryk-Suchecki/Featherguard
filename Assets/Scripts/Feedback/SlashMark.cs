@@ -74,7 +74,8 @@ namespace Featherguard.Feedback
         void Rebuild()
         {
             float reveal = Mathf.Clamp01(age / (shape.Duration * RevealShare));
-            float fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(shape.Duration * FadeStart, shape.Duration, age));
+            float grow = Mathf.Clamp01(reveal * 1.5f);
+            float fade = grow - grow * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(shape.Duration * FadeStart, shape.Duration, age));
 
             vertices.Clear();
             colors.Clear();

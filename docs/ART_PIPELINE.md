@@ -74,14 +74,18 @@ Up to six characters are on screen on a phone at once.
 | `AttackWindup` | yes | 8–16 frames | the held wind-up pose before the strike. Optional and not played now: the block slows down the `Attack` clip just before its `OnHitFrame` instead |
 | `Attack` | no | 20–30 frames | starts from the `AttackWindup` pose when there is one; needs the `OnHitFrame` marker |
 | `Cast` | no | 25–35 frames | the special ability; needs the `OnHitFrame` marker |
+| `Rage` | no | 50–75 frames | heroes only: the Rage action, the showiest move of the hero; needs the `OnHitFrame` marker. An ability plays it when its `AbilityVisuals` names the `Rage` state |
 | `Hit` | no | 10–15 frames | returns to the idle pose |
 | `Death` | no | 25–40 frames | ends lying on the ground |
 | `Victory` | yes | 30–60 frames | first and last pose identical |
+| `Sit` | yes | 90–150 frames | heroes only: sitting by the campfire in the Stronghold; first and last pose identical |
 
 - Set each action's frame range (Action → Manual Frame Range); the export uses it.
 - **`OnHitFrame`:** in the Action editor, turn on Show Pose Markers and add a pose marker named `OnHitFrame` on the frame the blow lands or the spell fires. The game shows damage on that frame, so it must match the motion.
+- **`OnCutFrame`** (optional): a marker on every earlier cut of the same clip that touches the target. The game shows a light hit there, without damage.
 - Other actions in the file (tests, work in progress) are fine; the export leaves them out.
-- Heroes will need more clips (support, Rage action, block). They are added to this table together with the code that plays them.
+- **`Sit`:** the origin stays where the hero would stand, in front of the stump. The stump (`Stump.fbx`) is 0.51 m high, about 0.35 m in radius, and its middle is 0.6 m behind the origin (+Y in Blender). The feet stay flat on the ground, and the hands, the weapon and the cape stay out of the stump. A hero without this clip stands in `Idle` by the fire.
+- Heroes will need more clips (support, block). They are added to this table together with the code that plays them.
 
 ## Export
 
@@ -93,7 +97,7 @@ blender -b <your folder>/Bies.blend -P <your folder>/export_character.py -- <rep
 
 `blender` is your Blender 5.x executable; use its full path if it is not on `PATH`. The script:
 - runs only from the command line with `-b`, because it changes the open file while it works (in an open Blender a later Ctrl+S would save those changes);
-- checks the rig, the mesh, the six clips and the `OnHitFrame` markers, and stops with a clear message if something is missing; `AttackWindup` is exported when it exists;
+- checks the rig, the mesh, the clips and the `OnHitFrame` markers, and stops with a clear message if something is missing; `AttackWindup` is exported when it exists;
 - warns about unapplied transforms (in any rotation mode), more than one material, a wrong frame rate, extra actions and budgets;
 - leaves out preview outlines (a Solidify modifier with flipped normals or named `Outline`), because the toon shader draws the outline in the game;
 - writes `<Name>.fbx` and `<Name>.clips.json` to `Assets/Art/Characters` and the material's image texture to `Textures/<Name>_Albedo.png`, linked from the FBX so Unity assigns it, and refuses to overwrite a file that is not locked;
@@ -320,7 +324,7 @@ What the Wolf, the first quadruped, uses:
   - the sculpt and its parts,
   - the bake source,
   - the game mesh `<Name>` with `Rig`,
-  - the six clips,
+  - the clips,
   - the references,
   - the fur or hair flow guide.
 - Name temporary backups with a `_Pre` suffix (`Attack_PreRebuild`, `Body_PreRig`) and delete them when the step is done.
