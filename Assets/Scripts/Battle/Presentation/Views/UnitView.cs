@@ -6,6 +6,8 @@ namespace Featherguard.Battle.Presentation
 {
     public class UnitView : MonoBehaviour
     {
+        Vector3 homePosition;
+
         public BattleUnit Unit { get; private set; }
         public UnitDefinition Definition => Unit.Definition;
         public UnitVisuals Visuals { get; private set; }
@@ -21,7 +23,15 @@ namespace Featherguard.Battle.Presentation
         public UnitAnimator Animator { get; private set; }
         public HitReaction Reaction { get; private set; }
         public SelectionRing Ring { get; private set; }
-        public Vector3 HomePosition { get; set; }
+        public Vector3 HomePosition
+        {
+            get => homePosition;
+            set
+            {
+                homePosition = value;
+                Ring.Floor = value.y;
+            }
+        }
         public float Height => Visuals.ScaledHeight;
         public float Radius => Visuals.Radius;
         public Vector3 Center => transform.position + Vector3.up * Height * 0.5f;
