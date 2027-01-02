@@ -15,12 +15,16 @@ MonoBehaviour:
   ability: {fileID: 11400000, guid: 0d122d7bba4a04449b278effb892932d, type: 2}
   animationState: Attack
   heavy: 0
-  fxColor: {r: 0.5, g: 0.78, b: 0.3, a: 1}
-  castSound: 1
-  impactSound: 3
+  hitstop: 0.13
+  bladeTrail: 1
+  fxColor: {r: 0.3, g: 0.55, b: 0.12, a: 1}
+  castSound: 14
+  impactSound: 2
   delivery:
-    rid: 2988852411375026208
+    rid: 3463170311377387687
   impactEffect:
+    rid: 3463170311377387688
+  castEffect:
     rid: -2
   gesture:
     rid: 2988852411375026209
@@ -29,7 +33,12 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2988852411375026208
+    - rid: 2988852411375026209
+      type: {class: RingGesture, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}
+      data:
+        windowScale: 1
+        closeTime: 0.8
+    - rid: 3463170311377387687
       type: {class: MeleeDelivery, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}
       data:
         approachTime: 0.3
@@ -39,8 +48,22 @@ MonoBehaviour:
         hitInterval: 0.15
         recovery: 0.4
         reach: 0.3
-    - rid: 2988852411375026209
-      type: {class: RingGesture, ns: Featherguard.Battle.Presentation, asm: Featherguard.Battle.Presentation}
+        grazeKnockback: 0.12
+        faceTarget: 1
+    - rid: 3463170311377387688
+      type: {class: ThornLashEffect, ns: Featherguard.Feedback, asm: Featherguard.Feedback}
       data:
-        windowScale: 1
-        closeTime: 0.8
+        blow:
+          shards: 14
+          speed: 5.5
+          shardSize: 0.22
+          ringReach: 2.6
+          cutLength: 3.2
+          cutAngle: 50
+          cutWidth: 0.14
+          core: {r: 0.83, g: 0.73, b: 0.42, a: 1}
+          edge: {r: 0.11, g: 0.19, b: 0.025, a: 1}
+          outline: {r: 0.012, g: 0.016, b: 0.008, a: 1}
+          duration: 0.5
+        thorns: 2.2
+        holdTime: 0.9

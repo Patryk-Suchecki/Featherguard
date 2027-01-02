@@ -29,6 +29,7 @@ namespace Featherguard.Feedback
         bool inHitstop;
 
         public IStormFeedback Storm { get; private set; }
+        public IBrambleFeedback Brambles { get; private set; }
         public static FeedbackHub Instance { get; private set; }
 
         public static void Ui(SfxId id, float volume = 1f)
@@ -46,6 +47,7 @@ namespace Featherguard.Feedback
             vfx = gameObject.AddComponent<Vfx>();
             vfx.Init(particleMaterial);
             Storm = new StormFeedback(vfx.FlatMaterial, stormClouds, camera);
+            Brambles = new BrambleFeedback(vfx.FlatMaterial, camera);
             voices = new AudioSource[Mathf.Max(1, tuning.voices)];
             for (int i = 0; i < voices.Length; i++)
             {
