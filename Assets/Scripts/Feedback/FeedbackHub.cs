@@ -28,6 +28,7 @@ namespace Featherguard.Feedback
         float hitstopUntil;
         bool inHitstop;
 
+        public IStormFeedback Storm { get; private set; }
         public static FeedbackHub Instance { get; private set; }
 
         public static void Ui(SfxId id, float volume = 1f)
@@ -44,6 +45,7 @@ namespace Featherguard.Feedback
             tuning = settings ?? new FeedbackTuning();
             vfx = gameObject.AddComponent<Vfx>();
             vfx.Init(particleMaterial);
+            Storm = new StormFeedback(vfx.FlatMaterial, camera);
             voices = new AudioSource[Mathf.Max(1, tuning.voices)];
             for (int i = 0; i < voices.Length; i++)
             {

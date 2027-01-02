@@ -7,6 +7,18 @@ using UnityEngine.Scripting.APIUpdating;
 
 namespace Featherguard.Battle.Presentation
 {
+    public readonly struct Strike
+    {
+        public readonly UnitView Target;
+        public readonly Action Land;
+
+        public Strike(UnitView target, Action land)
+        {
+            Target = target;
+            Land = land;
+        }
+    }
+
     public sealed class DeliveryContext
     {
         public UnitView Actor;
@@ -16,6 +28,7 @@ namespace Featherguard.Battle.Presentation
         public ICombatFeedback Feedback;
         public MonoBehaviour Host;
         public Action<int, UnitView> Impact;
+        public IReadOnlyList<Strike> Strikes;
         public bool WoundUp;
     }
 
@@ -52,10 +65,12 @@ namespace Featherguard.Battle.Presentation
 
         protected virtual void Graze(DeliveryContext context) { }
 
-        static void ShowBlade(DeliveryContext context)
+        protected virtual Blade Trailing(Blade blade) => blade;
+
+        void ShowBlade(DeliveryContext context)
         {
             if (context.Visuals.bladeTrail && context.Actor.Blade is { } blade)
-                context.Feedback.BladeTrail(blade, context.Visuals.fxColor, context.Actor.Animator.HitTime(context.Visuals.animationState) + FollowThrough);
+                context.Feedback.BladeTrail(Trailing(blade), context.Visuals.fxColor, context.Actor.Animator.HitTime(context.Visuals.animationState) + FollowThrough);
         }
     }
 

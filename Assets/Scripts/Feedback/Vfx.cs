@@ -133,7 +133,9 @@ namespace Featherguard.Feedback
             go.transform.position = position;
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = material;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.sortingOrder = FlatLayers.Lightning;
 
             var main = ps.main;
             main.playOnAwake = false;

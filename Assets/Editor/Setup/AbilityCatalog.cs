@@ -20,6 +20,13 @@ namespace Featherguard.EditorTools
             AbilityDelivery Shout() => new InstantDelivery { shake = 0.1f };
             AbilityDelivery Magic() => new ProjectileDelivery { speed = 10f, arc = 0.05f };
             AbilityDelivery Instant() => new InstantDelivery();
+            ImpactEffect Thunder(ShatterEffect effect)
+            {
+                effect.core = new Color(0.92f, 0.97f, 1f);
+                effect.edge = new Color(0.11f, 0.42f, 1f);
+                effect.outline = new Color(0.01f, 0.008f, 0.05f);
+                return effect;
+            }
             AbilityEffect Damage(int power) => new DamageEffect { power = power };
             AbilityEffect Heal(int power) => new HealEffect { power = power };
             AbilityEffect Status(string id, int turns = 1, int potency = 0, float chance = 1f, bool onSelf = false, bool perfect = false) => new ApplyStatusEffect
@@ -119,13 +126,17 @@ namespace Featherguard.EditorTools
                     gesture: new SignGesture { shape = GestureShape.Circle, size = 230f, showTime = 0.9f, drawTime = 2.5f }, alwaysTimed: true,
                     effects: new[] { Heal(45), new CleanseEffect(), Status("Shield", potency: 25, perfect: true) });
 
-                Add("ThundercallerAttack", "Chain Lightning", AbilityTarget.Enemy, Magic, "Attack", storm, SfxId.Magic, SfxId.Hit,
+                Add("ThundercallerAttack", "Chain Lightning", AbilityTarget.Enemy, () => new ChainLightningDelivery(), "Attack", storm, SfxId.Magic, SfxId.Hit, hitstop: 0.07f, bladeTrail: true,
+                    impactEffect: Thunder(new ShatterEffect { shards = 12, speed = 5f, shardSize = 0.2f, ringReach = 2.6f, cutLength = 0f, duration = 0.45f }),
                     gesture: new SeriesGesture { count = 3, interval = 0.32f, approach = 0.75f },
                     effects: new[] { new ChainDamageEffect { power = 22, falloff = 0.6f }, Status("Stun", chance: 0.5f, perfect: true) });
-                Add("ThundercallerSupport", "Call of Thunder", AbilityTarget.Ally, Instant, "Cast", storm, SfxId.Magic, SfxId.Buff,
+                Add("ThundercallerSupport", "Call of Thunder", AbilityTarget.Ally, () => new ThunderCallDelivery(), "Cast", storm, SfxId.Magic, SfxId.Buff,
+                    castEffect: Thunder(new ShatterEffect { shards = 16, speed = 5f, shardSize = 0.2f, ringReach = 5f, cutLength = 0f, duration = 0.6f }),
                     gesture: new SpinGesture { turns = 2, timeLimit = 2f }, alwaysTimed: true,
                     effects: new OrderAttackEffect());
-                Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, Magic, "Rage", storm, SfxId.Magic, SfxId.Smash, heavy: true,
+                Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, () => new ThunderStormDelivery(), "Rage", storm, SfxId.Magic, SfxId.Smash, heavy: true, hitstop: 0.12f, bladeTrail: true,
+                    impactEffect: Thunder(new ShatterEffect { shards = 20, ringReach = 3.6f, cutLength = 0f }),
+                    castEffect: Thunder(new ShatterEffect { shards = 18, speed = 6f, shardSize = 0.24f, ringReach = 9f, cutLength = 0f, duration = 0.7f }),
                     gesture: new SignGesture { shape = GestureShape.Lightning, size = 260f, showTime = 0.8f, drawTime = 2.2f, goodScore = 0.82f, perfectScore = 0.91f }, alwaysTimed: true,
                     effects: new[] { Damage(50), Status("Stun", perfect: true) });
 

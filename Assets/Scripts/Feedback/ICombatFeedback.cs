@@ -9,6 +9,7 @@ namespace Featherguard.Feedback
 
     public interface ICombatFeedback : ISoundPlayer
     {
+        IStormFeedback Storm { get; }
         void Impact(Vector3 point, Color color, bool heavy);
         void PlayImpactEffect(ImpactEffect effect, Vector3 point, Vector3 ground, Vector3 facing, float targetRadius);
         void Graze(Vector3 point, Color color);
