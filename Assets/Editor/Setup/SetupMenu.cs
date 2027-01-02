@@ -65,6 +65,7 @@ namespace Featherguard.EditorTools
                 c.flashMaterial = art.Flash;
                 c.particleMaterial = art.Particle;
                 c.ringMaterial = art.Ring;
+                c.stormMaterial = art.Storm;
                 c.toonMaterial = art.Toon;
                 c.sounds = art.Sounds;
                 c.ui = art.Ui;

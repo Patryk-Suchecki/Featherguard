@@ -86,33 +86,35 @@ namespace Featherguard.Battle.Presentation
                 context = null;
             }
 
-            var pending = e.Impacts.ToList();
+            var pending = new ImpactQueue(e.Impacts);
             void Land(int hit, UnitView target)
             {
                 if (target == null) return;
-                int index = pending.FindIndex(i => i.Hit == hit && stage.ViewOf(i.Target) == target);
-                if (index < 0) return;
-                var impact = pending[index];
-                pending.RemoveAt(index);
+                var landed = pending.Take(hit, target.Unit);
+                if (landed.Count == 0) return;
                 if (!ability.HasDirectImpact)
                 {
                     feedback.Rise(target.transform.position, look.fxColor, target.Radius);
                     feedback.Play(look.impactSound);
                 }
-                router.PlayInstant(impact.Outcomes);
+                foreach (var part in landed)
+                    router.PlayInstant(part.Outcomes);
+            }
+
+            void Strike(ImpactPart part)
+            {
+                if (pending.Take(part)) router.PlayInstant(part.Outcomes);
             }
 
             if (actor != null && look.delivery != null)
             {
                 context ??= ContextOf(actor, ability, look, e.Targets);
                 context.Impact = Land;
+                context.Strikes = pending.Waiting.Select(p => new Strike(stage.ViewOf(p.Struck), () => Strike(p))).Where(s => s.Target != null).ToList();
                 yield return look.delivery.Deliver(context);
             }
-            foreach (var impact in pending.ToList())
-            {
-                pending.Remove(impact);
-                router.PlayInstant(impact.Outcomes);
-            }
+            foreach (var part in pending.Waiting)
+                Strike(part);
             router.PlayInstant(e.Aftermath);
 
             yield return BattleEventRouter.Wait(config.afterAction);

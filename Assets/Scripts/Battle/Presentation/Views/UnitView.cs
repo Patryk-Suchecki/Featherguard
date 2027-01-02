@@ -28,7 +28,7 @@ namespace Featherguard.Battle.Presentation
         public float Height => Visuals.ScaledHeight;
         public float Radius => Visuals.Radius;
         public Vector3 Center => transform.position + Vector3.up * Height * 0.5f;
-        public Vector3 Top => transform.position + Vector3.up * (Height + 0.1f);
+        public Vector3 Top => transform.position + Vector3.up * (Height + 0.1f + Animator.Rise);
         public Vector3 Facing => Team == Team.Heroes ? Vector3.right : Vector3.left;
 
         public event Action Changed;

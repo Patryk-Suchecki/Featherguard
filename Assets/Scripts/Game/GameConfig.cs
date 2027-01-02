@@ -37,6 +37,8 @@ namespace Featherguard.Game
         public Material flashMaterial;
         public Material particleMaterial;
         public Material ringMaterial;
+        [Tooltip("The clouds that cover the sky during Perun's Storm.")]
+        public Material stormMaterial;
         [Tooltip("Template for unit materials: toon bands, shadow colour and outline. Each unit keeps its own texture and colour.")]
         public Material toonMaterial;
         public AudioClip[] sounds;

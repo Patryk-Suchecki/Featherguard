@@ -8,13 +8,27 @@ namespace Featherguard.Battle.Presentation
     [RequireComponent(typeof(Animator))]
     public class UnitAnimator : MonoBehaviour
     {
+        const string HipsBone = "hips";
+        const float StandingSway = 0.05f;
+
         Animator animator;
+        Transform hips;
+        float standingHips;
 
         bool struck;
         float swingEnds;
         Action cut;
 
-        void Awake() => animator = GetComponent<Animator>();
+        public float Rise => hips != null ? Mathf.Max(0f, HipsHeight - standingHips - StandingSway) : 0f;
+
+        float HipsHeight => transform.parent.InverseTransformPoint(hips.position).y;
+
+        void Awake()
+        {
+            animator = GetComponent<Animator>();
+            hips = GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == HipsBone);
+            if (hips != null) standingHips = HipsHeight;
+        }
 
         public void Play(string state, float fade = 0.06f) => animator.CrossFadeInFixedTime(state, fade);
 

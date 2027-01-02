@@ -53,6 +53,7 @@ namespace Featherguard.Feedback
             go.AddComponent<MeshFilter>().sharedMesh = mark.mesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
+            renderer.sortingOrder = FlatLayers.Shapes;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             mark.Rebuild();

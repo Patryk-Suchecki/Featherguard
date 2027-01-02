@@ -32,6 +32,7 @@ namespace Featherguard.Feedback
             go.AddComponent<MeshFilter>().sharedMesh = ring.mesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
+            renderer.sortingOrder = FlatLayers.Ground;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             ring.Rebuild();
