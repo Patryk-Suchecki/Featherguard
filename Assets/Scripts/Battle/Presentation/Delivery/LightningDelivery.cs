@@ -125,7 +125,7 @@ namespace Featherguard.Battle.Presentation
             var actor = context.Actor;
             var storm = context.Feedback.Storm;
             float hitTime = actor.Animator.HitTime(context.Visuals.animationState);
-            storm.Sky(Colors, hitTime + context.Targets.Count * strikeInterval + strays * strayInterval + SkyTail);
+            storm.Sky(hitTime + context.Targets.Count * strikeInterval + strays * strayInterval + SkyTail);
             storm.Sign(Ground(actor), actor.Radius * 3f, Colors, hitTime + 0.5f);
             storm.Updraft(Ground(actor), actor.Radius * 2.2f, Colors, hitTime);
             Gather(context, hitTime);
@@ -133,7 +133,7 @@ namespace Featherguard.Battle.Presentation
             yield return Swing(context);
             context.Host.StopCoroutine(gathering);
 
-            storm.Flash();
+            storm.Flash(actor.Center);
             context.Feedback.PlayImpactEffect(context.Visuals.castEffect, actor.Center, Ground(actor), Vector3.up, actor.Radius);
             context.Feedback.Shake(shake, ShakeTime);
             for (int hit = 0; hit < context.Ability.hits; hit++)
@@ -142,7 +142,7 @@ namespace Featherguard.Battle.Presentation
                     context.Feedback.Play(context.Visuals.castSound);
                     Bolt(context, storm.SkyAbove(target.Center), Ground(target), 1.9f);
                     Electrify(context, target, 0.8f);
-                    storm.Flash();
+                    storm.Flash(target.Center);
                     context.Impact(hit, target);
                     yield return new WaitForSeconds(strikeInterval);
                 }
@@ -164,7 +164,7 @@ namespace Featherguard.Battle.Presentation
             {
                 var source = Source(context);
                 Bolt(context, context.Feedback.Storm.SkyAbove(source), source, 0.9f + 0.3f * i);
-                context.Feedback.Storm.Flash();
+                context.Feedback.Storm.Flash(source);
                 context.Feedback.Play(context.Visuals.castSound, 0.6f);
                 yield return new WaitForSeconds(0.17f);
             }

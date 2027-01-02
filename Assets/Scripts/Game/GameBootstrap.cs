@@ -35,7 +35,7 @@ namespace Featherguard.Game
         {
             GameClock.Speed = 1f;
             feedback = gameObject.AddComponent<FeedbackHub>();
-            feedback.Init(config.sounds, battleCamera, cameraShake, config.particleMaterial, config.feedback);
+            feedback.Init(config.sounds, battleCamera, cameraShake, config.particleMaterial, config.feedback, config.stormMaterial);
             Ui.Sprites = config.ui;
             DebugTools.Install(config);
             hud = gameObject.AddComponent<BattleHud>();

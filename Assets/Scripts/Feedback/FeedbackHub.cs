@@ -36,7 +36,7 @@ namespace Featherguard.Feedback
             if (Instance != null) Instance.Play(id, volume);
         }
 
-        public void Init(AudioClip[] clips, Camera camera, CameraShake cameraShake, Material particleMaterial, FeedbackTuning settings)
+        public void Init(AudioClip[] clips, Camera camera, CameraShake cameraShake, Material particleMaterial, FeedbackTuning settings, Material stormClouds = null)
         {
             battleCamera = camera;
             Instance = this;
@@ -45,7 +45,7 @@ namespace Featherguard.Feedback
             tuning = settings ?? new FeedbackTuning();
             vfx = gameObject.AddComponent<Vfx>();
             vfx.Init(particleMaterial);
-            Storm = new StormFeedback(vfx.FlatMaterial, camera);
+            Storm = new StormFeedback(vfx.FlatMaterial, stormClouds, camera);
             voices = new AudioSource[Mathf.Max(1, tuning.voices)];
             for (int i = 0; i < voices.Length; i++)
             {

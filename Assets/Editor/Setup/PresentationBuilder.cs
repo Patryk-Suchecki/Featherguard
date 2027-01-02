@@ -12,6 +12,7 @@ namespace Featherguard.EditorTools
         public Material Flash;
         public Material Particle;
         public Material Ring;
+        public Material Storm;
         public Material Toon;
         public AudioClip[] Sounds;
         public UiSprites Ui;
@@ -40,6 +41,7 @@ namespace Featherguard.EditorTools
                 Flash = CreateMaterial("Flash", "Universal Render Pipeline/Unlit", null),
                 Particle = CreateMaterial("Particle", "Sprites/Default", dot),
                 Ring = CreateMaterial("Ring", "Sprites/Default", ring),
+                Storm = CreateMaterial("StormSky", "Featherguard/Storm Sky", null),
                 Toon = CreateMaterial("Toon", "Featherguard/Toon", null),
                 Sounds = SfxSynth.CreateAll(ContentPaths.Sounds),
                 Ui = seeder.Seed<UiSprites>($"{ContentPaths.Data}/UiSprites.asset", null, ui => ui.sprites = sprites.ToArray()),

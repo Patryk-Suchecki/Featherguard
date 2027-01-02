@@ -45,6 +45,6 @@ namespace Featherguard.Feedback
             Redraw();
         }
 
-        void OnDestroy() => Shape?.Dispose();
+        protected virtual void OnDestroy() => Shape?.Dispose();
     }
 }

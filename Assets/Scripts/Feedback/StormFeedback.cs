@@ -7,12 +7,14 @@ namespace Featherguard.Feedback
         const float SkyLevel = 1.04f;
 
         readonly Material material;
+        readonly Material clouds;
         readonly Camera camera;
         StormSky sky;
 
-        public StormFeedback(Material material, Camera camera)
+        public StormFeedback(Material material, Material clouds, Camera camera)
         {
             this.material = material;
+            this.clouds = clouds;
             this.camera = camera;
         }
 
@@ -37,11 +39,14 @@ namespace Featherguard.Feedback
         public void Updraft(Vector3 ground, float radius, in ShardColors colors, float seconds) =>
             Feedback.Updraft.Spawn(ground, radius, colors, seconds, material, camera);
 
-        public void Sky(in ShardColors colors, float seconds) => sky = StormSky.Spawn(colors, seconds, material, camera);
-
-        public void Flash()
+        public void Sky(float seconds)
         {
-            if (sky != null) sky.Flash(1f);
+            if (clouds != null) sky = StormSky.Spawn(seconds, material, clouds, camera);
+        }
+
+        public void Flash(Vector3 point)
+        {
+            if (sky != null) sky.Flash(point);
         }
     }
 }

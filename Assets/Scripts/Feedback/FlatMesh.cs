@@ -49,18 +49,6 @@ namespace Featherguard.Feedback
             }
         }
 
-        public void Disc(Vector3 center, Vector3 right, Vector3 up, Color color, int segments = 14)
-        {
-            int first = vertices.Count;
-            Add(center, color);
-            for (int i = 0; i <= segments; i++)
-            {
-                float angle = i * Mathf.PI * 2f / segments;
-                Add(center + right * Mathf.Cos(angle) + up * Mathf.Sin(angle), color);
-                if (i > 0) Triangle(first, first + i + 1, first + i);
-            }
-        }
-
         public void Diamond(Vector3 center, Vector3 right, Vector3 up, Color color)
         {
             int first = vertices.Count;
