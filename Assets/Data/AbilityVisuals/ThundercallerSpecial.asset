@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ThundercallerSpecial
   m_EditorClassIdentifier: Featherguard.Battle.Presentation::Featherguard.Battle.Presentation.AbilityVisuals
   ability: {fileID: 11400000, guid: 783ccc8323ed3b3499fd39af2acc195d, type: 2}
-  animationState: Attack
+  animationState: Rage
   heavy: 1
   fxColor: {r: 0.55, g: 0.78, b: 1, a: 1}
   castSound: 5
