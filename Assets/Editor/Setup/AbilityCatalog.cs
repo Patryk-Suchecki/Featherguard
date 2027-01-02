@@ -125,7 +125,7 @@ namespace Featherguard.EditorTools
                 Add("ThundercallerSupport", "Call of Thunder", AbilityTarget.Ally, Instant, "Cast", storm, SfxId.Magic, SfxId.Buff,
                     gesture: new SpinGesture { turns = 2, timeLimit = 2f }, alwaysTimed: true,
                     effects: new OrderAttackEffect());
-                Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, Magic, "Attack", storm, SfxId.Magic, SfxId.Smash, heavy: true,
+                Add("ThundercallerSpecial", "Perun's Storm", AbilityTarget.AllEnemies, Magic, "Rage", storm, SfxId.Magic, SfxId.Smash, heavy: true,
                     gesture: new SignGesture { shape = GestureShape.Lightning, size = 260f, showTime = 0.8f, drawTime = 2.2f, goodScore = 0.82f, perfectScore = 0.91f }, alwaysTimed: true,
                     effects: new[] { Damage(50), Status("Stun", perfect: true) });
 
