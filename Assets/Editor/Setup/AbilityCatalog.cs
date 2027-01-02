@@ -27,6 +27,13 @@ namespace Featherguard.EditorTools
                 effect.outline = new Color(0.01f, 0.008f, 0.05f);
                 return effect;
             }
+            ShatterEffect Splinters(ShatterEffect effect)
+            {
+                effect.core = new Color(0.83f, 0.73f, 0.42f);
+                effect.edge = new Color(0.11f, 0.19f, 0.025f);
+                effect.outline = new Color(0.012f, 0.016f, 0.008f);
+                return effect;
+            }
             AbilityEffect Damage(int power) => new DamageEffect { power = power };
             AbilityEffect Heal(int power) => new HealEffect { power = power };
             AbilityEffect Status(string id, int turns = 1, int potency = 0, float chance = 1f, bool onSelf = false, bool perfect = false) => new ApplyStatusEffect
@@ -74,7 +81,7 @@ namespace Featherguard.EditorTools
             {
                 var amber = new Color(1f, 0.72f, 0.25f);
                 var leaf = new Color(0.45f, 0.95f, 0.45f);
-                var thorn = new Color(0.5f, 0.78f, 0.3f);
+                var thorn = new Color(0.3f, 0.55f, 0.12f);
                 var storm = new Color(0.55f, 0.78f, 1f);
 
                 Add("WarriorAttack", "Sword Cut", AbilityTarget.Enemy, Cut, "Attack", Spark, SfxId.Slash, SfxId.Hit, hitstop: 0.13f, bladeTrail: true,
@@ -98,13 +105,16 @@ namespace Featherguard.EditorTools
                     }, alwaysTimed: true,
                     effects: new[] { Damage(85), Status("Stun", perfect: true) });
 
-                Add("ThornWardenAttack", "Thorn Lash", AbilityTarget.Enemy, Melee, "Attack", thorn, SfxId.Slash, SfxId.Hit,
+                Add("ThornWardenAttack", "Thorn Lash", AbilityTarget.Enemy, Cut, "Attack", thorn, SfxId.Whoosh, SfxId.Smash, hitstop: 0.13f, bladeTrail: true,
+                    impactEffect: new ThornLashEffect { blow = Splinters(new ShatterEffect { shards = 14, speed = 5.5f, shardSize = 0.22f, ringReach = 2.6f, cutLength = 3.2f, cutAngle = 50f, cutWidth = 0.14f, duration = 0.5f }) },
                     gesture: new RingGesture { closeTime = 0.8f },
                     effects: new[] { Damage(16), Status("Taunted"), Status("Weaken", perfect: true) });
-                Add("ThornWardenSupport", "Thorn Guard", AbilityTarget.Ally, Instant, "Cast", thorn, SfxId.None, SfxId.Shield,
+                Add("ThornWardenSupport", "Thorn Guard", AbilityTarget.Ally, () => new ThornGuardDelivery(), "Cast", thorn, SfxId.Magic, SfxId.Shield,
+                    castEffect: Splinters(new ShatterEffect { shards = 14, speed = 4.5f, shardSize = 0.2f, ringReach = 4.5f, cutLength = 0f, duration = 0.6f }),
                     gesture: new TraceGesture { shape = GestureShape.Thorns, size = 300f, timeLimit = 2.2f, tolerance = 55f }, alwaysTimed: true,
                     effects: new[] { Status("Thorns", 2, 8), Status("Shield", potency: 20, perfect: true) });
-                Add("ThornWardenSpecial", "Bramble Wall", AbilityTarget.AllAllies, Instant, "Cast", thorn, SfxId.None, SfxId.Shield, heavy: true,
+                Add("ThornWardenSpecial", "Bramble Wall", AbilityTarget.AllAllies, () => new BrambleWallDelivery { shake = 0.2f, standTime = 2f, coilHeight = 0.5f }, "Rage", thorn, SfxId.Smash, SfxId.Shield, heavy: true, bladeTrail: true,
+                    castEffect: Splinters(new ShatterEffect { shards = 24, speed = 6.5f, shardSize = 0.28f, ringReach = 8f, cutLength = 0f, duration = 0.75f }),
                     gesture: new SequenceGesture
                     {
                         windowScale = 0.85f,
