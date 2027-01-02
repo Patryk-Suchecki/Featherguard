@@ -33,7 +33,7 @@ A sorceress from a village, tied to Perun, the Slavic god of thunder. Lightning 
 | Skin | `#D39D82`, blue-grey eyes |
 
 - **Weapon:** a charred oak branch, split at the top by lightning; the fork holds a round iron disc with the thunder mark. It is a separate mesh on the `weapon.R` bone.
-- **Concept sheet:** `Art/Concepts/Reina.png` (not in the repo yet).
+- **Concept sheet:** `Art/Concepts/Reina.png`.
 
 ## Abilities
 
@@ -72,7 +72,7 @@ To be made; until then she uses the shared sounds.
 ## Asset checklist
 
 - [x] Character sheet approved
-- [ ] Concept sheet
+- [x] Concept sheet (#317)
 - [x] Model
 - [x] Staff model
 - [x] Texture
